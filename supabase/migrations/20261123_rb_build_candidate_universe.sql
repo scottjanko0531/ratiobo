@@ -21,6 +21,7 @@
 create or replace function public.rb_build_candidate_universe(p_as_of date, p_rule_version text default 'rbu_v1')
  returns table(symbol text, passes boolean)
  language plpgsql
+ set search_path = public, pg_temp
 as $function$
 begin
   delete from public.rb_candidate_universe where as_of_date = p_as_of and rule_version = p_rule_version;
