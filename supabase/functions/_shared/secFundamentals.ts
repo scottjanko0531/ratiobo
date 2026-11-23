@@ -129,6 +129,12 @@ export const INSTANT_METRICS: Record<string, MetricDef> = {
   // rule-breaker-rule-based-universe.md) -- not present in the Node
   // scripts' DURATION_METRICS/INSTANT_METRICS yet; only read here.
   goodwill: { tags: ["Goodwill"], unit: "USD" },
+  // short_term_investments, added alongside goodwill for the
+  // acquisition_driven backup signal's cash-excluded asset growth
+  // calc (rb_build_candidate_universe subtracts cash + this from
+  // total_assets). Not backfilled historically yet -- coalesced to 0
+  // in the SQL until a monthly ingest populates it for a given company.
+  short_term_investments: { tags: ["ShortTermInvestments", "AvailableForSaleSecuritiesCurrent", "MarketableSecuritiesCurrent"], unit: "USD" },
 };
 
 const GROSS_PROFIT_FALLBACK_INPUT = { tags: ["CostOfGoodsAndServicesSold", "CostOfRevenue", "CostOfServices"], unit: "USD", kind: "duration" as const };
