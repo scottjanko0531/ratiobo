@@ -22,7 +22,14 @@
 import { deriveQuarters, dedupeInstant, nearestCalQuarterEnd } from "./sec.mjs";
 
 export const DURATION_METRICS = {
-  revenue: { tags: ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet"], unit: "USD" },
+  // RevenueFromContractWithCustomerIncludingAssessedTax (gross-of-tax
+  // variant) sits between Excluding and Revenues/SalesRevenueNet: it's the
+  // ONLY revenue tag some filers use at all (e.g. CRWD, AAON, FSLY, GIII,
+  // ODFL, PRVA, SJM, VLO, APA, IPI -- confirmed against live SEC
+  // companyfacts data during the Phase 1 gap investigation, docs/specs/
+  // rule-breaker-rule-based-universe.md), so it needs to rank ahead of the
+  // older legacy tags, but Excluding still wins when a filer reports both.
+  revenue: { tags: ["RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "Revenues", "SalesRevenueNet"], unit: "USD" },
   gross_profit: { tags: ["GrossProfit"], unit: "USD" },
   operating_income: { tags: ["OperatingIncomeLoss"], unit: "USD" },
   net_income: { tags: ["NetIncomeLoss", "ProfitLoss"], unit: "USD" },
