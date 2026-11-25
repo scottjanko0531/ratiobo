@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, it, expect } from "vitest";
 import { runScenario } from "../lib/scenarioEngine";
+import { GROWTH_MIN_GAP, CPI_MIN_GAP } from "../lib/simulatorKeys.js";
 
 const params = JSON.parse(readFileSync(new URL("./fixtures/scenario-params-phase0.json", import.meta.url)));
 const golden = JSON.parse(readFileSync(new URL("./fixtures/scenario-golden-phase0.json", import.meta.url)));
+const v1LiveParams = JSON.parse(readFileSync(new URL("./fixtures/scenario-params-v1-live-2026-11.json", import.meta.url)));
 
 // Fixture baselines: the 14 primary-metric baselines straight from params.metrics.
 // (unemployment/payrolls_3m/output_gap/real_ff deliberately omitted here so the
@@ -129,4 +131,148 @@ describe("scenarioEngine — start_month override", () => {
     expect(result.gates[h6Index]).toBe(0);
     expect(result.metrics.gdp_yoy[h6Index]).toBe(baselines.gdp_yoy);
   });
+});
+
+// ── Phase 2: v1-live model version (D-9) ────────────────────────────────────
+// v1-live-2026-11 differs from the sheet version in exactly 6 ways (decisions
+// log). Sheet-parity mode (above) must stay byte-for-byte unchanged -- these
+// tests only exercise v1LiveParams, never mutate the sheet fixture.
+
+describe("scenarioEngine — v1-live: real_ff deflator (D-9 item 2)", () => {
+  it("real_ff differs from sheet-parity mode via the CPI deflator, by exactly dCorePce - dCpi", () => {
+    const scenario = params.scenarios.find((s) => s.key === "debt_ceiling_2027");
+    const sheetResult = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+    const v1Result = runScenario({ params: v1LiveParams, baselines, scenario, options: { mode: "sheet_parity" } });
+
+    for (let i = 0; i < sheetResult.horizons.length; i++) {
+      const dCorePce = sheetResult.metrics.core_pce_yoy[i] - baselines.core_pce_yoy;
+      const dCpi = sheetResult.metrics.cpi_yoy[i] - baselines.cpi_yoy;
+      const expected = sheetResult.derived.real_ff[i] + dCorePce - dCpi;
+      expect(v1Result.derived.real_ff[i]).toBeCloseTo(expected, 9);
+    }
+    // At +12mo (the only horizon where core_pce/cpi deviations actually differ
+    // for this scenario), the two modes must disagree -- not just formally
+    // capable of disagreeing.
+    const last = sheetResult.horizons.length - 1;
+    expect(v1Result.derived.real_ff[last]).not.toBeCloseTo(sheetResult.derived.real_ff[last], 6);
+  });
+});
+
+describe("scenarioEngine — v1-live: FEDFUNDS-direct carry base (D-9 item 1)", () => {
+  it("cash_frn and commodities differ from sheet-parity mode by exactly the carry-base delta", () => {
+    const scenario = params.scenarios.find((s) => s.key === "debt_ceiling_2027");
+    const sheetResult = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+    const v1Result = runScenario({ params: v1LiveParams, baselines, scenario, options: { mode: "sheet_parity" } });
+
+    const sheetCarryBase = params.derived_baselines.real_ff + baselines.core_pce_yoy; // -0.07 + 3.12 = 3.05
+    const v1CarryBase = v1LiveParams.fed_funds_carry_base.fedfunds_value; // 3.88
+    expect(v1LiveParams.fed_funds_carry_base.mode).toBe("fedfunds_direct");
+
+    for (let i = 0; i < sheetResult.horizons.length; i++) {
+      const hOver12 = sheetResult.horizons[i] / 12;
+      const expectedDelta = (v1CarryBase - sheetCarryBase) * hOver12;
+      expect(v1Result.assets.cash_frn[i] - sheetResult.assets.cash_frn[i]).toBeCloseTo(expectedDelta, 9);
+      expect(v1Result.assets.commodities[i] - sheetResult.assets.commodities[i]).toBeCloseTo(expectedDelta, 9);
+    }
+  });
+});
+
+describe("scenarioEngine — v1-live: live 30Y Treasury yield constant (D-9 item 3)", () => {
+  it("long_treasuries differs from sheet-parity mode by exactly the long_tsy_yield delta", () => {
+    const scenario = params.scenarios.find((s) => s.key === "debt_ceiling_2027");
+    const sheetResult = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+    const v1Result = runScenario({ params: v1LiveParams, baselines, scenario, options: { mode: "sheet_parity" } });
+
+    const sheetYield = params.asset_model_constants.long_tsy_yield; // 5.3
+    const v1Yield = v1LiveParams.asset_model_constants.long_tsy_yield; // 5.292
+    expect(v1Yield).not.toBe(sheetYield);
+
+    for (let i = 0; i < sheetResult.horizons.length; i++) {
+      const hOver12 = sheetResult.horizons[i] / 12;
+      const expectedDelta = (v1Yield - sheetYield) * hOver12;
+      expect(v1Result.assets.long_treasuries[i] - sheetResult.assets.long_treasuries[i]).toBeCloseTo(expectedDelta, 9);
+    }
+  });
+});
+
+describe("scenarioEngine — v1-live: production_lean regime mode (D-2/D-3)", () => {
+  it("output shape is { lean, confirmed, growth_margin, infl_margin } per horizon, plus baseline", () => {
+    const scenario = params.scenarios.find((s) => s.key === "base");
+    const result = runScenario({ params: v1LiveParams, baselines, scenario, options: { mode: "sheet_parity" } });
+
+    expect(result.regime.mode).toBe("production_lean");
+    for (const cell of [result.regime.baseline, ...result.regime.h]) {
+      expect(Object.keys(cell).sort()).toEqual(["confirmed", "growth_margin", "infl_margin", "lean"]);
+      expect(typeof cell.confirmed).toBe("boolean");
+      expect(["rg_ri", "rg_fi", "fg_ri", "fg_fi"]).toContain(cell.lean);
+      expect(typeof cell.growth_margin).toBe("number");
+      expect(typeof cell.infl_margin).toBe("number");
+    }
+  });
+
+  it("the live dead bands match lib/simulatorKeys.js's GROWTH_MIN_GAP/CPI_MIN_GAP -- drift test", () => {
+    // Can't import the Deno edge functions directly (get-regime-analysis/
+    // fetch-macro-data/nearterm-signal-backtest all pull in jsr:/Deno.env.get
+    // at module scope, which doesn't resolve under Node/vitest) -- so this
+    // anchors against lib/simulatorKeys.js's copy instead, same as the
+    // existing regimeWeightVariants.test.ts pattern. lib/simulatorKeys.js's
+    // own header comments claim it's kept in sync with the edge-function
+    // copies by hand; this test only catches the model-version-seed side of
+    // that chain drifting, not the edge functions drifting from
+    // simulatorKeys.js itself -- see decisions log for that residual gap.
+    expect(v1LiveParams.regime_dead_bands.growth_min_gap).toBe(GROWTH_MIN_GAP);
+    expect(v1LiveParams.regime_dead_bands.cpi_min_gap).toBe(CPI_MIN_GAP);
+  });
+
+  it("reproduces the Phase 0 disagreement-table findings exactly: 33/36 not confirmed, 3 confirmed (all matching the sheet), 6 leaning-divergent", () => {
+    let confirmedCount = 0;
+    let notConfirmedCount = 0;
+    const confirmedCells = [];
+    const divergentLeaningCells = [];
+
+    for (const scenario of params.scenarios) {
+      const sheetResult = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+      const v1Result = runScenario({ params: v1LiveParams, baselines, scenario, options: { mode: "sheet_parity" } });
+      for (let i = 0; i < v1Result.horizons.length; i++) {
+        const sheetLabel = sheetResult.regime.h[i];
+        const prod = v1Result.regime.h[i];
+        if (prod.confirmed) {
+          confirmedCount++;
+          confirmedCells.push({ scenario: scenario.key, h: v1Result.horizons[i], label: prod.lean, matchesSheet: prod.lean === sheetLabel });
+        } else {
+          notConfirmedCount++;
+        }
+        if (prod.lean !== sheetLabel) {
+          divergentLeaningCells.push({ scenario: scenario.key, h: v1Result.horizons[i], sheetLabel, lean: prod.lean });
+        }
+      }
+    }
+
+    expect(confirmedCount).toBe(3);
+    expect(notConfirmedCount).toBe(33);
+    expect(confirmedCells.every((c) => c.matchesSheet)).toBe(true);
+    expect(confirmedCells.map((c) => `${c.scenario}@${c.h}`).sort()).toEqual(
+      ["oil_120@6", "oil_120@12", "tariff_10pp@12"].sort()
+    );
+
+    expect(divergentLeaningCells.length).toBe(6);
+    expect(divergentLeaningCells.map((c) => `${c.scenario}@${c.h}`).sort()).toEqual(
+      ["fed_hike_q1@3", "fed_hike_q1@6", "fed_hike_q1@12", "affordability_deal@12", "shutdown_4_6wk@6", "shutdown_4_6wk@12"].sort()
+    );
+  });
+});
+
+describe("scenarioEngine — golden parity is unaffected by v1-live existing (regression gate)", () => {
+  for (const scenario of params.scenarios) {
+    const goldenCase = golden[scenario.key];
+    if (!goldenCase) continue;
+    it(`"${scenario.key}" still matches the golden fixture under sheet_parity mode`, () => {
+      const result = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+      closeArray(result.metrics.gdp_yoy, goldenCase.metrics.gdp_yoy);
+      closeArray(result.derived.real_ff, goldenCase.derived.real_ff);
+      closeArray(result.assets.long_treasuries, goldenCase.assets.long_treasuries);
+      closeArray(result.assets.cash_frn, goldenCase.assets.cash_frn);
+      expect(result.regime.h).toEqual(goldenCase.regime.h);
+    });
+  }
 });
