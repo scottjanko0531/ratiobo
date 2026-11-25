@@ -7985,6 +7985,12 @@ export default function MacroDashboard() {
         </div>
         <div className="flex items-center gap-2">
           <Link
+            href="/war-game"
+            className="px-4 py-1.5 text-sm rounded-lg border border-ink-line text-paper-dim hover:text-paper hover:bg-ink-line/30 transition-colors"
+          >
+            WAR GAME
+          </Link>
+          <Link
             href="/macro/grid"
             className="px-4 py-1.5 text-sm rounded-lg border border-ink-line text-paper-dim hover:text-paper hover:bg-ink-line/30 transition-colors"
           >

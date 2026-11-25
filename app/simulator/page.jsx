@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import Shell from "../../components/Shell";
 import RegimeSimulator from "../../components/RegimeSimulator";
 import { getAssetData } from "../../lib/data/assetReturns";
@@ -16,9 +17,14 @@ export default function SimulatorPage() {
 
   return (
     <Shell>
-      <div className="mb-6">
-        <h1 className="text-xl font-semibold tracking-tight">Regime Simulator</h1>
-        <p className="label mt-1">Macro regime · Risk parity · Leverage</p>
+      <div className="mb-6 flex items-baseline justify-between flex-wrap gap-2">
+        <div>
+          <h1 className="text-xl font-semibold tracking-tight">Regime Simulator</h1>
+          <p className="label mt-1">Macro regime · Risk parity · Leverage</p>
+        </div>
+        <Link href="/war-game" className="text-xs text-paper-dim hover:text-brass-soft underline">
+          See the War Game — what happens to the regime under a specific event?
+        </Link>
       </div>
 
       {error && (

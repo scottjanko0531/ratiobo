@@ -19,6 +19,7 @@ const links = [
   { href: "/market-conditions", label: "Market Conditions" },
   { href: "/bond-lens", label: "Bond Lens" },
   { href: "/simulator", label: "Simulator" },
+  { href: "/war-game", label: "War Game" },
   { href: "/backtesting", label: "Backtesting" },
   { href: "/forward-test", label: "Forward Test" },
   { href: "/planning", label: "Planning" },
