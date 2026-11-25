@@ -1,0 +1,55 @@
+{
+  "as_of": "2026-11-25",
+  "note": "Live baseline snapshot per scenario-wargame.md Phase 0 step 5. Fixture baselines used for golden-parity testing (scenario-params-phase0.json, as_of 2026-11-21) are frozen and separate from this snapshot, which reflects live macro_indicators/big_cycle_metrics values as of today.",
+  "baselines": {
+    "gdp_yoy": { "value": 2.066, "source": "macro_indicators.name='Real GDP Growth'", "reference_period": "2026-07-01" },
+    "ism_mfg": { "value": 55.5, "source": "macro_indicators.name='ISM Manufacturing PMI'", "reference_period": "2026-10-01" },
+    "housing_starts": { "value": 1309, "source": "macro_indicators.name='Housing Starts'", "reference_period": null },
+    "mortgage_30y": { "value": 7.28, "source": "macro_indicators.name='30Y Mortgage Rate'", "reference_period": null },
+    "y10": { "value": 4.92, "source": "macro_indicators.name='10Y Treasury Yield'", "reference_period": null },
+    "hy_oas": { "value": 3.76, "source": "macro_indicators.name='HY Credit Spread (OAS)'", "reference_period": null },
+    "cpi_yoy": { "value": 3.95, "source": "macro_indicators.name='CPI (YoY)'", "reference_period": "2026-10-01" },
+    "core_pce_yoy": { "value": 3.121, "source": "macro_indicators.name='Core PCE (YoY)'", "reference_period": null },
+    "ppi_yoy": { "value": 12.79, "source": "macro_indicators.name='PPI (YoY)'", "reference_period": null },
+    "breakeven_10y": { "value": 2.12, "source": "macro_indicators.name='10Y Breakeven Inflation'", "reference_period": null },
+    "umich_sentiment": { "value": 48, "source": "macro_indicators.name='UMich Consumer Sentiment'", "reference_period": null },
+    "interest_pct_revenue": { "value": 19.821, "source": "macro_indicators.name='Interest Expense % of Federal Revenue'", "reference_period": null },
+    "unemployment": { "value": 4.1, "source": "macro_indicators.name='Unemployment Rate'", "reference_period": null },
+    "payrolls_3m": { "value": 137, "source": "macro_indicators.name='Payrolls (3M Avg)'", "reference_period": null },
+    "output_gap": { "value": 1.154, "source": "macro_indicators.name='Output Gap'", "reference_period": null },
+    "real_ff": { "value": -0.07, "source": "macro_indicators.name='Real Fed Funds Rate'", "reference_period": null },
+    "umich_1y_exp": { "value": 4.7, "source": "macro_indicators.name='Consumer Inflation Expectations', metadata.umich_1yr", "reference_period": "2026-10-01 (metadata.umich_date)" },
+    "deficit_pct_gdp": { "value": 6.552539619038235, "source": "big_cycle_metrics.key='deficit_pct_gdp' (value_numeric; different table/schema than macro_indicators)", "reference_period": null, "last_updated": "2026-11-25T06:30:12.016Z" },
+    "y30_treasury": { "value": 5.292, "source": "macro_indicators.name='30Y Treasury Yield'", "reference_period": null, "note": "replaces the sheet's hard-coded 5.3" },
+    "nominal_fed_funds": {
+      "value": null,
+      "note": "No direct series. Two candidate derivations, not reconciled -- see decisions log JC-2: sheet's real_ff + core_pce ~= 3.05 vs the self-consistent real_ff + cpi_yoy ~= 3.88 (real_ff is computed in this codebase as FEDFUNDS - CPI YoY, not - core PCE).",
+      "candidates": {
+        "sheet_derivation_real_ff_plus_core_pce": -0.07 + 3.121,
+        "self_consistent_real_ff_plus_cpi_yoy": -0.07 + 3.95
+      }
+    }
+  },
+  "regime_reference": {
+    "growth_ref_gdp3y": { "value": 2.24, "source": "macro_regime_history.gdp_3y_avg, latest period_date=2026-07-01", "note": "matches fixture; semantically this column now holds the slow line (GDP Growth 4Q Avg) of a fast/slow crossover, not a literal 3-year average -- see decisions log JC-6" },
+    "infl_ref_cpi3y": { "value": 3.32, "source": "macro_regime_history.cpi_3y_avg, latest period_date=2026-07-01", "note": "does NOT match the fixture's 3.95 -- see decisions log section 2 / JC-5. 3.95 is today's live CPI YoY itself, not a 3-year-average reference." }
+  },
+  "structural_key": {
+    "value": null,
+    "reason": "Persistence on both axes (growth gap -0.107pp vs 0.80pp dead band; inflation gap +0.136pp vs 1.00pp dead band) -- confirmed by live recomputation of detectRegimeKeyLive, matching the stored macro_regime_history latest row for period_date=2026-07-01.",
+    "last_confirmed_anchor": {
+      "key": "fg_ri",
+      "via": "detectRegimeKeyRaw(rawGdp=2.066, rawCpi=3.95, breakeven=2.12, gdp4qAvg=2.236)",
+      "note": "This is the 'currently confirmed regime' fallback used when both structural axes are in Persistence -- not the same mechanism as the dead-band-aware structuralKey/marketKey classification."
+    },
+    "inputs": {
+      "gdp_fast_2q_avg": 2.129,
+      "gdp_slow_4q_avg": 2.236,
+      "cpi_fast_3m_avg": 3.458,
+      "cpi_slow_9m_avg": 3.322,
+      "payrolls_3m_avg": 137,
+      "unemployment_trend": -0.1,
+      "jobless_claims_trend": -0.126
+    }
+  }
+}
