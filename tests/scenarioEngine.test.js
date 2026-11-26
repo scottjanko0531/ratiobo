@@ -262,6 +262,32 @@ describe("scenarioEngine — v1-live: production_lean regime mode (D-2/D-3)", ()
   });
 });
 
+describe("scenarioEngine — Phase 4: cash_frn_no_haircut", () => {
+  it("equals cash_frn plus exactly the haircut term, for a scenario with a real bill-stress shock", () => {
+    const scenario = params.scenarios.find((s) => s.key === "debt_ceiling_2027"); // bill_stress_bp: 75
+    const result = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+    const c = params.asset_model_constants;
+    for (let i = 0; i < result.horizons.length; i++) {
+      const h = result.horizons[i];
+      const g = result.gates[i];
+      const haircut = (g === 1 && h - result.start_month < c.cash_haircut_window_months) ? c.cash_haircut_per_bp * scenario.shocks.bill_stress_bp : 0;
+      expect(result.assets.cash_frn_no_haircut[i] - result.assets.cash_frn[i]).toBeCloseTo(haircut, 9);
+    }
+    // At +12mo specifically (the only gated horizon for this scenario), the
+    // haircut must be strictly positive -- i.e. the two series must actually
+    // differ, not just formally be allowed to.
+    const last = result.horizons.length - 1;
+    expect(result.assets.cash_frn_no_haircut[last]).toBeGreaterThan(result.assets.cash_frn[last]);
+  });
+
+  it("is excluded from best/worst (not a real distinct asset class)", () => {
+    const scenario = params.scenarios.find((s) => s.key === "debt_ceiling_2027");
+    const result = runScenario({ params, baselines, scenario, options: { mode: "sheet_parity" } });
+    expect(result.assets.best.every((k) => k !== "cash_frn_no_haircut")).toBe(true);
+    expect(result.assets.worst.every((k) => k !== "cash_frn_no_haircut")).toBe(true);
+  });
+});
+
 describe("scenarioEngine — golden parity is unaffected by v1-live existing (regression gate)", () => {
   for (const scenario of params.scenarios) {
     const goldenCase = golden[scenario.key];

@@ -5,7 +5,11 @@ import { supabase } from "../lib/supabase";
 import { runScenario } from "../lib/scenarioEngine";
 import { loadBaselines, loadRegimeReferences, applyLiveOverrides } from "../lib/data/scenarios";
 import { loadLiveStructuralKey } from "../lib/data/liveStructuralKey";
-import { REGIME_META } from "../lib/simulatorKeys";
+import { loadPortfoliosWithHoldings } from "../lib/data/portfolios";
+import { computePortfolioImpact, computeRegimeTableView } from "../lib/portfolioImpact";
+import { REGIME_META, holdingsToWeights, SIMULATOR_KEYS } from "../lib/simulatorKeys";
+
+const SIMULATOR_KEY_LABELS = Object.fromEntries(SIMULATOR_KEYS.map((k) => [k.key, k.label]));
 
 const FN_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/upsert-scenario`;
 
@@ -88,6 +92,7 @@ export default function WarGame() {
   const [liveBaselines, setLiveBaselines] = useState(null);
   const [liveRegimeRefs, setLiveRegimeRefs] = useState(null);
   const [liveStructural, setLiveStructural] = useState(null);
+  const [portfolios, setPortfolios] = useState(null);
   const [loadError, setLoadError] = useState("");
 
   const [draftShocks, setDraftShocks] = useState(null);
@@ -120,12 +125,13 @@ export default function WarGame() {
     let cancelled = false;
     (async () => {
       try {
-        const [{ data: versions, error: vErr }, scns, baselines, regimeRefs, structural] = await Promise.all([
+        const [{ data: versions, error: vErr }, scns, baselines, regimeRefs, structural, portfoliosData] = await Promise.all([
           supabase.from("scenario_model_versions").select("*").order("created_at", { ascending: false }),
           reloadScenarios(),
           loadBaselines(),
           loadRegimeReferences(),
           loadLiveStructuralKey().catch((e) => ({ key: null, reason: `load failed: ${e.message}` })),
+          loadPortfoliosWithHoldings().catch(() => []),
         ]);
         if (vErr) throw new Error(`scenario_model_versions: ${vErr.message}`);
         if (cancelled) return;
@@ -133,6 +139,7 @@ export default function WarGame() {
         setLiveBaselines(baselines);
         setLiveRegimeRefs(regimeRefs);
         setLiveStructural(structural);
+        setPortfolios(portfoliosData);
         const base = (scns ?? []).find((s) => s.key === "base");
         setSelectedKey(base?.key ?? (scns ?? [])[0]?.key ?? null);
       } catch (e) {
@@ -143,9 +150,14 @@ export default function WarGame() {
   }, [reloadScenarios]);
 
   const activeModelVersion = useMemo(() => modelVersions?.find((v) => v.is_active) ?? null, [modelVersions]);
+  // The sheet-parity comparison version, identified by its regime_mode
+  // rather than "whichever other row exists" -- Phase 4 added a third
+  // model version (v2-live-2026-11), so "the other one" stopped uniquely
+  // identifying phase0-sheet-2026-11-21 the moment v1-live-2026-11 became
+  // a second deprecated, non-active row.
   const sheetModelVersion = useMemo(
-    () => modelVersions?.find((v) => v.id !== activeModelVersion?.id) ?? null,
-    [modelVersions, activeModelVersion]
+    () => modelVersions?.find((v) => v.params?.regime_mode !== "production_lean") ?? null,
+    [modelVersions]
   );
 
   const selected = useMemo(() => scenarios?.find((s) => s.key === selectedKey) ?? null, [scenarios, selectedKey]);
@@ -255,6 +267,44 @@ export default function WarGame() {
   function regimeLabel(key) {
     return key ? (REGIME_META[key]?.label ?? key) : "—";
   }
+
+  // Phase 4: the base (no-shock) case, run once under the SAME active
+  // params/baselines as `result`, so portfolio impact's "diff vs base case"
+  // is an apples-to-apples comparison (same live baselines/overrides either way).
+  const baseScenario = useMemo(() => scenarios?.find((s) => s.key === "base") ?? null, [scenarios]);
+  const baseEngineResult = useMemo(() => {
+    if (!effectiveActiveParams || !flatBaselines || !baseScenario) return null;
+    try {
+      return runScenario({ params: effectiveActiveParams, baselines: flatBaselines, scenario: baseScenario, options: { mode: "sheet_parity" } });
+    } catch { return null; }
+  }, [effectiveActiveParams, flatBaselines, baseScenario]);
+
+  // Phase 4: per-portfolio impact (spec §4 Phase 4). Pure computation over
+  // already-loaded holdings/bond-duration data and the engine results above
+  // -- no I/O, no writes, no action buttons.
+  const portfolioImpacts = useMemo(() => {
+    if (!portfolios || !result || !baseEngineResult || !effectiveActiveParams) return null;
+    const dxyPctRaw = draftScenario?.shocks?.dxy_pct ?? 0;
+    // `lean` is always populated (confirmed or not -- Phase 2/3), so the
+    // cross-check always has a regime to look up, same as the regime
+    // section's own display above.
+    const regimeKeyPerHorizon = result.regime.mode === "production_lean"
+      ? result.regime.h.map((cell) => cell.lean)
+      : result.regime.h;
+    return portfolios.map((p) => {
+      const impact = computePortfolioImpact({
+        holdings: p.holdings,
+        bondDurationByHoldingId: p.bondDurationByHoldingId,
+        scenarioResult: result,
+        baseResult: baseEngineResult,
+        params: effectiveActiveParams,
+        dxyPctRaw,
+      });
+      const displayWeights = holdingsToWeights(p.holdings) ?? {};
+      const regimeTableView = computeRegimeTableView({ weightsByKey: impact.weightsByKey, regimeKeyPerHorizon, horizons: result.horizons });
+      return { portfolio: p, impact, displayWeights, regimeTableView };
+    });
+  }, [portfolios, result, baseEngineResult, effectiveActiveParams, draftScenario]);
 
   async function handleShockChange(key, value) {
     setDraftShocks((prev) => ({ ...prev, [key]: value === "" ? 0 : Number(value) }));
@@ -691,6 +741,86 @@ export default function WarGame() {
         </table>
         <p className="text-[10px] text-paper-dim mt-2">★ best · ▾ worst per horizon. Hover an asset name for its formula.</p>
       </div>
+
+      {/* Portfolio impact (Phase 4) -- display and decision support only, no writes/action buttons. */}
+      {portfolioImpacts && (
+        <div className="space-y-4">
+          <p className="label">Portfolio impact</p>
+          {portfolioImpacts.length === 0 && (
+            <div className="card p-4 text-sm text-paper-dim">No portfolios found for this account.</div>
+          )}
+          {portfolioImpacts.map(({ portfolio, impact, displayWeights, regimeTableView }) => (
+            <div key={portfolio.id} className="card p-4 overflow-x-auto">
+              <div className="flex items-baseline justify-between flex-wrap gap-2 mb-2">
+                <p className="font-semibold text-paper">
+                  {portfolio.name}
+                  {portfolio.strategyFramework === "regime_driven" && (
+                    <span className="ml-2 text-[10px] uppercase tracking-wide text-brass-soft">regime-driven</span>
+                  )}
+                </p>
+                {impact.notModeledPct > 0 && (
+                  <span className="text-xs text-paper-dim" title="alt_* buckets are excluded from the return math entirely, not treated as 0% return">
+                    not modeled: {fmt(impact.notModeledPct, 1)}% of portfolio
+                  </span>
+                )}
+              </div>
+
+              <div className="flex gap-3 flex-wrap mb-3 text-xs">
+                {Object.entries(displayWeights).map(([key, pct]) => (
+                  <span key={key} className="px-2 py-1 rounded bg-ink border border-ink-line text-paper-dim">
+                    {SIMULATOR_KEY_LABELS[key] ?? key}: <span className="num text-paper">{pct}%</span>
+                  </span>
+                ))}
+              </div>
+
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left label">
+                    <th className="py-1 pr-3"></th>
+                    {result.horizons.map((h) => <th key={h} className="py-1 pr-3">+{h} mo</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-t border-ink-line">
+                    <td className="py-1.5 pr-3 text-paper-dim">Scenario return</td>
+                    {impact.portfolioReturn.map((v, i) => (
+                      <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`}>{fmt(v, 2)}%</td>
+                    ))}
+                  </tr>
+                  <tr className="border-t border-ink-line">
+                    <td className="py-1.5 pr-3 text-paper-dim">Diff vs. base case</td>
+                    {impact.diffVsBase.map((v, i) => (
+                      <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`}>{v >= 0 ? "+" : ""}{fmt(v, 2)}%</td>
+                    ))}
+                  </tr>
+                  {Object.entries(impact.contributionsByKey).map(([key, arr]) => (
+                    <tr key={key} className="border-t border-ink-line">
+                      <td className="py-1.5 pr-3 text-paper-dim pl-4">{SIMULATOR_KEY_LABELS[key] ?? key} contribution</td>
+                      {arr.map((v, i) => <td key={i} className="py-1.5 pr-3 num text-paper-dim">{v >= 0 ? "+" : ""}{fmt(v, 2)}%</td>)}
+                    </tr>
+                  ))}
+                  <tr className="border-t border-ink-line">
+                    <td className="py-1.5 pr-3 text-paper-dim">Biggest single drag</td>
+                    {impact.biggestDrag.map((d, i) => (
+                      <td key={i} className="py-1.5 pr-3 text-xs">
+                        {d ? <span className="text-loss">{SIMULATOR_KEY_LABELS[d.key] ?? d.key} ({fmt(d.contribution, 2)}%)</span> : "—"}
+                      </td>
+                    ))}
+                  </tr>
+                  <tr className="border-t border-ink-line">
+                    <td className="py-1.5 pr-3 text-paper-dim" title="What REGIME_RETURNS (lib/simulatorKeys.js) implies for the assigned regime, pro-rated to the horizon -- a different approach, shown for comparison only, never blended into the row above">
+                      Regime-table view (cross-check)
+                    </td>
+                    {regimeTableView.map((v, i) => (
+                      <td key={i} className="py-1.5 pr-3 num text-paper-dim">{v == null ? "—" : `${v >= 0 ? "+" : ""}${fmt(v, 2)}%`}</td>
+                    ))}
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
