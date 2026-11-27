@@ -191,6 +191,21 @@ Deno.serve(async (req: Request) => {
     // Confirmed via the user's exact spec and two real 2026-10-20 cases
     // (BRZE: week of 2026-10-12 score 49; EXEL: week of 2026-10-12 score
     // 44) -- see vwap.ts's computeAction for the threshold side of this.
+    //
+    // The date-ascending primary sort alone leaves same-(symbol,date) rows
+    // (confirmed real case: several symbols carry BOTH an imported
+    // "artifact-v15" row and a live "rb-1.1.0-draft"/"ratiobo-v1" row on
+    // the exact same date, e.g. 2026-10-19/2026-10-20) in whatever order
+    // Postgres happens to return them, so which one counts as "the first
+    // row of that week" was implementation-dependent, not deterministic,
+    // whenever the chosen week happens to contain a same-date duplicate.
+    // config_version DESC, computed_at DESC as secondary/tertiary keys
+    // make that tie-break explicit (prefer the newer config_version, then
+    // the most recently computed row) without touching the date-ascending
+    // primary order the weekId-advance logic below depends on -- verified
+    // this doesn't change today's (2026-11-06) live actions for any of the
+    // 155 symbols, since none of them have a same-date duplicate in their
+    // relevant prior week.
     const thisWeekId = mondayOf(today);
     const priorRows: Array<{ symbol: string; date: string; score: number | null }> = [];
     const PRIOR_PAGE_SIZE = 1000;
@@ -201,6 +216,8 @@ Deno.serve(async (req: Request) => {
         .in("symbol", symbols)
         .lt("date", thisWeekId)
         .order("date", { ascending: true })
+        .order("config_version", { ascending: false })
+        .order("computed_at", { ascending: false })
         .range(page * PRIOR_PAGE_SIZE, page * PRIOR_PAGE_SIZE + PRIOR_PAGE_SIZE - 1);
       if (priorErr) throw new Error(`prior rb_scores query: ${priorErr.message}`);
       priorRows.push(...((pageRows ?? []) as typeof priorRows));
