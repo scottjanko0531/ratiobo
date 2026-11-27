@@ -1,0 +1,18 @@
+{
+ "queried_at": "2026-11-27T00:00:00Z",
+ "source_note": "Live, read-only query against the real 'Dalio All Weather' portfolio (portfolio_id df51db17-15a8-437b-8126-eb71a1bda96c) via Supabase MCP execute_sql, for the Phase 7f v4-recalibration report's portfolio comparison table only. Not written anywhere; no account access, no credential use.",
+ "portfolio_name": "Dalio All Weather",
+ "holdings": [
+  { "symbol": "USFR", "simulator_key": "cash", "asset_type": "etf", "current_value": 887796.36 },
+  { "symbol": "VTIP", "simulator_key": "tip", "asset_type": "etf", "current_value": 196218.75 },
+  { "symbol": "ARCC", "simulator_key": "nb", "asset_type": "equity", "current_value": 0 },
+  { "symbol": "BXSL", "simulator_key": "nb", "asset_type": "equity", "current_value": 0 },
+  { "symbol": "GLD", "simulator_key": "gld", "asset_type": "etf", "current_value": 0 },
+  { "symbol": "PDBC", "simulator_key": "com", "asset_type": "etf", "current_value": 0 },
+  { "symbol": "SCHP", "simulator_key": "tip", "asset_type": "etf", "current_value": 0 },
+  { "symbol": "TLT", "simulator_key": "nb", "asset_type": "etf", "current_value": 0 },
+  { "symbol": "VTI", "simulator_key": "eq", "asset_type": "etf", "current_value": 0 },
+  { "symbol": "VWO", "simulator_key": "em", "asset_type": "etf", "current_value": 0 },
+  { "symbol": "VXUS", "simulator_key": "intl", "asset_type": "etf", "current_value": 0 }
+ ]
+}

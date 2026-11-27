@@ -301,3 +301,74 @@ describe("scenarioEngine — time_stepped performance budget", () => {
     expect(avgMs).toBeLessThanOrEqual(2);
   });
 });
+
+// ── Phase 7f: Fed rule v2, "level" anchor (hand-computed case) ─────────────
+describe("scenarioEngine — fed_rule.anchor \"level\"", () => {
+  // A minimal params object, all sensitivities zeroed except gdp_yoy's to
+  // y10_bp (lag 0), so unemployment and core_pce move in a fully
+  // hand-computable way via the engine's own fixed Okun coefficient (-0.5).
+  function zeroedMetrics() {
+    return v2Params.metrics.map((def) => ({
+      ...def,
+      sensitivity: Object.fromEntries(Object.keys(def.sensitivity).map((k) => [k, def.key === "gdp_yoy" && k === "y10_bp" ? -0.01 : 0])),
+      lag_months: Object.fromEntries(Object.keys(def.lag_months).map((k) => [k, 0])),
+    }));
+  }
+
+  it("matches a hand-computed Taylor-style level target, smoothed and rounded at a real FOMC month", () => {
+    const params = {
+      ...v2Params,
+      metrics: zeroedMetrics(),
+      max_month: 3,
+      horizons_months: [1, 2, 3],
+      regime_mode: "production_lean",
+      fed_funds_carry_base: { mode: "fedfunds_direct", fedfunds_value: 3.0 },
+      fed_rule: { anchor: "level", r_star: 1.0, pi_star: 2.0, level_gap_coef: 0.5, level_unemployment_coef: 1.0, rho_monthly: 0.85, round_bp: 25, max_cumulative_bp: 400 },
+      fomc_dates: ["2026-01-15"], // asOfDate below is 2025-12-15 -> this is month offset 1
+      derived_baselines: { ...v2Params.derived_baselines, unemployment: 4.0 },
+    };
+    const baselines = Object.fromEntries(v2Params.metrics.map((m) => [m.key, m.baseline]));
+    baselines.core_pce_yoy = 2.0; // == pi_star, so the inflation-gap term is 0
+    baselines.unemployment = 4.0;
+
+    const scenario = {
+      key: "level_rule_probe",
+      start_month_override: 0,
+      shocks: { ...Object.fromEntries(params.shocks.map((s) => [s.key, 0])), y10_bp: 100 }, // -> dGdp = 100 * -0.01 = -1.0 at every t (lag 0, step profile)
+    };
+
+    // Hand computation:
+    //   dGdp(t) = -1.0 for all t (lag 0, constant shock from t=0).
+    //   unemployment(t) = 4.0 - 0.5*(-1.0) = 4.5 for all t.
+    //   core_pce(t) = 2.0 for all t (zeroed sensitivity).
+    //   u_star = unemployment baseline's own derived_baselines value is NOT
+    //     u_star -- u_star is baselines.nairu, set to 3.5 below.
+    //   i*(t) = 1.0 + 2.0 + 0.5*(2.0-2.0) - 1.0*(4.5-3.5) = 2.0 for every t.
+    //   iSmoothedPrev/iPolicyPrev/iTargetPrev all seed at carryBase = 3.0.
+    //   t=0: not an FOMC month -> iPolicy(0) = 3.0 -> fed_response_bp(0) = 0.
+    //        iTargetPrev updates to this month's i*(0) = 2.0.
+    //   t=1: IS an FOMC month. iSmoothed(1) = 0.85*3.0 + 0.15*2.0 = 2.85.
+    //        iPolicy(1) = round(2.85/0.25)*0.25 = 2.75 -> fed_response_bp(1) = (2.75-3.0)*100 = -25.
+    baselines.nairu = 3.5;
+    const result2 = runScenario({ params, baselines, scenario, options: { mode: "time_stepped", fedFeedback: true, asOfDate: "2025-12-15" } });
+    expect(result2.monthly.derived.unemployment[0]).toBeCloseTo(4.5, 9);
+    expect(result2.monthly.derived.fed_response_bp[0]).toBeCloseTo(0, 9);
+    expect(result2.monthly.derived.fed_response_bp[1]).toBeCloseTo(-25, 9);
+  });
+
+  it("requires baselines.nairu when fedFeedback is on and anchor is \"level\"", () => {
+    const params = { ...v2Params, metrics: zeroedMetrics(), max_month: 3, horizons_months: [1, 2, 3], regime_mode: "production_lean", fed_rule: { anchor: "level" }, fomc_dates: ["2026-01-15"] };
+    const baselines = Object.fromEntries(v2Params.metrics.map((m) => [m.key, m.baseline]));
+    const scenario = { key: "x", start_month_override: 0, shocks: {} };
+    expect(() => runScenario({ params, baselines, scenario, options: { mode: "time_stepped", fedFeedback: true, asOfDate: "2025-12-15" } })).toThrow(/baselines\.nairu/);
+  });
+
+  it("\"deviation\" anchor (the default) is completely unaffected by the new code path", () => {
+    const scenario = phase0.scenarios.find((s) => s.key === "recession_9pct_deficit");
+    const before = runScenario({ params: v3ParamsLeanRegime, baselines: v2Baselines, scenario, options: { mode: "time_stepped", fedFeedback: true, asOfDate: "2026-11-27" } });
+    // Explicitly setting anchor: "deviation" must be byte-identical to leaving it absent.
+    const explicit = { ...v3ParamsLeanRegime, fed_rule: { ...v3ParamsLeanRegime.fed_rule, anchor: "deviation" } };
+    const after = runScenario({ params: explicit, baselines: v2Baselines, scenario, options: { mode: "time_stepped", fedFeedback: true, asOfDate: "2026-11-27" } });
+    closeArray(before.monthly.derived.fed_response_bp, after.monthly.derived.fed_response_bp);
+  });
+});
