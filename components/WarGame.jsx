@@ -14,6 +14,7 @@ import { loadLiveStructuralKey } from "../lib/data/liveStructuralKey";
 import { loadPortfoliosWithHoldings } from "../lib/data/portfolios";
 import { computePortfolioImpact, computeRegimeTableView } from "../lib/portfolioImpact";
 import { REGIME_META, holdingsToWeights, SIMULATOR_KEYS } from "../lib/simulatorKeys";
+import { getModelVersionFlags } from "../lib/data/modelVersionFlags";
 
 const SIMULATOR_KEY_LABELS = Object.fromEntries(SIMULATOR_KEYS.map((k) => [k.key, k.label]));
 
@@ -216,6 +217,12 @@ export default function WarGame() {
     [useSimpleModel, v2SimpleModelVersion, activeModelVersion]
   );
   const isTimeStepped = displayModelVersion?.params?.default_mode === "time_stepped" && !useSimpleModel;
+
+  // Calibration-failure banner: keyed off the ACTIVE model version specifically
+  // (not whichever version is currently displayed via the Simple-model toggle),
+  // per Scott's explicit instruction -- a small out-of-DB config flag, not a
+  // new model version row. Non-dismissible by design.
+  const activeModelFlags = useMemo(() => getModelVersionFlags(activeModelVersion?.version), [activeModelVersion]);
 
   const selected = useMemo(() => scenarios?.find((s) => s.key === selectedKey) ?? null, [scenarios, selectedKey]);
   const isOwnCustom = !!selected && !selected.is_preset && selected.owner_id === userId;
@@ -586,6 +593,22 @@ export default function WarGame() {
 
   return (
     <div className="space-y-6">
+      {/* Calibration-failure banner (non-dismissible by design) */}
+      {activeModelFlags?.calibration_status === "failed" && (
+        <div className="px-4 py-3 rounded-lg bg-loss/10 border border-loss/30 text-loss text-sm">
+          Historical calibration failed (
+          <a
+            href="https://github.com/scottjanko0531/ratiobo/blob/main/docs/specs/scenario-wargame-phase7-report.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-loss/80"
+          >
+            Phase 7 report
+          </a>
+          ). Magnitudes are illustrative only; use for direction and timing. Model: <span className="num">{activeModelVersion.version}</span>.
+        </div>
+      )}
+
       {/* Header strip */}
       <div className="card p-4 space-y-3">
         <div className="flex items-center justify-between gap-3 flex-wrap">
