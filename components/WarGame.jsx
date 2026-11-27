@@ -1,15 +1,25 @@
 "use client";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
+import {
+  ComposedChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine,
+} from "recharts";
 import { supabase } from "../lib/supabase";
 import { runScenario } from "../lib/scenarioEngine";
-import { loadBaselines, loadRegimeReferences, applyLiveOverrides } from "../lib/data/scenarios";
+import {
+  loadBaselines, loadRegimeReferences, applyLiveOverrides,
+  loadLiveRegimeSeed, loadRegimeCrossoverHistory,
+} from "../lib/data/scenarios";
 import { loadLiveStructuralKey } from "../lib/data/liveStructuralKey";
 import { loadPortfoliosWithHoldings } from "../lib/data/portfolios";
 import { computePortfolioImpact, computeRegimeTableView } from "../lib/portfolioImpact";
 import { REGIME_META, holdingsToWeights, SIMULATOR_KEYS } from "../lib/simulatorKeys";
 
 const SIMULATOR_KEY_LABELS = Object.fromEntries(SIMULATOR_KEYS.map((k) => [k.key, k.label]));
+
+function todayIso() {
+  return new Date().toISOString().slice(0, 10);
+}
 
 const FN_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/upsert-scenario`;
 
@@ -34,7 +44,26 @@ const DERIVED_META = {
   real_ff: { label: "Real Fed Funds Rate", unit: "%", href: "/macro" },
   taylor_extra_bp: { label: "Taylor rule \"extra\" (informational)", unit: "bp", href: null },
   second_round_gdp: { label: "2nd-round GDP effect (informational)", unit: "pp", href: null },
+  // Phase 5 (time_stepped mode only -- superseded taylor_extra_bp/second_round_gdp above).
+  fed_funds_level: { label: "Fed funds level", unit: "%", href: null },
+  fed_response_bp: { label: "Endogenous Fed response", unit: "bp", href: null },
 };
+
+// Metrics selectable for the Phase 5g monthly chart -- a representative mix
+// (not all 14+6, which would clutter the dropdown) covering what the
+// acceptance screenshots specifically ask for (cash_frn, a Fed path metric).
+const CHART_METRIC_OPTIONS = [
+  { key: "cash_frn", label: "Cash / T-bill FRN (asset)", group: "assets" },
+  { key: "us_equities", label: "US Equities (asset)", group: "assets" },
+  { key: "long_treasuries", label: "Long Treasuries (asset)", group: "assets" },
+  { key: "gold", label: "Gold (asset)", group: "assets" },
+  { key: "fed_funds_level", label: "Fed funds level", group: "derived" },
+  { key: "fed_response_bp", label: "Endogenous Fed response (bp)", group: "derived" },
+  { key: "real_ff", label: "Real Fed Funds Rate", group: "derived" },
+  { key: "y10", label: "10Y Treasury yield", group: "metrics" },
+  { key: "gdp_yoy", label: "Real GDP growth (YoY)", group: "metrics" },
+  { key: "cpi_yoy", label: "CPI (YoY)", group: "metrics" },
+];
 
 const SHOCK_LABELS = {
   y10_bp: "10Y yield (bp)", oil_pct: "WTI oil (%)", ff_bp: "Fed funds (bp)", tariff_pp: "Tariff rate (pp)",
@@ -95,6 +124,15 @@ export default function WarGame() {
   const [portfolios, setPortfolios] = useState(null);
   const [loadError, setLoadError] = useState("");
 
+  // Phase 5g toggles/UI state.
+  const [useFedFeedback, setUseFedFeedback] = useState(true); // "Fed responds" -- default on
+  const [useSimpleModel, setUseSimpleModel] = useState(false); // "Simple model (v2)" -- default off (v3 time_stepped)
+  const [chartMetricKey, setChartMetricKey] = useState("cash_frn");
+  const [regimeDetailOpenForH, setRegimeDetailOpenForH] = useState(null);
+  const [liveRegimeSeed, setLiveRegimeSeed] = useState(null); // {key, source, as_of} from dalio_regime_analysis -- the Phase 5c crossover's seed
+  const [crossoverHistory, setCrossoverHistory] = useState(null); // {cpi_yoy_monthly_history, gdp_yoy_quarterly_history}
+  const [crossoverLoadError, setCrossoverLoadError] = useState("");
+
   const [draftShocks, setDraftShocks] = useState(null);
   const [draftStartOverride, setDraftStartOverride] = useState("");
 
@@ -125,13 +163,15 @@ export default function WarGame() {
     let cancelled = false;
     (async () => {
       try {
-        const [{ data: versions, error: vErr }, scns, baselines, regimeRefs, structural, portfoliosData] = await Promise.all([
+        const [{ data: versions, error: vErr }, scns, baselines, regimeRefs, structural, portfoliosData, regimeSeed, crossoverHist] = await Promise.all([
           supabase.from("scenario_model_versions").select("*").order("created_at", { ascending: false }),
           reloadScenarios(),
           loadBaselines(),
           loadRegimeReferences(),
           loadLiveStructuralKey().catch((e) => ({ key: null, reason: `load failed: ${e.message}` })),
           loadPortfoliosWithHoldings().catch(() => []),
+          loadLiveRegimeSeed().catch((e) => ({ key: null, source: null, as_of: null, _error: e.message })),
+          loadRegimeCrossoverHistory().catch((e) => ({ _error: e.message })),
         ]);
         if (vErr) throw new Error(`scenario_model_versions: ${vErr.message}`);
         if (cancelled) return;
@@ -140,6 +180,9 @@ export default function WarGame() {
         setLiveRegimeRefs(regimeRefs);
         setLiveStructural(structural);
         setPortfolios(portfoliosData);
+        setLiveRegimeSeed(regimeSeed?._error ? null : regimeSeed);
+        if (crossoverHist?._error) setCrossoverLoadError(crossoverHist._error);
+        else setCrossoverHistory(crossoverHist);
         const base = (scns ?? []).find((s) => s.key === "base");
         setSelectedKey(base?.key ?? (scns ?? [])[0]?.key ?? null);
       } catch (e) {
@@ -150,15 +193,29 @@ export default function WarGame() {
   }, [reloadScenarios]);
 
   const activeModelVersion = useMemo(() => modelVersions?.find((v) => v.is_active) ?? null, [modelVersions]);
-  // The sheet-parity comparison version, identified by its regime_mode
-  // rather than "whichever other row exists" -- Phase 4 added a third
-  // model version (v2-live-2026-11), so "the other one" stopped uniquely
-  // identifying phase0-sheet-2026-11-21 the moment v1-live-2026-11 became
-  // a second deprecated, non-active row.
+  // The sheet-parity comparison version. Previously identified by regime_mode
+  // ("whichever row isn't production_lean"), which broke the moment a THIRD
+  // distinct regime_mode showed up (Phase 5's v3-live is "production_crossover",
+  // also not "production_lean" -- the exact same "find the other one" bug
+  // Phase 4 already hit once with a 2nd deprecated row). Match by version
+  // string prefix instead -- each model version's name is unique and stable.
   const sheetModelVersion = useMemo(
-    () => modelVersions?.find((v) => v.params?.regime_mode !== "production_lean") ?? null,
+    () => modelVersions?.find((v) => v.version.startsWith("phase0-sheet")) ?? null,
     [modelVersions]
   );
+  // Phase 5f: v2-live stays selectable as "Simple model (v2)" even after
+  // being deactivated in favor of v3-live -- same version-prefix match.
+  const v2SimpleModelVersion = useMemo(
+    () => modelVersions?.find((v) => v.version.startsWith("v2-live")) ?? null,
+    [modelVersions]
+  );
+  // Which version actually drives the main display: the active version
+  // (v3-live, time_stepped) unless the user toggled "Simple model (v2)".
+  const displayModelVersion = useMemo(
+    () => (useSimpleModel ? v2SimpleModelVersion : activeModelVersion) ?? activeModelVersion,
+    [useSimpleModel, v2SimpleModelVersion, activeModelVersion]
+  );
+  const isTimeStepped = displayModelVersion?.params?.default_mode === "time_stepped" && !useSimpleModel;
 
   const selected = useMemo(() => scenarios?.find((s) => s.key === selectedKey) ?? null, [scenarios, selectedKey]);
   const isOwnCustom = !!selected && !selected.is_preset && selected.owner_id === userId;
@@ -178,33 +235,58 @@ export default function WarGame() {
       if (k === "nominal_fed_funds") continue;
       out[k] = v.value;
     }
+    // Phase 5c: the regime crossover's monthly/quarterly history, when it
+    // loaded successfully -- harmless extra keys for sheet_parity/non-
+    // crossover runs, which simply never read them.
+    if (crossoverHistory) {
+      out.cpi_yoy_monthly_history = crossoverHistory.cpi_yoy_monthly_history;
+      out.gdp_yoy_quarterly_history = crossoverHistory.gdp_yoy_quarterly_history;
+    }
     return out;
-  }, [liveBaselines]);
+  }, [liveBaselines, crossoverHistory]);
 
   // Live overrides (Phase 2/3): the active model version's seeded
   // long_tsy_yield / regime_reference / fed_funds_carry_base are seed-time
   // snapshots -- refresh them from today's live values before running the
   // engine. A field falls back to the seed only when its live source is
-  // actually missing (never silently to null).
+  // actually missing (never silently to null). Phase 5: runs against
+  // whichever version is actually DISPLAYED (v3-live by default, or
+  // v2-live under the "Simple model" toggle), not always the active row.
   const effectiveActiveParams = useMemo(() => {
-    if (!activeModelVersion || !liveBaselines) return null;
-    return applyLiveOverrides(activeModelVersion.params, { baselines: liveBaselines, regimeReferences: liveRegimeRefs });
-  }, [activeModelVersion, liveBaselines, liveRegimeRefs]);
+    if (!displayModelVersion || !liveBaselines) return null;
+    return applyLiveOverrides(displayModelVersion.params, { baselines: liveBaselines, regimeReferences: liveRegimeRefs });
+  }, [displayModelVersion, liveBaselines, liveRegimeRefs]);
+
+  // Phase 5: the engine options for the main run -- time_stepped (with the
+  // Fed toggle and today's real calendar date, for FOMC-month mapping) when
+  // displaying v3-live; sheet_parity (unchanged Phase 1-4 behavior) under
+  // "Simple model (v2)".
+  const runOptions = useMemo(() => {
+    if (!isTimeStepped) return { mode: "sheet_parity" };
+    return {
+      mode: "time_stepped",
+      fedFeedback: useFedFeedback,
+      asOfDate: todayIso(),
+      liveStructuralKey: liveRegimeSeed?.key ?? undefined,
+    };
+  }, [isTimeStepped, useFedFeedback, liveRegimeSeed]);
 
   const fallback = useMemo(() => {
-    if (!activeModelVersion || !liveBaselines) return { any: false, fields: [] };
+    if (!displayModelVersion || !liveBaselines) return { any: false, fields: [] };
     const fields = [];
     if (liveBaselines.y30_treasury?.value == null) fields.push("30Y Treasury yield");
     if (liveRegimeRefs?.growth_ref_gdp3y == null || liveRegimeRefs?.infl_ref_cpi3y == null) fields.push("regime reference");
-    if (activeModelVersion.params.fed_funds_carry_base?.mode === "fedfunds_direct" && liveBaselines.nominal_fed_funds?.self_consistent?.value == null) {
+    if (displayModelVersion.params.fed_funds_carry_base?.mode === "fedfunds_direct" && liveBaselines.nominal_fed_funds?.self_consistent?.value == null) {
       fields.push("fed funds carry base");
     }
+    if (isTimeStepped && !liveRegimeSeed?.key) fields.push("regime crossover seed");
+    if (isTimeStepped && !crossoverHistory) fields.push("regime crossover history");
     return { any: fields.length > 0, fields };
-  }, [activeModelVersion, liveBaselines, liveRegimeRefs]);
+  }, [displayModelVersion, liveBaselines, liveRegimeRefs, isTimeStepped, liveRegimeSeed, crossoverHistory]);
 
   const liveVsSeededTooltip = useMemo(() => {
-    if (!activeModelVersion) return "";
-    const seed = activeModelVersion.params;
+    if (!displayModelVersion) return "";
+    const seed = displayModelVersion.params;
     const lines = [];
     const liveY30 = liveBaselines?.y30_treasury?.value;
     lines.push(`Long Treasury yield — Live: ${liveY30 != null ? fmt(liveY30, 3) : "n/a"} · Seeded: ${fmt(seed.asset_model_constants.long_tsy_yield, 3)}`);
@@ -217,7 +299,7 @@ export default function WarGame() {
       lines.push(`Fed funds carry base — Live: ${liveFf != null ? fmt(liveFf) : "n/a"} · Seeded: ${fmt(seed.fed_funds_carry_base.fedfunds_value)}`);
     }
     return lines.join("\n");
-  }, [activeModelVersion, liveBaselines, liveRegimeRefs]);
+  }, [displayModelVersion, liveBaselines, liveRegimeRefs]);
 
   const oldestDataAsOf = useMemo(() => {
     if (!liveBaselines) return null;
@@ -240,14 +322,20 @@ export default function WarGame() {
     };
   }, [selected, draftShocks, draftStartOverride]);
 
+  // Phase 5: time_stepped mode additionally needs the regime crossover's
+  // seed/history before it can run at all (production_crossover throws
+  // without them) -- gate the run on those having loaded, same as the
+  // existing gate on liveBaselines/draftScenario.
+  const timeSteppedInputsReady = !isTimeStepped || (liveRegimeSeed?.key != null && crossoverHistory != null);
+
   const result = useMemo(() => {
-    if (!effectiveActiveParams || !flatBaselines || !draftScenario) return null;
+    if (!effectiveActiveParams || !flatBaselines || !draftScenario || !timeSteppedInputsReady) return null;
     try {
-      return runScenario({ params: effectiveActiveParams, baselines: flatBaselines, scenario: draftScenario, options: { mode: "sheet_parity" } });
+      return runScenario({ params: effectiveActiveParams, baselines: flatBaselines, scenario: draftScenario, options: runOptions });
     } catch (e) {
       return { error: e.message };
     }
-  }, [effectiveActiveParams, flatBaselines, draftScenario]);
+  }, [effectiveActiveParams, flatBaselines, draftScenario, runOptions, timeSteppedInputsReady]);
 
   const sheetResult = useMemo(() => {
     if (!sheetModelVersion || !flatBaselines || !draftScenario) return null;
@@ -257,9 +345,11 @@ export default function WarGame() {
   }, [sheetModelVersion, flatBaselines, draftScenario]);
 
   const baselineLeanVsOfficial = useMemo(() => {
-    if (!result?.regime || result.regime.mode !== "production_lean" || !liveStructural) return null;
+    if (!result?.regime || !liveStructural) return null;
+    const mode = result.regime.mode;
+    if (mode !== "production_lean" && mode !== "production_crossover") return null;
     const officialKey = liveStructural.key;
-    const baselineLean = result.regime.baseline?.lean;
+    const baselineLean = mode === "production_lean" ? result.regime.baseline?.lean : result.regime.baseline?.key;
     if (!officialKey || !baselineLean) return null;
     return { agrees: officialKey === baselineLean, officialKey, baselineLean };
   }, [result, liveStructural]);
@@ -268,16 +358,61 @@ export default function WarGame() {
     return key ? (REGIME_META[key]?.label ?? key) : "—";
   }
 
+  // Phase 5: normalizes the 3 regime modes (sheet/production_lean/
+  // production_crossover) to one shape per horizon, so the table below
+  // doesn't need a 3-way branch at every cell.
+  const regimeRows = useMemo(() => {
+    if (!result?.regime) return [];
+    const mode = result.regime.mode;
+    return result.horizons.map((h, i) => {
+      if (mode === "production_lean") {
+        const cell = result.regime.h[i];
+        return { h, lean: cell.lean, confirmed: cell.confirmed, confirmedChange: null, growthMargin: cell.growth_margin, inflMargin: cell.infl_margin, growthDetail: null, inflDetail: null };
+      }
+      if (mode === "production_crossover") {
+        const cell = result.regime.h[i];
+        return { h, lean: cell.key, confirmed: null, confirmedChange: cell.confirmed_change, growthMargin: cell.growth.gap, inflMargin: cell.inflation.gap, growthDetail: cell.growth, inflDetail: cell.inflation };
+      }
+      return { h, lean: result.regime.h[i], confirmed: null, confirmedChange: null, growthMargin: result.regime.growth_margin[i], inflMargin: result.regime.infl_margin[i], growthDetail: null, inflDetail: null };
+    });
+  }, [result]);
+
+  const regimeBaselineRow = useMemo(() => {
+    if (!result?.regime || !flatBaselines || !effectiveActiveParams) return null;
+    const mode = result.regime.mode;
+    if (mode === "production_lean") {
+      return { lean: result.regime.baseline.lean, confirmed: result.regime.baseline.confirmed, growthMargin: result.regime.baseline.growth_margin, inflMargin: result.regime.baseline.infl_margin };
+    }
+    if (mode === "production_crossover") {
+      return { lean: result.regime.baseline.key, confirmed: null, growthMargin: result.regime.baseline.growth.gap, inflMargin: result.regime.baseline.inflation.gap };
+    }
+    return {
+      lean: result.regime.baseline, confirmed: null,
+      growthMargin: flatBaselines.gdp_yoy - effectiveActiveParams.regime_reference.growth_ref_gdp3y,
+      inflMargin: flatBaselines.cpi_yoy - effectiveActiveParams.regime_reference.infl_ref_cpi3y,
+    };
+  }, [result, flatBaselines, effectiveActiveParams]);
+
+  // Sheet-rule comparison row: looked up by HORIZON VALUE, not array
+  // position -- sheetResult always has 3 horizons ([3,6,12]) even when the
+  // main result has 5 ([3,6,12,18,24]) under v3-live/time_stepped, so the
+  // two arrays aren't positionally aligned.
+  function sheetRegimeLabelAt(h) {
+    if (!sheetResult) return null;
+    const idx = sheetResult.horizons.indexOf(h);
+    return idx >= 0 ? sheetResult.regime.h[idx] : null;
+  }
+
   // Phase 4: the base (no-shock) case, run once under the SAME active
   // params/baselines as `result`, so portfolio impact's "diff vs base case"
   // is an apples-to-apples comparison (same live baselines/overrides either way).
   const baseScenario = useMemo(() => scenarios?.find((s) => s.key === "base") ?? null, [scenarios]);
   const baseEngineResult = useMemo(() => {
-    if (!effectiveActiveParams || !flatBaselines || !baseScenario) return null;
+    if (!effectiveActiveParams || !flatBaselines || !baseScenario || !timeSteppedInputsReady) return null;
     try {
-      return runScenario({ params: effectiveActiveParams, baselines: flatBaselines, scenario: baseScenario, options: { mode: "sheet_parity" } });
+      return runScenario({ params: effectiveActiveParams, baselines: flatBaselines, scenario: baseScenario, options: runOptions });
     } catch { return null; }
-  }, [effectiveActiveParams, flatBaselines, baseScenario]);
+  }, [effectiveActiveParams, flatBaselines, baseScenario, runOptions, timeSteppedInputsReady]);
 
   // Phase 4: per-portfolio impact (spec §4 Phase 4). Pure computation over
   // already-loaded holdings/bond-duration data and the engine results above
@@ -290,6 +425,8 @@ export default function WarGame() {
     // section's own display above.
     const regimeKeyPerHorizon = result.regime.mode === "production_lean"
       ? result.regime.h.map((cell) => cell.lean)
+      : result.regime.mode === "production_crossover"
+      ? result.regime.h.map((cell) => cell.key)
       : result.regime.h;
     return portfolios.map((p) => {
       const impact = computePortfolioImpact({
@@ -305,6 +442,25 @@ export default function WarGame() {
       return { portfolio: p, impact, displayWeights, regimeTableView };
     });
   }, [portfolios, result, baseEngineResult, effectiveActiveParams, draftScenario]);
+
+  // Phase 5g: fiscal-dominance banner -- the first month (if any) where the
+  // Fed is easing (fed_response_bp < 0) WHILE the 10Y is simultaneously
+  // rising above baseline AND interest/revenue has crossed RatioBo's 20.5%
+  // gate -- the textbook signature of the bond market no longer trusting
+  // easing to bring yields down, because debt service itself is driving policy.
+  const fiscalDominanceMonth = useMemo(() => {
+    if (!result?.monthly || !isTimeStepped) return null;
+    const m = result.monthly;
+    const y10Base = flatBaselines?.y10;
+    if (y10Base == null) return null;
+    for (let t = 0; t < m.derived.fed_response_bp.length; t++) {
+      const easing = m.derived.fed_response_bp[t] < 0;
+      const y10Rising = m.metrics.y10[t] - y10Base > 0;
+      const interestGate = m.metrics.interest_pct_revenue[t] >= 20.5;
+      if (easing && y10Rising && interestGate) return t;
+    }
+    return null;
+  }, [result, isTimeStepped, flatBaselines]);
 
   async function handleShockChange(key, value) {
     setDraftShocks((prev) => ({ ...prev, [key]: value === "" ? 0 : Number(value) }));
@@ -451,7 +607,8 @@ export default function WarGame() {
             <span className="label px-2 py-1 rounded-full border border-brass/40 text-brass-soft">Scenario — not a forecast</span>
           </div>
           <div className="text-right text-xs text-paper-dim" title={liveVsSeededTooltip}>
-            <span className="num">{activeModelVersion.version}</span>
+            <span className="num">{displayModelVersion?.version}</span>
+            <span className="ml-1.5 text-paper-dim">({isTimeStepped ? `time_stepped${useFedFeedback ? ", Fed on" : ", Fed off"}` : "sheet_parity"})</span>
             {fallback.any && (
               <span className="ml-2 px-1.5 py-0.5 rounded bg-loss/15 border border-loss/30 text-loss text-[10px] align-middle" title={`Fell back to the seeded snapshot for: ${fallback.fields.join(", ")}`}>
                 fallback values
@@ -461,6 +618,15 @@ export default function WarGame() {
           </div>
         </div>
         <div className="flex items-center gap-4 flex-wrap text-sm">
+          <label className="flex items-center gap-1.5 text-xs text-paper-dim cursor-pointer" title="Monthly target from core PCE + output-gap deviations, moving only in FOMC months (Appendix B.4)">
+            <input type="checkbox" checked={useFedFeedback} disabled={useSimpleModel} onChange={(e) => setUseFedFeedback(e.target.checked)} />
+            Fed responds
+          </label>
+          <label className="flex items-center gap-1.5 text-xs text-paper-dim cursor-pointer" title="v2-live: sheet_parity math, no endogenous Fed, fixed horizons to +12mo">
+            <input type="checkbox" checked={useSimpleModel} onChange={(e) => setUseSimpleModel(e.target.checked)} />
+            Simple model (v2)
+          </label>
+          {crossoverLoadError && <span className="text-xs text-loss">regime crossover history: {crossoverLoadError}</span>}
           <div>
             <p className="label">Probability (12m)</p>
             <p className="num text-paper">{selected.probability_12m != null ? `${Math.round(selected.probability_12m * 100)}%` : "—"}</p>
@@ -601,15 +767,22 @@ export default function WarGame() {
             </thead>
             <tbody>
               <tr className="border-t border-ink-line">
-                <td className="py-1.5 pr-3 text-paper-dim">{result.regime.mode === "production_lean" ? "Lean" : "Regime"}</td>
-                <td className="py-1.5 pr-3">{regimeLabel(result.regime.mode === "production_lean" ? result.regime.baseline.lean : result.regime.baseline)}</td>
-                {result.horizons.map((h, i) => {
-                  const cell = result.regime.mode === "production_lean" ? result.regime.h[i] : { lean: result.regime.h[i] };
-                  const sheetLabel = sheetResult?.regime?.h?.[i];
-                  const diverges = sheetLabel && sheetLabel !== cell.lean;
+                <td className="py-1.5 pr-3 text-paper-dim">
+                  {result.regime.mode === "production_lean" ? "Lean" : "Regime"}
+                  {result.regime.mode === "production_crossover" && <span className="text-[10px] text-paper-dim ml-1">(click a column for detail)</span>}
+                </td>
+                <td className="py-1.5 pr-3">{regimeLabel(regimeBaselineRow?.lean)}</td>
+                {regimeRows.map((row) => {
+                  const sheetLabel = sheetRegimeLabelAt(row.h);
+                  const diverges = sheetLabel && sheetLabel !== row.lean;
+                  const clickable = result.regime.mode === "production_crossover";
                   return (
-                    <td key={h} className={`py-1.5 pr-3 ${diverges ? "bg-brass/10 rounded" : ""}`}>
-                      {regimeLabel(cell.lean)}
+                    <td
+                      key={row.h}
+                      className={`py-1.5 pr-3 ${diverges ? "bg-brass/10 rounded" : ""} ${clickable ? "cursor-pointer hover:underline" : ""}`}
+                      onClick={clickable ? () => setRegimeDetailOpenForH((cur) => (cur === row.h ? null : row.h)) : undefined}
+                    >
+                      {regimeLabel(row.lean)}
                       {diverges && <span className="text-[10px] text-brass-soft ml-1" title={`Sheet rule says ${regimeLabel(sheetLabel)}`}>≠ sheet</span>}
                     </td>
                   );
@@ -618,44 +791,62 @@ export default function WarGame() {
               {result.regime.mode === "production_lean" && (
                 <tr className="border-t border-ink-line">
                   <td className="py-1.5 pr-3 text-paper-dim">Confirmed</td>
-                  <td className="py-1.5 pr-3">{result.regime.baseline.confirmed ? "Yes" : "No"}</td>
-                  {result.regime.h.map((cell, i) => <td key={i} className="py-1.5 pr-3">{cell.confirmed ? "Yes" : "No"}</td>)}
+                  <td className="py-1.5 pr-3">{regimeBaselineRow?.confirmed ? "Yes" : "No"}</td>
+                  {regimeRows.map((row) => <td key={row.h} className="py-1.5 pr-3">{row.confirmed ? "Yes" : "No"}</td>)}
+                </tr>
+              )}
+              {result.regime.mode === "production_crossover" && (
+                <tr className="border-t border-ink-line">
+                  <td className="py-1.5 pr-3 text-paper-dim">Held / changed</td>
+                  <td className="py-1.5 pr-3 text-paper-dim">—</td>
+                  {regimeRows.map((row) => (
+                    <td key={row.h} className="py-1.5 pr-3 text-xs">
+                      {row.confirmedChange ? <span className="text-brass-soft">changed</span> : <span className="text-paper-dim">held (no confirmed change)</span>}
+                    </td>
+                  ))}
                 </tr>
               )}
               <tr className="border-t border-ink-line">
                 <td className="py-1.5 pr-3 text-paper-dim">Growth margin</td>
-                <td className="py-1.5 pr-3 num">
-                  {fmt(result.regime.mode === "production_lean"
-                    ? result.regime.baseline.growth_margin
-                    : flatBaselines.gdp_yoy - effectiveActiveParams.regime_reference.growth_ref_gdp3y)}
-                </td>
-                {result.horizons.map((h, i) => (
-                  <td key={h} className="py-1.5 pr-3 num">
-                    {fmt(result.regime.mode === "production_lean" ? result.regime.h[i].growth_margin : result.regime.growth_margin[i])}
-                  </td>
-                ))}
+                <td className="py-1.5 pr-3 num">{fmt(regimeBaselineRow?.growthMargin)}</td>
+                {regimeRows.map((row) => <td key={row.h} className="py-1.5 pr-3 num">{fmt(row.growthMargin)}</td>)}
               </tr>
               <tr className="border-t border-ink-line">
                 <td className="py-1.5 pr-3 text-paper-dim">Inflation margin</td>
-                <td className="py-1.5 pr-3 num">
-                  {fmt(result.regime.mode === "production_lean"
-                    ? result.regime.baseline.infl_margin
-                    : flatBaselines.cpi_yoy - effectiveActiveParams.regime_reference.infl_ref_cpi3y)}
-                </td>
-                {result.horizons.map((h, i) => (
-                  <td key={h} className="py-1.5 pr-3 num">
-                    {fmt(result.regime.mode === "production_lean" ? result.regime.h[i].infl_margin : result.regime.infl_margin[i])}
-                  </td>
-                ))}
+                <td className="py-1.5 pr-3 num">{fmt(regimeBaselineRow?.inflMargin)}</td>
+                {regimeRows.map((row) => <td key={row.h} className="py-1.5 pr-3 num">{fmt(row.inflMargin)}</td>)}
               </tr>
               <tr className="border-t border-ink-line">
                 <td className="py-1.5 pr-3 text-paper-dim">Sheet-rule comparison</td>
                 <td className="py-1.5 pr-3 text-paper-dim">{regimeLabel(sheetResult?.regime?.baseline)}</td>
-                {result.horizons.map((h, i) => <td key={h} className="py-1.5 pr-3 text-paper-dim">{regimeLabel(sheetResult?.regime?.h?.[i])}</td>)}
+                {regimeRows.map((row) => <td key={row.h} className="py-1.5 pr-3 text-paper-dim">{regimeLabel(sheetRegimeLabelAt(row.h))}</td>)}
               </tr>
             </tbody>
           </table>
         </div>
+        {result.regime.mode === "production_crossover" && regimeDetailOpenForH != null && (() => {
+          const row = regimeRows.find((r) => r.h === regimeDetailOpenForH);
+          if (!row) return null;
+          return (
+            <div className="mt-3 pt-3 border-t border-ink-line text-xs grid grid-cols-2 gap-4">
+              <div>
+                <p className="label mb-1">Growth axis @ +{row.h}mo</p>
+                <p className="text-paper-dim">fast <span className="num text-paper">{fmt(row.growthDetail?.fast)}</span> · slow <span className="num text-paper">{fmt(row.growthDetail?.slow)}</span> · gap <span className="num text-paper">{fmt(row.growthDetail?.gap)}</span></p>
+                <p className="text-paper-dim">state: <span className="text-paper">{row.growthDetail?.state}</span></p>
+              </div>
+              <div>
+                <p className="label mb-1">Inflation axis @ +{row.h}mo</p>
+                <p className="text-paper-dim">fast <span className="num text-paper">{fmt(row.inflDetail?.fast)}</span> · slow <span className="num text-paper">{fmt(row.inflDetail?.slow)}</span> · gap <span className="num text-paper">{fmt(row.inflDetail?.gap)}</span></p>
+                <p className="text-paper-dim">state: <span className="text-paper">{row.inflDetail?.state}</span></p>
+              </div>
+            </div>
+          );
+        })()}
+        {result.regime.mode === "production_crossover" && draftScenario?.key === "base" && (
+          <p className="text-[10px] text-paper-dim mt-3">
+            Base case (no shocks): the fast/slow lines drift toward each other over a flat path, so the regime can change on its own here. That's expected behavior, not a bug.
+          </p>
+        )}
       </div>
 
       {/* Projection table */}
@@ -682,6 +873,7 @@ export default function WarGame() {
               const meta = METRIC_META[m.key] ?? {};
               const vals = result.metrics[m.key];
               const flagged = result.flags[m.key];
+              const h12i = result.horizons.indexOf(12);
               return (
                 <tr key={m.key} className="border-t border-ink-line">
                   <td className="py-1.5 pr-3">
@@ -689,24 +881,25 @@ export default function WarGame() {
                   </td>
                   <td className="py-1.5 pr-3 num">{fmt(flatBaselines[m.key], 2)}{m.unit === "%" ? "%" : ""}</td>
                   {vals.map((v, i) => <td key={i} className="py-1.5 pr-3 num">{fmt(v, 2)}</td>)}
-                  <td className="py-1.5 pr-3 num">{fmt(vals[2] - flatBaselines[m.key], 2)}</td>
+                  <td className="py-1.5 pr-3 num">{h12i >= 0 ? fmt(vals[h12i] - flatBaselines[m.key], 2) : "—"}</td>
                   <td className="py-1.5 pr-3 text-xs text-paper-dim">{m.threshold ? `${m.threshold.op === "lt" ? "<" : "≥"} ${m.threshold.value} (${m.threshold.label})` : "—"}</td>
                   <td className="py-1.5 pr-3">{flagged === true ? <span className="px-1.5 py-0.5 rounded bg-loss/15 text-loss text-xs">flagged</span> : flagged === false ? <span className="text-paper-dim text-xs">—</span> : <span className="text-paper-dim text-xs">n/a</span>}</td>
                 </tr>
               );
             })}
-            {Object.keys(DERIVED_META).map((key) => {
+            {Object.keys(DERIVED_META).filter((key) => key in result.derived).map((key) => {
               const meta = DERIVED_META[key];
               const vals = result.derived[key];
               const baseline = effectiveActiveParams.derived_baselines?.[key] ?? flatBaselines[key];
               const threshold = effectiveActiveParams.derived_thresholds?.[key];
               const flagged = result.flags[key];
+              const h12i = result.horizons.indexOf(12);
               return (
                 <tr key={key} className="border-t border-ink-line">
                   <td className="py-1.5 pr-3">{meta.href ? <Link href={meta.href} className="hover:text-brass-soft hover:underline">{meta.label}</Link> : meta.label}</td>
                   <td className="py-1.5 pr-3 num">{fmt(baseline, 2)}</td>
                   {vals.map((v, i) => <td key={i} className="py-1.5 pr-3 num">{fmt(v, 2)}</td>)}
-                  <td className="py-1.5 pr-3 num">{fmt(vals[2] - baseline, 2)}</td>
+                  <td className="py-1.5 pr-3 num">{h12i >= 0 ? fmt(vals[h12i] - baseline, 2) : "—"}</td>
                   <td className="py-1.5 pr-3 text-xs text-paper-dim">{threshold ? `${threshold.op === "lt" ? "<" : "≥"} ${threshold.value} (${threshold.label})` : "—"}</td>
                   <td className="py-1.5 pr-3">{flagged === true ? <span className="px-1.5 py-0.5 rounded bg-loss/15 text-loss text-xs">flagged</span> : flagged === false ? <span className="text-paper-dim text-xs">—</span> : <span className="text-paper-dim text-xs">n/a</span>}</td>
                 </tr>
@@ -741,6 +934,52 @@ export default function WarGame() {
         </table>
         <p className="text-[10px] text-paper-dim mt-2">★ best · ▾ worst per horizon. Hover an asset name for its formula.</p>
       </div>
+
+      {/* Fiscal-dominance banner (Phase 5g) */}
+      {isTimeStepped && fiscalDominanceMonth != null && (
+        <div className="card p-4 border-loss/40 bg-loss/5">
+          <p className="text-sm text-loss font-semibold">
+            Fiscal dominance signature: at +{fiscalDominanceMonth}mo ({monthLabel(fiscalDominanceMonth)}), the Fed is easing while the 10Y is rising and interest/revenue has crossed the 20.5% gate.
+          </p>
+          <p className="text-xs text-paper-dim mt-1">
+            First month this condition holds — fed_response_bp &lt; 0, 10Y above baseline, interest/revenue ≥ 20.5%, all at once.
+          </p>
+        </div>
+      )}
+
+      {/* Monthly chart (Phase 5g) */}
+      {isTimeStepped && result?.monthly && (
+        <div className="card p-4">
+          <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+            <p className="label">Monthly path</p>
+            <select className="field w-auto text-xs" value={chartMetricKey} onChange={(e) => setChartMetricKey(e.target.value)}>
+              {CHART_METRIC_OPTIONS.map((o) => <option key={o.key} value={o.key}>{o.label}</option>)}
+            </select>
+          </div>
+          {(() => {
+            const opt = CHART_METRIC_OPTIONS.find((o) => o.key === chartMetricKey) ?? CHART_METRIC_OPTIONS[0];
+            const series = opt.group === "assets" ? result.monthly.assets[opt.key]
+              : opt.group === "derived" ? result.monthly.derived[opt.key]
+              : result.monthly.metrics[opt.key];
+            if (!series) return <p className="text-sm text-paper-dim">No data for this metric.</p>;
+            const chartData = series.map((v, t) => ({ t, label: monthLabel(t), value: v }));
+            return (
+              <ResponsiveContainer width="100%" height={280}>
+                <ComposedChart data={chartData} margin={{ top: 4, right: 24, bottom: 0, left: 0 }}>
+                  <CartesianGrid stroke="#2A3240" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fill: "#A8ADB8", fontSize: 10 }} tickLine={false} axisLine={false} interval={2} />
+                  <YAxis tick={{ fill: "#A8ADB8", fontSize: 11 }} tickLine={false} axisLine={false} tickFormatter={(v) => fmt(v, 1)} />
+                  <Tooltip content={({ active, payload, label }) => (!active || !payload?.length) ? null : (
+                    <div className="card px-3 py-2 text-xs"><p className="font-semibold text-paper mb-1">{label}</p><p className="num text-paper">{fmt(payload[0].value, 3)}</p></div>
+                  )} />
+                  <ReferenceLine x={monthLabel(result.start_month)} stroke="#C9A227" strokeDasharray="4 2" label={{ value: "shock start", position: "insideTopLeft", fill: "#C9A227", fontSize: 10 }} />
+                  <Line type="monotone" dataKey="value" name={opt.label} stroke="#C9A227" strokeWidth={2} dot={false} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            );
+          })()}
+        </div>
+      )}
 
       {/* Portfolio impact (Phase 4) -- display and decision support only, no writes/action buttons. */}
       {portfolioImpacts && (
@@ -800,10 +1039,17 @@ export default function WarGame() {
                     </tr>
                   ))}
                   <tr className="border-t border-ink-line">
-                    <td className="py-1.5 pr-3 text-paper-dim">Biggest single drag</td>
+                    {/* Phase 5g JC: "Biggest drag" implies something is actually
+                        losing money -- when every key's contribution is >= 0
+                        at every horizon, "Weakest contributor" is the honest
+                        label for the same uniform-minimum pick (Phase 4's
+                        biggestDrag definition is unchanged either way). */}
+                    <td className="py-1.5 pr-3 text-paper-dim">
+                      {Object.values(impact.contributionsByKey).every((arr) => arr.every((v) => v >= 0)) ? "Weakest contributor" : "Biggest single drag"}
+                    </td>
                     {impact.biggestDrag.map((d, i) => (
                       <td key={i} className="py-1.5 pr-3 text-xs">
-                        {d ? <span className="text-loss">{SIMULATOR_KEY_LABELS[d.key] ?? d.key} ({fmt(d.contribution, 2)}%)</span> : "—"}
+                        {d ? <span className={d.contribution < 0 ? "text-loss" : "text-paper-dim"}>{SIMULATOR_KEY_LABELS[d.key] ?? d.key} ({fmt(d.contribution, 2)}%)</span> : "—"}
                       </td>
                     ))}
                   </tr>
