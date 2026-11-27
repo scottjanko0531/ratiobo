@@ -103,6 +103,52 @@ function fmt(v, digits = 2) {
   return Number(v).toFixed(digits);
 }
 
+// War Game display-precision pass (Scott's follow-up to Phase 7f): metric
+// projections display to 1 decimal, except housing_starts/payrolls_3m
+// (already K-denominated -- e.g. 1309 means 1,309K -- so "nearest 10K"
+// means rounding that same number to the nearest 10, not a separate unit
+// conversion). Each metric's own DISPLAY STEP (the smallest increment the
+// display can show) drives both the rounding and the flat-arrow threshold,
+// rather than one hardcoded tolerance for every row.
+const METRIC_DISPLAY_STEP = { housing_starts: 10, payrolls_3m: 10 };
+function metricDisplayStep(key) {
+  return METRIC_DISPLAY_STEP[key] ?? 0.1;
+}
+function fmtMetric(key, v) {
+  if (v == null || Number.isNaN(v)) return "—";
+  const step = metricDisplayStep(key);
+  if (key in METRIC_DISPLAY_STEP) return String(Math.round(v / step) * step);
+  return Number(v).toFixed(1);
+}
+// Asset and portfolio returns: whole percent, no decimal.
+function fmtPct0(v) {
+  if (v == null || Number.isNaN(v)) return "—";
+  return `${Math.round(v)}`;
+}
+// Full, untruncated precision for a tooltip -- the rounding above is a
+// display-layer concern only.
+function fullPrecisionTitle(v) {
+  if (v == null || Number.isNaN(v)) return "n/a";
+  return String(v);
+}
+// "Flat" = within 10% of the metric's own display step, derived per metric
+// rather than one universal threshold (0.01 for a 1-decimal metric; 1 --
+// i.e. 1K, matching the coordinator's "within 1,000" raw-unit framing --
+// for housing_starts/payrolls_3m's nearest-10K rounding).
+function metricDirection(key, value, baseline) {
+  if (value == null || baseline == null || Number.isNaN(value) || Number.isNaN(baseline)) return null;
+  const diff = value - baseline;
+  const threshold = metricDisplayStep(key) * 0.10;
+  if (Math.abs(diff) <= threshold) return "flat";
+  return diff > 0 ? "up" : "down";
+}
+function DirectionArrow({ direction }) {
+  if (!direction) return null;
+  if (direction === "up") return <span className="text-gain ml-1" title="Up vs. baseline">▲</span>;
+  if (direction === "down") return <span className="text-loss ml-1" title="Down vs. baseline">▼</span>;
+  return <span className="text-paper-dim ml-1" title="Flat vs. baseline (within this metric's display precision)">→</span>;
+}
+
 function fmtDate(iso) {
   if (!iso) return "unknown";
   try { return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }); }
@@ -902,9 +948,13 @@ export default function WarGame() {
                   <td className="py-1.5 pr-3">
                     {meta.href ? <Link href={meta.href} className="hover:text-brass-soft hover:underline">{m.label}</Link> : m.label}
                   </td>
-                  <td className="py-1.5 pr-3 num">{fmt(flatBaselines[m.key], 2)}{m.unit === "%" ? "%" : ""}</td>
-                  {vals.map((v, i) => <td key={i} className="py-1.5 pr-3 num">{fmt(v, 2)}</td>)}
-                  <td className="py-1.5 pr-3 num">{h12i >= 0 ? fmt(vals[h12i] - flatBaselines[m.key], 2) : "—"}</td>
+                  <td className="py-1.5 pr-3 num" title={fullPrecisionTitle(flatBaselines[m.key])}>{fmtMetric(m.key, flatBaselines[m.key])}{m.unit === "%" ? "%" : ""}</td>
+                  {vals.map((v, i) => (
+                    <td key={i} className="py-1.5 pr-3 num" title={fullPrecisionTitle(v)}>
+                      {fmtMetric(m.key, v)}<DirectionArrow direction={metricDirection(m.key, v, flatBaselines[m.key])} />
+                    </td>
+                  ))}
+                  <td className="py-1.5 pr-3 num" title={h12i >= 0 ? fullPrecisionTitle(vals[h12i] - flatBaselines[m.key]) : undefined}>{h12i >= 0 ? fmtMetric(m.key, vals[h12i] - flatBaselines[m.key]) : "—"}</td>
                   <td className="py-1.5 pr-3 text-xs text-paper-dim">{m.threshold ? `${m.threshold.op === "lt" ? "<" : "≥"} ${m.threshold.value} (${m.threshold.label})` : "—"}</td>
                   <td className="py-1.5 pr-3">{flagged === true ? <span className="px-1.5 py-0.5 rounded bg-loss/15 text-loss text-xs">flagged</span> : flagged === false ? <span className="text-paper-dim text-xs">—</span> : <span className="text-paper-dim text-xs">n/a</span>}</td>
                 </tr>
@@ -920,9 +970,13 @@ export default function WarGame() {
               return (
                 <tr key={key} className="border-t border-ink-line">
                   <td className="py-1.5 pr-3">{meta.href ? <Link href={meta.href} className="hover:text-brass-soft hover:underline">{meta.label}</Link> : meta.label}</td>
-                  <td className="py-1.5 pr-3 num">{fmt(baseline, 2)}</td>
-                  {vals.map((v, i) => <td key={i} className="py-1.5 pr-3 num">{fmt(v, 2)}</td>)}
-                  <td className="py-1.5 pr-3 num">{h12i >= 0 ? fmt(vals[h12i] - baseline, 2) : "—"}</td>
+                  <td className="py-1.5 pr-3 num" title={fullPrecisionTitle(baseline)}>{fmtMetric(key, baseline)}</td>
+                  {vals.map((v, i) => (
+                    <td key={i} className="py-1.5 pr-3 num" title={fullPrecisionTitle(v)}>
+                      {fmtMetric(key, v)}<DirectionArrow direction={metricDirection(key, v, baseline)} />
+                    </td>
+                  ))}
+                  <td className="py-1.5 pr-3 num" title={h12i >= 0 ? fullPrecisionTitle(vals[h12i] - baseline) : undefined}>{h12i >= 0 ? fmtMetric(key, vals[h12i] - baseline) : "—"}</td>
                   <td className="py-1.5 pr-3 text-xs text-paper-dim">{threshold ? `${threshold.op === "lt" ? "<" : "≥"} ${threshold.value} (${threshold.label})` : "—"}</td>
                   <td className="py-1.5 pr-3">{flagged === true ? <span className="px-1.5 py-0.5 rounded bg-loss/15 text-loss text-xs">flagged</span> : flagged === false ? <span className="text-paper-dim text-xs">—</span> : <span className="text-paper-dim text-xs">n/a</span>}</td>
                 </tr>
@@ -947,8 +1001,8 @@ export default function WarGame() {
               <tr key={k} className="border-t border-ink-line">
                 <td className="py-1.5 pr-3" title={assetFormula(k, effectiveActiveParams.asset_model_constants)}>{ASSET_LABELS[k]}</td>
                 {result.assets[k].map((v, i) => (
-                  <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`}>
-                    {result.assets.best[i] === k && "★ "}{result.assets.worst[i] === k && "▾ "}{fmt(v, 2)}%
+                  <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`} title={fullPrecisionTitle(v)}>
+                    {result.assets.best[i] === k && "★ "}{result.assets.worst[i] === k && "▾ "}{fmtPct0(v)}%
                   </td>
                 ))}
               </tr>
@@ -1022,7 +1076,7 @@ export default function WarGame() {
                 </p>
                 {impact.notModeledPct > 0 && (
                   <span className="text-xs text-paper-dim" title="alt_* buckets are excluded from the return math entirely, not treated as 0% return">
-                    not modeled: {fmt(impact.notModeledPct, 1)}% of portfolio
+                    not modeled: {fmtPct0(impact.notModeledPct)}% of portfolio
                   </span>
                 )}
               </div>
@@ -1046,19 +1100,19 @@ export default function WarGame() {
                   <tr className="border-t border-ink-line">
                     <td className="py-1.5 pr-3 text-paper-dim">Scenario return</td>
                     {impact.portfolioReturn.map((v, i) => (
-                      <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`}>{fmt(v, 2)}%</td>
+                      <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`} title={fullPrecisionTitle(v)}>{fmtPct0(v)}%</td>
                     ))}
                   </tr>
                   <tr className="border-t border-ink-line">
                     <td className="py-1.5 pr-3 text-paper-dim">Diff vs. base case</td>
                     {impact.diffVsBase.map((v, i) => (
-                      <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`}>{v >= 0 ? "+" : ""}{fmt(v, 2)}%</td>
+                      <td key={i} className={`py-1.5 pr-3 num ${v > 0 ? "text-gain" : v < 0 ? "text-loss" : ""}`} title={fullPrecisionTitle(v)}>{v >= 0 ? "+" : ""}{fmtPct0(v)}%</td>
                     ))}
                   </tr>
                   {Object.entries(impact.contributionsByKey).map(([key, arr]) => (
                     <tr key={key} className="border-t border-ink-line">
                       <td className="py-1.5 pr-3 text-paper-dim pl-4">{SIMULATOR_KEY_LABELS[key] ?? key} contribution</td>
-                      {arr.map((v, i) => <td key={i} className="py-1.5 pr-3 num text-paper-dim">{v >= 0 ? "+" : ""}{fmt(v, 2)}%</td>)}
+                      {arr.map((v, i) => <td key={i} className="py-1.5 pr-3 num text-paper-dim" title={fullPrecisionTitle(v)}>{v >= 0 ? "+" : ""}{fmtPct0(v)}%</td>)}
                     </tr>
                   ))}
                   <tr className="border-t border-ink-line">
@@ -1071,8 +1125,8 @@ export default function WarGame() {
                       {Object.values(impact.contributionsByKey).every((arr) => arr.every((v) => v >= 0)) ? "Weakest contributor" : "Biggest single drag"}
                     </td>
                     {impact.biggestDrag.map((d, i) => (
-                      <td key={i} className="py-1.5 pr-3 text-xs">
-                        {d ? <span className={d.contribution < 0 ? "text-loss" : "text-paper-dim"}>{SIMULATOR_KEY_LABELS[d.key] ?? d.key} ({fmt(d.contribution, 2)}%)</span> : "—"}
+                      <td key={i} className="py-1.5 pr-3 text-xs" title={d ? fullPrecisionTitle(d.contribution) : undefined}>
+                        {d ? <span className={d.contribution < 0 ? "text-loss" : "text-paper-dim"}>{SIMULATOR_KEY_LABELS[d.key] ?? d.key} ({fmtPct0(d.contribution)}%)</span> : "—"}
                       </td>
                     ))}
                   </tr>
@@ -1081,7 +1135,7 @@ export default function WarGame() {
                       Regime-table view (cross-check)
                     </td>
                     {regimeTableView.map((v, i) => (
-                      <td key={i} className="py-1.5 pr-3 num text-paper-dim">{v == null ? "—" : `${v >= 0 ? "+" : ""}${fmt(v, 2)}%`}</td>
+                      <td key={i} className="py-1.5 pr-3 num text-paper-dim" title={v == null ? undefined : fullPrecisionTitle(v)}>{v == null ? "—" : `${v >= 0 ? "+" : ""}${fmtPct0(v)}%`}</td>
                     ))}
                   </tr>
                 </tbody>
