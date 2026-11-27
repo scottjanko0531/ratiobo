@@ -1,0 +1,964 @@
+{
+ "as_of": "2026-11-27",
+ "episodes": {
+  "debt_ceiling_2011": {
+   "start_month_date": "2011-07-01",
+   "what_it_tests": "Bill stress, equity shock, the downgrade",
+   "shocks": {
+    "y10_bp": -70,
+    "oil_pct": -12.11,
+    "ff_bp": 0,
+    "tariff_pp": -0.05,
+    "dxy_pct": 1.22,
+    "spx_pct": -6.42,
+    "deficit_pp_gdp": -2.46,
+    "hy_bp": 48,
+    "demand_pp_gdp": -0.24,
+    "bill_stress_bp": -5
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      3,
+      1,
+      0,
+      1,
+      0,
+      1,
+      3,
+      6,
+      7,
+      9,
+      9,
+      9,
+      6,
+      7,
+      9,
+      9,
+      9,
+      7,
+      8,
+      7,
+      8,
+      4,
+      2,
+      2
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    3,
+    1,
+    0,
+    1,
+    0,
+    1,
+    3,
+    6,
+    7,
+    9,
+    9,
+    9,
+    6,
+    7,
+    9,
+    9,
+    9,
+    7,
+    8,
+    7,
+    8,
+    4,
+    2,
+    2
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": -70,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": -12.11,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": -0.05,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": 1.22,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": -6.42,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": -2.46,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": 48,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": -0.24,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": -5,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  },
+  "taper_tantrum_2013": {
+   "start_month_date": "2013-05-01",
+   "what_it_tests": "10Y shock with no growth shock",
+   "shocks": {
+    "y10_bp": 37,
+    "oil_pct": 10.75,
+    "ff_bp": 0,
+    "tariff_pp": 0.02,
+    "dxy_pct": 0.74,
+    "spx_pct": -1.52,
+    "deficit_pp_gdp": 0.52,
+    "hy_bp": 4,
+    "demand_pp_gdp": 0.48,
+    "bill_stress_bp": 3
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      -2,
+      -2,
+      -3,
+      -3,
+      -2,
+      -3,
+      -2,
+      -4,
+      -4,
+      -3,
+      -2,
+      -2,
+      -1,
+      -2,
+      -2,
+      -2,
+      -2,
+      -2,
+      1,
+      0,
+      0,
+      0,
+      1,
+      1
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    -2,
+    -2,
+    -3,
+    -3,
+    -2,
+    -3,
+    -2,
+    -4,
+    -4,
+    -3,
+    -2,
+    -2,
+    -1,
+    -2,
+    -2,
+    -2,
+    -2,
+    -2,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": 37,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": 10.75,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": 0.02,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": 0.74,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": -1.52,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": 0.52,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": 4,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": 0.48,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": 3,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  },
+  "oil_collapse_2014": {
+   "start_month_date": "2014-07-01",
+   "what_it_tests": "Oil -50%%, dollar up",
+   "shocks": {
+    "y10_bp": -12,
+    "oil_pct": -10.02,
+    "ff_bp": 0,
+    "tariff_pp": 0.04,
+    "dxy_pct": 0.29,
+    "spx_pct": 4.82,
+    "deficit_pp_gdp": 1.78,
+    "hy_bp": 6,
+    "demand_pp_gdp": 0.2,
+    "bill_stress_bp": 0
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      2,
+      2,
+      2,
+      3,
+      3,
+      4,
+      4,
+      5,
+      5,
+      3,
+      3,
+      15,
+      25,
+      29,
+      27,
+      28,
+      28,
+      29,
+      30
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    3,
+    2,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    5,
+    3,
+    3,
+    15,
+    25,
+    29,
+    27,
+    28,
+    28,
+    29,
+    30
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": -12,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": -10.02,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": 0.04,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": 0.29,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": 4.82,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": 1.78,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": 6,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": 0.2,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": 0,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  },
+  "tariffs_2018": {
+   "start_month_date": "2018-03-01",
+   "what_it_tests": "Tariff and dollar channels",
+   "shocks": {
+    "y10_bp": 3,
+    "oil_pct": 11.56,
+    "ff_bp": 0,
+    "tariff_pp": 0.17,
+    "dxy_pct": 1.73,
+    "spx_pct": 0.04,
+    "deficit_pp_gdp": -7.96,
+    "hy_bp": -6,
+    "demand_pp_gdp": 0.04,
+    "bill_stress_bp": -12
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      18,
+      19,
+      31,
+      40,
+      40,
+      44,
+      68,
+      69,
+      76,
+      89,
+      89,
+      90,
+      91,
+      88,
+      87,
+      89,
+      62,
+      53,
+      32,
+      4,
+      4,
+      4,
+      7,
+      -86
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    18,
+    19,
+    31,
+    40,
+    40,
+    44,
+    68,
+    69,
+    76,
+    89,
+    89,
+    90,
+    91,
+    88,
+    87,
+    89,
+    62,
+    53,
+    32,
+    4,
+    4,
+    4,
+    7,
+    -86
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": 3,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": 11.56,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": 0.17,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": 1.73,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": 0.04,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": -7.96,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": -6,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": 0.04,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": -12,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  },
+  "hikes_oil_2022": {
+   "start_month_date": "2022-03-01",
+   "what_it_tests": "Fed, oil and dollar together",
+   "shocks": {
+    "y10_bp": 62,
+    "oil_pct": 0.97,
+    "ff_bp": 0,
+    "tariff_pp": -0.13,
+    "dxy_pct": 3.71,
+    "spx_pct": -13.26,
+    "deficit_pp_gdp": -5.03,
+    "hy_bp": 12,
+    "demand_pp_gdp": -2.36,
+    "bill_stress_bp": 19
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      13,
+      57,
+      101,
+      148,
+      213,
+      236,
+      288,
+      358,
+      390,
+      413,
+      437,
+      445,
+      463,
+      486,
+      488,
+      492,
+      513,
+      513,
+      513,
+      513,
+      513,
+      513,
+      513,
+      513
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    13,
+    57,
+    101,
+    148,
+    213,
+    236,
+    288,
+    358,
+    390,
+    413,
+    437,
+    445,
+    463,
+    486,
+    488,
+    492,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513,
+    513
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": 62,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": 0.97,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": -0.13,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": 3.71,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": -13.26,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": -5.03,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": 12,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": -2.36,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": 19,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  },
+  "debt_ceiling_2023": {
+   "start_month_date": "2023-05-01",
+   "what_it_tests": "Bill stress, mild version",
+   "shocks": {
+    "y10_bp": 18,
+    "oil_pct": 6.27,
+    "ff_bp": 0,
+    "tariff_pp": -0.12,
+    "dxy_pct": -1.33,
+    "spx_pct": 6.59,
+    "deficit_pp_gdp": -14.29,
+    "hy_bp": -28,
+    "demand_pp_gdp": 0.54,
+    "bill_stress_bp": 0
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      2,
+      6,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      27,
+      7,
+      -23,
+      -42,
+      -58,
+      -73,
+      -73,
+      -73,
+      -73,
+      -73
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    2,
+    6,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    27,
+    7,
+    -23,
+    -42,
+    -58,
+    -73,
+    -73,
+    -73,
+    -73,
+    -73
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": 18,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": 6.27,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": -0.12,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": -1.33,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": 6.59,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": -14.29,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": -28,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": 0.54,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": 0,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  },
+  "term_premium_2023": {
+   "start_month_date": "2023-08-01",
+   "what_it_tests": "10Y +100bp with no Fed move",
+   "shocks": {
+    "y10_bp": 21,
+    "oil_pct": 5.22,
+    "ff_bp": 0,
+    "tariff_pp": -0.01,
+    "dxy_pct": 1.73,
+    "spx_pct": -5.81,
+    "deficit_pp_gdp": 17.05,
+    "hy_bp": -5,
+    "demand_pp_gdp": 0.68,
+    "bill_stress_bp": 2
+   },
+   "shock_profiles": {
+    "ff_bp": {
+     "kind": "array",
+     "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      -20,
+      -50,
+      -69,
+      -85,
+      -100,
+      -100,
+      -100,
+      -100,
+      -100,
+      -100,
+      -100,
+      -100
+     ]
+    }
+   },
+   "realized_ff_bp_path": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    -20,
+    -50,
+    -69,
+    -85,
+    -100,
+    -100,
+    -100,
+    -100,
+    -100,
+    -100,
+    -100,
+    -100
+   ],
+   "measurement": {
+    "y10_bp": {
+     "value": 21,
+     "window": "+1mo",
+     "note": "GS10 level change, converted to bp",
+     "missing": false
+    },
+    "oil_pct": {
+     "value": 5.22,
+     "window": "+2mo",
+     "note": "MCOILWTICO %% change (oil moves need a bit more than 1mo to clear monthly-average noise)",
+     "missing": false
+    },
+    "ff_bp": {
+     "value": 0,
+     "window": "n/a",
+     "note": "NOT a step shock here -- the realized path is supplied separately as an exogenous ff_bp shock_profile (array), per spec 7b",
+     "missing": false
+    },
+    "tariff_pp": {
+     "value": -0.01,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "customs duties / imports ratio change, pp",
+     "missing": false
+    },
+    "dxy_pct": {
+     "value": 1.73,
+     "window": "+1mo",
+     "note": "DTWEXBGS %% change",
+     "missing": false
+    },
+    "spx_pct": {
+     "value": -5.81,
+     "window": "+1mo",
+     "note": "NASDAQCOM %% change (substitute for SPX, see replay-history.json)",
+     "missing": false
+    },
+    "deficit_pp_gdp": {
+     "value": 17.05,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "monthly deficit annualized / nominal GDP, pp change",
+     "missing": false
+    },
+    "hy_bp": {
+     "value": -5,
+     "window": "+1mo",
+     "note": "BAA10Y change, bp (substitute for HY OAS, see replay-history.json)",
+     "missing": false
+    },
+    "demand_pp_gdp": {
+     "value": 0.68,
+     "window": "+1 quarter (quarterly-sourced series)",
+     "note": "constructed private-demand composite YoY growth, pp change",
+     "missing": false
+    },
+    "bill_stress_bp": {
+     "value": 2,
+     "window": "+1mo",
+     "note": "TB3MS - FEDFUNDS spread change, bp (series already stored in bp) -- expected near 0 except around debt-ceiling X-dates",
+     "missing": false
+    }
+   }
+  }
+ }
+}
