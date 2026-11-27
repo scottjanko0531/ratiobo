@@ -1,0 +1,6047 @@
+{
+ "generated_at": "2026-11-27T20:45:54.552Z",
+ "scored_metrics": [
+  "gdp_yoy",
+  "housing_starts",
+  "cpi_yoy",
+  "core_pce_yoy",
+  "ppi_yoy",
+  "breakeven_10y",
+  "umich_1y_exp",
+  "umich_sentiment",
+  "unemployment",
+  "payrolls_3m"
+ ],
+ "horizons": [
+  3,
+  6,
+  12,
+  24
+ ],
+ "stdev_by_metric": {
+  "gdp_yoy": 3.5874654173195504,
+  "housing_starts": 162.43300225510413,
+  "cpi_yoy": 2.047833916127832,
+  "core_pce_yoy": 1.0012263759633029,
+  "ppi_yoy": 9.261710236011274,
+  "breakeven_10y": 0.37777371448939956,
+  "umich_1y_exp": 0.9326412319804586,
+  "umich_sentiment": 10.842643522663503,
+  "unemployment": 1.9373356178167924,
+  "payrolls_3m": 1217.0641872708318
+ },
+ "cells": {
+  "debt_ceiling_2011": {
+   "A": [
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 0.9426534645672335,
+     "predicted": 0.11541179790056688,
+     "realized": 1.543075871606514,
+     "predictedDelta": -0.8272416666666667,
+     "realizedDelta": 0.6004224070392805
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 0.9426534645672335,
+     "predicted": -0.4755798687660999,
+     "realized": 2.6380693108862374,
+     "predictedDelta": -1.4182333333333335,
+     "realizedDelta": 1.6954158463190039
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 0.9426534645672335,
+     "predicted": -0.291363202099433,
+     "realized": 2.5737123144880414,
+     "predictedDelta": -1.2340166666666665,
+     "realizedDelta": 1.6310588499208079
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 0.9426534645672335,
+     "predicted": -0.31011320209943305,
+     "realized": 2.237022493295515,
+     "predictedDelta": -1.2527666666666666,
+     "realizedDelta": 1.2943690287282816
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 623,
+     "predicted": 630.86,
+     "realized": 610,
+     "predictedDelta": 7.860000000000014,
+     "realizedDelta": -13
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 623,
+     "predicted": 648.47,
+     "realized": 723,
+     "predictedDelta": 25.470000000000027,
+     "realizedDelta": 100
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 623,
+     "predicted": 646.97,
+     "realized": 740,
+     "predictedDelta": 23.970000000000027,
+     "realizedDelta": 117
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 623,
+     "predicted": 646.92,
+     "realized": 880,
+     "predictedDelta": 23.91999999999996,
+     "realizedDelta": 257
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.9362226436662833,
+     "realized": 3.5222681306640524,
+     "predictedDelta": -0.6436583333333332,
+     "realizedDelta": -0.05761284633556407
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.7774643103329497,
+     "realized": 3.0087663379855023,
+     "predictedDelta": -0.8024166666666668,
+     "realizedDelta": -0.5711146390141142
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.532247643666283,
+     "realized": 1.4175114798464783,
+     "predictedDelta": -1.0476333333333336,
+     "realizedDelta": -2.162369497153138
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.5655809769996165,
+     "realized": 1.885471805415806,
+     "predictedDelta": -1.0143,
+     "realizedDelta": -1.6944091715838105
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.5844467595160758,
+     "realized": 1.744721966171725,
+     "predictedDelta": -0.15000499999999994,
+     "realizedDelta": 0.010270206655649261
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.4349417595160758,
+     "realized": 2.0614792192271914,
+     "predictedDelta": -0.29950999999999994,
+     "realizedDelta": 0.3270274597111156
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.2414784261827425,
+     "realized": 1.7738650548584145,
+     "predictedDelta": -0.49297333333333326,
+     "realizedDelta": 0.03941329534233873
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.2748117595160757,
+     "realized": 1.4879607514040272,
+     "predictedDelta": -0.45964000000000005,
+     "realizedDelta": -0.2464910081120486
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 11.135252580119491,
+     "predicted": 9.151152580119492,
+     "realized": 7.770632368703101,
+     "predictedDelta": -1.9840999999999998,
+     "realizedDelta": -3.3646202114163906
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 11.135252580119491,
+     "predicted": 9.091152580119491,
+     "realized": 4.1515308770109005,
+     "predictedDelta": -2.0441000000000003,
+     "realizedDelta": -6.983721703108591
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 11.135252580119491,
+     "predicted": 9.091152580119491,
+     "realized": -2.1994134897360684,
+     "predictedDelta": -2.0441000000000003,
+     "realizedDelta": -13.33466606985556
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 11.135252580119491,
+     "predicted": 9.091152580119491,
+     "realized": 2.148925537231383,
+     "predictedDelta": -2.0441000000000003,
+     "realizedDelta": -8.986327042888108
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.44,
+     "predicted": 2.0791399999999998,
+     "realized": 2.09,
+     "predictedDelta": -0.3608600000000002,
+     "realizedDelta": -0.3500000000000001
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.44,
+     "predicted": 2.07814,
+     "realized": 2.11,
+     "predictedDelta": -0.36186000000000007,
+     "realizedDelta": -0.33000000000000007
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.44,
+     "predicted": 2.07014,
+     "realized": 2.2,
+     "predictedDelta": -0.3698600000000001,
+     "realizedDelta": -0.23999999999999977
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.44,
+     "predicted": 2.07714,
+     "realized": 2.22,
+     "predictedDelta": -0.36285999999999996,
+     "realizedDelta": -0.21999999999999975
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3.2,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.19999999999999973
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3.3,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.10000000000000009
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.3999999999999999
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3.1,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 63.7,
+     "predicted": 63.60266666666667,
+     "realized": 60.8,
+     "predictedDelta": -0.0973333333333315,
+     "realizedDelta": -2.9000000000000057
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 63.7,
+     "predicted": 63.61266666666667,
+     "realized": 75,
+     "predictedDelta": -0.08733333333333348,
+     "realizedDelta": 11.299999999999997
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 63.7,
+     "predicted": 63.53266666666667,
+     "realized": 72.3,
+     "predictedDelta": -0.16733333333333178,
+     "realizedDelta": 8.599999999999994
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 63.7,
+     "predicted": 63.56933333333334,
+     "realized": 85.1,
+     "predictedDelta": -0.13066666666666293,
+     "realizedDelta": 21.39999999999999
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 9,
+     "predicted": 9.413620833333333,
+     "realized": 8.8,
+     "predictedDelta": 0.4136208333333329,
+     "realizedDelta": -0.1999999999999993
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 9,
+     "predicted": 9.709116666666667,
+     "realized": 8.3,
+     "predictedDelta": 0.7091166666666666,
+     "realizedDelta": -0.6999999999999993
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 9,
+     "predicted": 9.617008333333333,
+     "realized": 8.2,
+     "predictedDelta": 0.6170083333333327,
+     "realizedDelta": -0.8000000000000007
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 9,
+     "predicted": 9.626383333333333,
+     "realized": 7.3,
+     "predictedDelta": 0.6263833333333331,
+     "realizedDelta": -1.7000000000000002
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 131.66666666666666,
+     "predicted": 65.48733333333332,
+     "realized": 187,
+     "predictedDelta": -66.17933333333333,
+     "realizedDelta": 55.33333333333334
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 131.66666666666666,
+     "predicted": 18.207999999999984,
+     "realized": 231,
+     "predictedDelta": -113.45866666666667,
+     "realizedDelta": 99.33333333333334
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 131.66666666666666,
+     "predicted": 32.94533333333334,
+     "realized": 110.66666666666667,
+     "predictedDelta": -98.72133333333332,
+     "realizedDelta": -20.999999999999986
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 131.66666666666666,
+     "predicted": 31.445333333333338,
+     "realized": 172.66666666666666,
+     "predictedDelta": -100.22133333333332,
+     "realizedDelta": 41
+    }
+   ],
+   "B": [
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 0.9426534645672335,
+     "predicted": 0.11707846456723359,
+     "realized": 1.543075871606514,
+     "predictedDelta": -0.825575,
+     "realizedDelta": 0.6004224070392805
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 0.9426534645672335,
+     "predicted": -0.46307986876609997,
+     "realized": 2.6380693108862374,
+     "predictedDelta": -1.4057333333333335,
+     "realizedDelta": 1.6954158463190039
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 0.9426534645672335,
+     "predicted": -0.17052986876609988,
+     "realized": 2.5737123144880414,
+     "predictedDelta": -1.1131833333333334,
+     "realizedDelta": 1.6310588499208079
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 0.9426534645672335,
+     "predicted": 0.2044701312339,
+     "realized": 2.237022493295515,
+     "predictedDelta": -0.7381833333333335,
+     "realizedDelta": 1.2943690287282816
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 623,
+     "predicted": 631.06,
+     "realized": 610,
+     "predictedDelta": 8.059999999999945,
+     "realizedDelta": -13
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 623,
+     "predicted": 649.97,
+     "realized": 723,
+     "predictedDelta": 26.970000000000027,
+     "realizedDelta": 100
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 623,
+     "predicted": 659.97,
+     "realized": 740,
+     "predictedDelta": 36.97000000000003,
+     "realizedDelta": 117
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 623,
+     "predicted": 681.22,
+     "realized": 880,
+     "predictedDelta": 58.22000000000003,
+     "realizedDelta": 257
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.93688931033295,
+     "realized": 3.5222681306640524,
+     "predictedDelta": -0.6429916666666666,
+     "realizedDelta": -0.05761284633556407
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.7824643103329496,
+     "realized": 3.0087663379855023,
+     "predictedDelta": -0.7974166666666669,
+     "realizedDelta": -0.5711146390141142
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.5805809769996166,
+     "realized": 1.4175114798464783,
+     "predictedDelta": -0.9992999999999999,
+     "realizedDelta": -2.162369497153138
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 3.5798809769996165,
+     "predicted": 2.814747643666283,
+     "realized": 1.885471805415806,
+     "predictedDelta": -0.7651333333333334,
+     "realizedDelta": -1.6944091715838105
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.5851134261827424,
+     "realized": 1.744721966171725,
+     "predictedDelta": -0.14933833333333335,
+     "realizedDelta": 0.010270206655649261
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.439941759516076,
+     "realized": 2.0614792192271914,
+     "predictedDelta": -0.2945099999999998,
+     "realizedDelta": 0.3270274597111156
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.2898117595160759,
+     "realized": 1.7738650548584145,
+     "predictedDelta": -0.4446399999999999,
+     "realizedDelta": 0.03941329534233873
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.7344517595160758,
+     "predicted": 1.5239784261827425,
+     "realized": 1.4879607514040272,
+     "predictedDelta": -0.2104733333333333,
+     "realizedDelta": -0.2464910081120486
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 11.135252580119491,
+     "predicted": 9.151152580119492,
+     "realized": 7.770632368703101,
+     "predictedDelta": -1.9840999999999998,
+     "realizedDelta": -3.3646202114163906
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 11.135252580119491,
+     "predicted": 9.091152580119491,
+     "realized": 4.1515308770109005,
+     "predictedDelta": -2.0441000000000003,
+     "realizedDelta": -6.983721703108591
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 11.135252580119491,
+     "predicted": 9.091152580119491,
+     "realized": -2.1994134897360684,
+     "predictedDelta": -2.0441000000000003,
+     "realizedDelta": -13.33466606985556
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 11.135252580119491,
+     "predicted": 9.091152580119491,
+     "realized": 2.148925537231383,
+     "predictedDelta": -2.0441000000000003,
+     "realizedDelta": -8.986327042888108
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.44,
+     "predicted": 2.0791399999999998,
+     "realized": 2.09,
+     "predictedDelta": -0.3608600000000002,
+     "realizedDelta": -0.3500000000000001
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.44,
+     "predicted": 2.10414,
+     "realized": 2.11,
+     "predictedDelta": -0.3358599999999998,
+     "realizedDelta": -0.33000000000000007
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.44,
+     "predicted": 2.12914,
+     "realized": 2.2,
+     "predictedDelta": -0.3108599999999999,
+     "realizedDelta": -0.23999999999999977
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.44,
+     "predicted": 2.2041399999999998,
+     "realized": 2.22,
+     "predictedDelta": -0.23586000000000018,
+     "realizedDelta": -0.21999999999999975
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3.2,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.19999999999999973
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3.3,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.10000000000000009
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.3999999999999999
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.4,
+     "predicted": 2.9808,
+     "realized": 3.1,
+     "predictedDelta": -0.4192,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 63.7,
+     "predicted": 63.616,
+     "realized": 60.8,
+     "predictedDelta": -0.08400000000000318,
+     "realizedDelta": -2.9000000000000057
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 63.7,
+     "predicted": 63.699333333333335,
+     "realized": 75,
+     "predictedDelta": -0.0006666666666674814,
+     "realizedDelta": 11.299999999999997
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 63.7,
+     "predicted": 64.116,
+     "realized": 72.3,
+     "predictedDelta": 0.4159999999999968,
+     "realizedDelta": 8.599999999999994
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 63.7,
+     "predicted": 64.78266666666667,
+     "realized": 85.1,
+     "predictedDelta": 1.0826666666666682,
+     "realizedDelta": 21.39999999999999
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 9,
+     "predicted": 9.4127875,
+     "realized": 8.8,
+     "predictedDelta": 0.4127875000000003,
+     "realizedDelta": -0.1999999999999993
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 9,
+     "predicted": 9.702866666666667,
+     "realized": 8.3,
+     "predictedDelta": 0.702866666666667,
+     "realizedDelta": -0.6999999999999993
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 9,
+     "predicted": 9.556591666666666,
+     "realized": 8.2,
+     "predictedDelta": 0.5565916666666659,
+     "realizedDelta": -0.8000000000000007
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 9,
+     "predicted": 9.369091666666666,
+     "realized": 7.3,
+     "predictedDelta": 0.36909166666666593,
+     "realizedDelta": -1.7000000000000002
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 131.66666666666666,
+     "predicted": 65.62066666666666,
+     "realized": 187,
+     "predictedDelta": -66.04599999999999,
+     "realizedDelta": 55.33333333333334
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 131.66666666666666,
+     "predicted": 19.20799999999997,
+     "realized": 231,
+     "predictedDelta": -112.45866666666669,
+     "realizedDelta": 99.33333333333334
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 131.66666666666666,
+     "predicted": 42.61199999999998,
+     "realized": 110.66666666666667,
+     "predictedDelta": -89.05466666666668,
+     "realizedDelta": -20.999999999999986
+    },
+    {
+     "episode": "debt_ceiling_2011",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 131.66666666666666,
+     "predicted": 72.61199999999997,
+     "realized": 172.66666666666666,
+     "predictedDelta": -59.05466666666669,
+     "realizedDelta": 41
+    }
+   ]
+  },
+  "taper_tantrum_2013": {
+   "A": [
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.9614798707736743,
+     "realized": 2.237022493295515,
+     "predictedDelta": 0.4415416666666667,
+     "realizedDelta": 0.7170842891885076
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.9276882041070076,
+     "realized": 3.0091449601746367,
+     "predictedDelta": 0.40775000000000006,
+     "realizedDelta": 1.4892067560676292
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.8163882041070076,
+     "realized": 2.6891521587272926,
+     "predictedDelta": 0.2964500000000001,
+     "realizedDelta": 1.169213954620285
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.8084715374403408,
+     "realized": 3.2790878609270546,
+     "predictedDelta": 0.2885333333333333,
+     "realizedDelta": 1.759149656820047
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 930,
+     "predicted": 926.155,
+     "realized": 917,
+     "predictedDelta": -3.8450000000000273,
+     "realizedDelta": -13
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 930,
+     "predicted": 903.3100000000001,
+     "realized": 1100,
+     "predictedDelta": -26.68999999999994,
+     "realizedDelta": 170
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 930,
+     "predicted": 903.61,
+     "realized": 1007,
+     "predictedDelta": -26.389999999999986,
+     "realizedDelta": 77
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 930,
+     "predicted": 902.71,
+     "realized": 1079,
+     "predictedDelta": -27.289999999999964,
+     "realizedDelta": 149
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.867022161253042,
+     "realized": 1.538809488600279,
+     "predictedDelta": 0.47663333333333346,
+     "realizedDelta": 0.14842066068057047
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.9143221612530419,
+     "realized": 1.2328701961954458,
+     "predictedDelta": 0.5239333333333334,
+     "realizedDelta": -0.15751863172426273
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.9888554945863752,
+     "realized": 2.166947687079812,
+     "predictedDelta": 0.5984666666666667,
+     "realizedDelta": 0.7765588591601036
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.964022161253042,
+     "realized": 0.03503321824429584,
+     "predictedDelta": 0.5736333333333334,
+     "realizedDelta": -1.3553556096754127
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.467243490557555,
+     "realized": 1.5332509004892136,
+     "predictedDelta": 0.07432666666666665,
+     "realizedDelta": 0.1403340765983252
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.5422368238908883,
+     "realized": 1.5142597249719225,
+     "predictedDelta": 0.1493199999999999,
+     "realizedDelta": 0.12134290108103407
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.611123490557555,
+     "realized": 1.62365625697789,
+     "predictedDelta": 0.21820666666666666,
+     "realizedDelta": 0.23073943308700162
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.5862901572242218,
+     "realized": 1.2472011216439594,
+     "predictedDelta": 0.1933733333333334,
+     "realizedDelta": -0.1457157022469291
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 1.08964834076275,
+     "predicted": 2.76694834076275,
+     "realized": 0.7400098667982302,
+     "predictedDelta": 1.6773000000000002,
+     "realizedDelta": -0.34963847396451975
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 1.08964834076275,
+     "predicted": 2.88694834076275,
+     "realized": -0.29732408325074955,
+     "predictedDelta": 1.7973,
+     "realizedDelta": -1.3869724240134995
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 1.08964834076275,
+     "predicted": 2.88694834076275,
+     "realized": 1.9108280254777066,
+     "predictedDelta": 1.7973,
+     "realizedDelta": 0.8211796847149566
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 1.08964834076275,
+     "predicted": 2.88694834076275,
+     "realized": -7.0192307692307665,
+     "predictedDelta": 1.7973,
+     "realizedDelta": -8.108879109993516
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.21,
+     "predicted": 2.3945,
+     "realized": 2.1,
+     "predictedDelta": 0.1844999999999999,
+     "realizedDelta": -0.10999999999999988
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.21,
+     "predicted": 2.3945,
+     "realized": 2.15,
+     "predictedDelta": 0.1844999999999999,
+     "realizedDelta": -0.06000000000000005
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.21,
+     "predicted": 2.3935,
+     "realized": 2.22,
+     "predictedDelta": 0.1835,
+     "realizedDelta": 0.010000000000000231
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.21,
+     "predicted": 2.3905,
+     "realized": 1.8,
+     "predictedDelta": 0.18049999999999988,
+     "realizedDelta": -0.4099999999999999
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 3,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": -0.10000000000000009
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 2.9,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 3.3,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": 0.19999999999999973
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 2.8,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": -0.30000000000000027
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 84.5,
+     "predicted": 82.77133333333333,
+     "realized": 82.1,
+     "predictedDelta": -1.728666666666669,
+     "realizedDelta": -2.4000000000000057
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 84.5,
+     "predicted": 82.78466666666667,
+     "realized": 75.1,
+     "predictedDelta": -1.7153333333333336,
+     "realizedDelta": -9.400000000000006
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 84.5,
+     "predicted": 82.788,
+     "realized": 81.9,
+     "predictedDelta": -1.7120000000000033,
+     "realizedDelta": -2.5999999999999943
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 84.5,
+     "predicted": 82.75466666666667,
+     "realized": 90.7,
+     "predictedDelta": -1.7453333333333347,
+     "realizedDelta": 6.200000000000003
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 7.5,
+     "predicted": 7.279229166666667,
+     "realized": 7.2,
+     "predictedDelta": -0.22077083333333292,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 7.5,
+     "predicted": 7.296125,
+     "realized": 6.9,
+     "predictedDelta": -0.20387500000000003,
+     "realizedDelta": -0.5999999999999996
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 7.5,
+     "predicted": 7.351775,
+     "realized": 6.3,
+     "predictedDelta": -0.14822500000000005,
+     "realizedDelta": -1.2000000000000002
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 7.5,
+     "predicted": 7.355733333333333,
+     "realized": 5.6,
+     "predictedDelta": -0.14426666666666677,
+     "realizedDelta": -1.9000000000000004
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 183.33333333333334,
+     "predicted": 218.6566666666667,
+     "realized": 183.33333333333334,
+     "predictedDelta": 35.32333333333335,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 183.33333333333334,
+     "predicted": 215.95333333333335,
+     "realized": 223.66666666666666,
+     "predictedDelta": 32.620000000000005,
+     "realizedDelta": 40.333333333333314
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 183.33333333333334,
+     "predicted": 207.04933333333335,
+     "realized": 267,
+     "predictedDelta": 23.716000000000008,
+     "realizedDelta": 83.66666666666666
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 183.33333333333334,
+     "predicted": 206.416,
+     "realized": 237,
+     "predictedDelta": 23.082666666666654,
+     "realizedDelta": 53.66666666666666
+    }
+   ],
+   "B": [
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.9598132041070075,
+     "realized": 2.237022493295515,
+     "predictedDelta": 0.439875,
+     "realizedDelta": 0.7170842891885076
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.9226882041070075,
+     "realized": 3.0091449601746367,
+     "predictedDelta": 0.40274999999999994,
+     "realizedDelta": 1.4892067560676292
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.762221537440341,
+     "realized": 2.6891521587272926,
+     "predictedDelta": 0.2422833333333334,
+     "realizedDelta": 1.169213954620285
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 1.5199382041070075,
+     "predicted": 1.605971537440341,
+     "realized": 3.2790878609270546,
+     "predictedDelta": 0.0860333333333334,
+     "realizedDelta": 1.759149656820047
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 930,
+     "predicted": 925.955,
+     "realized": 917,
+     "predictedDelta": -4.044999999999959,
+     "realizedDelta": -13
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 930,
+     "predicted": 902.71,
+     "realized": 1100,
+     "predictedDelta": -27.289999999999964,
+     "realizedDelta": 170
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 930,
+     "predicted": 897.71,
+     "realized": 1007,
+     "predictedDelta": -32.289999999999964,
+     "realizedDelta": 77
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 930,
+     "predicted": 887.71,
+     "realized": 1079,
+     "predictedDelta": -42.289999999999964,
+     "realizedDelta": 149
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.8663554945863752,
+     "realized": 1.538809488600279,
+     "predictedDelta": 0.47596666666666665,
+     "realizedDelta": 0.14842066068057047
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.9123221612530417,
+     "realized": 1.2328701961954458,
+     "predictedDelta": 0.5219333333333331,
+     "realizedDelta": -0.15751863172426273
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.9671888279197085,
+     "realized": 2.166947687079812,
+     "predictedDelta": 0.5768,
+     "realizedDelta": 0.7765588591601036
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 1.3903888279197085,
+     "predicted": 1.8633554945863753,
+     "realized": 0.03503321824429584,
+     "predictedDelta": 0.47296666666666676,
+     "realizedDelta": -1.3553556096754127
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.4665768238908885,
+     "realized": 1.5332509004892136,
+     "predictedDelta": 0.07366000000000006,
+     "realizedDelta": 0.1403340765983252
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.5402368238908886,
+     "realized": 1.5142597249719225,
+     "predictedDelta": 0.14732000000000012,
+     "realizedDelta": 0.12134290108103407
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.5894568238908884,
+     "realized": 1.62365625697789,
+     "predictedDelta": 0.19653999999999994,
+     "realizedDelta": 0.23073943308700162
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.3929168238908884,
+     "predicted": 1.4856234905575552,
+     "realized": 1.2472011216439594,
+     "predictedDelta": 0.09270666666666671,
+     "realizedDelta": -0.1457157022469291
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 1.08964834076275,
+     "predicted": 2.76694834076275,
+     "realized": 0.7400098667982302,
+     "predictedDelta": 1.6773000000000002,
+     "realizedDelta": -0.34963847396451975
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 1.08964834076275,
+     "predicted": 2.88694834076275,
+     "realized": -0.29732408325074955,
+     "predictedDelta": 1.7973,
+     "realizedDelta": -1.3869724240134995
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 1.08964834076275,
+     "predicted": 2.88694834076275,
+     "realized": 1.9108280254777066,
+     "predictedDelta": 1.7973,
+     "realizedDelta": 0.8211796847149566
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 1.08964834076275,
+     "predicted": 2.88694834076275,
+     "realized": -7.0192307692307665,
+     "predictedDelta": 1.7973,
+     "realizedDelta": -8.108879109993516
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.21,
+     "predicted": 2.3915,
+     "realized": 2.1,
+     "predictedDelta": 0.18150000000000022,
+     "realizedDelta": -0.10999999999999988
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.21,
+     "predicted": 2.3915,
+     "realized": 2.15,
+     "predictedDelta": 0.18150000000000022,
+     "realizedDelta": -0.06000000000000005
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.21,
+     "predicted": 2.3665,
+     "realized": 2.22,
+     "predictedDelta": 0.15649999999999986,
+     "realizedDelta": 0.010000000000000231
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.21,
+     "predicted": 2.3415,
+     "realized": 1.8,
+     "predictedDelta": 0.13149999999999995,
+     "realizedDelta": -0.4099999999999999
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 3,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": -0.10000000000000009
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 2.9,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 3.3,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": 0.19999999999999973
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.1,
+     "predicted": 3.4587000000000003,
+     "realized": 2.8,
+     "predictedDelta": 0.35870000000000024,
+     "realizedDelta": -0.30000000000000027
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 84.5,
+     "predicted": 82.758,
+     "realized": 82.1,
+     "predictedDelta": -1.7420000000000044,
+     "realizedDelta": -2.4000000000000057
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 84.5,
+     "predicted": 82.758,
+     "realized": 75.1,
+     "predictedDelta": -1.7420000000000044,
+     "realizedDelta": -9.400000000000006
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 84.5,
+     "predicted": 82.508,
+     "realized": 81.9,
+     "predictedDelta": -1.9920000000000044,
+     "realizedDelta": -2.5999999999999943
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 84.5,
+     "predicted": 82.258,
+     "realized": 90.7,
+     "predictedDelta": -2.2420000000000044,
+     "realizedDelta": 6.200000000000003
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 7.5,
+     "predicted": 7.2800625,
+     "realized": 7.2,
+     "predictedDelta": -0.21993750000000034,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 7.5,
+     "predicted": 7.298625,
+     "realized": 6.9,
+     "predictedDelta": -0.20137499999999964,
+     "realizedDelta": -0.5999999999999996
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 7.5,
+     "predicted": 7.3788583333333335,
+     "realized": 6.3,
+     "predictedDelta": -0.12114166666666648,
+     "realizedDelta": -1.2000000000000002
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 7.5,
+     "predicted": 7.4569833333333335,
+     "realized": 5.6,
+     "predictedDelta": -0.04301666666666648,
+     "realizedDelta": -1.9000000000000004
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 183.33333333333334,
+     "predicted": 218.52333333333334,
+     "realized": 183.33333333333334,
+     "predictedDelta": 35.19,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 183.33333333333334,
+     "predicted": 215.55333333333334,
+     "realized": 223.66666666666666,
+     "predictedDelta": 32.22,
+     "realizedDelta": 40.333333333333314
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 183.33333333333334,
+     "predicted": 202.716,
+     "realized": 267,
+     "predictedDelta": 19.382666666666665,
+     "realizedDelta": 83.66666666666666
+    },
+    {
+     "episode": "taper_tantrum_2013",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 183.33333333333334,
+     "predicted": 190.216,
+     "realized": 237,
+     "predictedDelta": 6.882666666666665,
+     "realizedDelta": 53.66666666666666
+    }
+   ]
+  },
+  "oil_collapse_2014": {
+   "A": [
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.059782928201682,
+     "predicted": 3.830432928201682,
+     "realized": 2.6858351011456394,
+     "predictedDelta": 0.7706499999999998,
+     "realizedDelta": -0.37394782705604257
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.059782928201682,
+     "predicted": 4.399832928201682,
+     "realized": 3.9692994988184793,
+     "predictedDelta": 1.3400499999999997,
+     "realizedDelta": 0.9095165706167974
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.059782928201682,
+     "predicted": 4.425466261535015,
+     "realized": 2.4473213664345517,
+     "predictedDelta": 1.3656833333333331,
+     "realizedDelta": -0.6124615617671303
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.059782928201682,
+     "predicted": 4.349632928201682,
+     "realized": 1.8057615310855146,
+     "predictedDelta": 1.2898500000000004,
+     "realizedDelta": -1.2540213971161673
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1085,
+     "predicted": 1117.03,
+     "realized": 1074,
+     "predictedDelta": 32.02999999999997,
+     "realizedDelta": -11
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1085,
+     "predicted": 1140.91,
+     "realized": 1085,
+     "predictedDelta": 55.91000000000008,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1085,
+     "predicted": 1140.26,
+     "realized": 1146,
+     "predictedDelta": 55.25999999999999,
+     "realizedDelta": 61
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1085,
+     "predicted": 1132.76,
+     "realized": 1239,
+     "predictedDelta": 47.75999999999999,
+     "realizedDelta": 154
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 1.9742378703305974,
+     "predicted": 1.6886628703305975,
+     "realized": 1.6095417021513292,
+     "predictedDelta": -0.2855749999999999,
+     "realizedDelta": -0.3646961681792682
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 1.9742378703305974,
+     "predicted": 1.8033878703305974,
+     "realized": -0.22993097820542818,
+     "predictedDelta": -0.17084999999999995,
+     "realizedDelta": -2.2041688485360256
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 1.9742378703305974,
+     "predicted": 2.0187712036639307,
+     "realized": 0.22568611104094582,
+     "predictedDelta": 0.044533333333333314,
+     "realizedDelta": -1.7485517592896516
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 1.9742378703305974,
+     "predicted": 1.9937712036639308,
+     "realized": 0.8683633430518256,
+     "predictedDelta": 0.019533333333333402,
+     "realizedDelta": -1.1058745272787718
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.6562896555142188,
+     "realized": 1.4709143321753215,
+     "predictedDelta": 0.04596833333333339,
+     "realizedDelta": -0.1394069900055639
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.701757988847552,
+     "realized": 1.2097113523521053,
+     "predictedDelta": 0.09143666666666661,
+     "realizedDelta": -0.40060996982878017
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.8704046555142186,
+     "realized": 1.1789500041732737,
+     "predictedDelta": 0.2600833333333332,
+     "realizedDelta": -0.43137131800761175
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.8454046555142187,
+     "realized": 1.5993318072140106,
+     "predictedDelta": 0.2350833333333333,
+     "realizedDelta": -0.010989514966874836
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.29305244618394766,
+     "realized": 0.4444444444444473,
+     "predictedDelta": -1.4681999999999997,
+     "realizedDelta": -1.3168080017395
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.3430524461839477,
+     "realized": -5.789990186457317,
+     "predictedDelta": -1.4181999999999997,
+     "realizedDelta": -7.551242632641264
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.3430524461839477,
+     "realized": -6.7788461538461515,
+     "predictedDelta": -1.4181999999999997,
+     "realizedDelta": -8.540098600030099
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.3430524461839477,
+     "realized": -3.1975244971634953,
+     "predictedDelta": -1.4181999999999997,
+     "realizedDelta": -4.958776943347443
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.29,
+     "predicted": 2.30278,
+     "realized": 1.92,
+     "predictedDelta": 0.012779999999999792,
+     "realizedDelta": -0.3700000000000001
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.29,
+     "predicted": 2.30078,
+     "realized": 1.65,
+     "predictedDelta": 0.010780000000000012,
+     "realizedDelta": -0.6400000000000001
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.29,
+     "predicted": 2.29878,
+     "realized": 1.74,
+     "predictedDelta": 0.008779999999999788,
+     "realizedDelta": -0.55
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.29,
+     "predicted": 2.27278,
+     "realized": 1.49,
+     "predictedDelta": -0.017220000000000013,
+     "realizedDelta": -0.8
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.9,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.3999999999999999
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.5,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.7999999999999998
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.8,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.7,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.5999999999999996
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 81.8,
+     "predicted": 85.588,
+     "realized": 86.9,
+     "predictedDelta": 3.7879999999999967,
+     "realizedDelta": 5.1000000000000085
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 81.8,
+     "predicted": 85.578,
+     "realized": 98.1,
+     "predictedDelta": 3.778000000000006,
+     "realizedDelta": 16.299999999999997
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 81.8,
+     "predicted": 85.55466666666666,
+     "realized": 93.1,
+     "predictedDelta": 3.7546666666666653,
+     "realizedDelta": 11.299999999999997
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 81.8,
+     "predicted": 85.30466666666666,
+     "realized": 90,
+     "predictedDelta": 3.5046666666666653,
+     "realizedDelta": 8.200000000000003
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 6.2,
+     "predicted": 5.814675,
+     "realized": 5.7,
+     "predictedDelta": -0.3853249999999999,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 6.2,
+     "predicted": 5.529975,
+     "realized": 5.7,
+     "predictedDelta": -0.6700249999999999,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 6.2,
+     "predicted": 5.517158333333334,
+     "realized": 5.2,
+     "predictedDelta": -0.6828416666666666,
+     "realizedDelta": -1
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 6.2,
+     "predicted": 5.555075,
+     "realized": 4.8,
+     "predictedDelta": -0.6449249999999997,
+     "realizedDelta": -1.4000000000000004
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 258,
+     "predicted": 319.652,
+     "realized": 242,
+     "predictedDelta": 61.65199999999999,
+     "realizedDelta": -16
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 258,
+     "predicted": 365.20399999999995,
+     "realized": 256.6666666666667,
+     "predictedDelta": 107.20399999999995,
+     "realizedDelta": -1.3333333333333144
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 258,
+     "predicted": 367.25466666666665,
+     "realized": 265,
+     "predictedDelta": 109.25466666666665,
+     "realizedDelta": 7
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 258,
+     "predicted": 361.18800000000005,
+     "realized": 222,
+     "predictedDelta": 103.18800000000005,
+     "realizedDelta": -36
+    }
+   ],
+   "B": [
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.059782928201682,
+     "predicted": 3.830432928201682,
+     "realized": 2.6858351011456394,
+     "predictedDelta": 0.7706499999999998,
+     "realizedDelta": -0.37394782705604257
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.059782928201682,
+     "predicted": 4.4010829282016815,
+     "realized": 3.9692994988184793,
+     "predictedDelta": 1.3412999999999995,
+     "realizedDelta": 0.9095165706167974
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.059782928201682,
+     "predicted": 4.391716261535016,
+     "realized": 2.4473213664345517,
+     "predictedDelta": 1.3319333333333336,
+     "realizedDelta": -0.6124615617671303
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.059782928201682,
+     "predicted": 4.047966261535016,
+     "realized": 1.8057615310855146,
+     "predictedDelta": 0.9881833333333336,
+     "realizedDelta": -1.2540213971161673
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1085,
+     "predicted": 1117.03,
+     "realized": 1074,
+     "predictedDelta": 32.02999999999997,
+     "realizedDelta": -11
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1085,
+     "predicted": 1141.06,
+     "realized": 1085,
+     "predictedDelta": 56.059999999999945,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1085,
+     "predicted": 1136.06,
+     "realized": 1146,
+     "predictedDelta": 51.059999999999945,
+     "realizedDelta": 61
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1085,
+     "predicted": 1113.56,
+     "realized": 1239,
+     "predictedDelta": 28.559999999999945,
+     "realizedDelta": 154
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 1.9742378703305974,
+     "predicted": 1.6886628703305975,
+     "realized": 1.6095417021513292,
+     "predictedDelta": -0.2855749999999999,
+     "realizedDelta": -0.3646961681792682
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 1.9742378703305974,
+     "predicted": 1.8038878703305974,
+     "realized": -0.22993097820542818,
+     "predictedDelta": -0.17035,
+     "realizedDelta": -2.2041688485360256
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 1.9742378703305974,
+     "predicted": 2.0052712036639306,
+     "realized": 0.22568611104094582,
+     "predictedDelta": 0.031033333333333246,
+     "realizedDelta": -1.7485517592896516
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 1.9742378703305974,
+     "predicted": 1.8591045369972643,
+     "realized": 0.8683633430518256,
+     "predictedDelta": -0.11513333333333309,
+     "realizedDelta": -1.1058745272787718
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.6562896555142188,
+     "realized": 1.4709143321753215,
+     "predictedDelta": 0.04596833333333339,
+     "realizedDelta": -0.1394069900055639
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.7022579888475522,
+     "realized": 1.2097113523521053,
+     "predictedDelta": 0.09193666666666678,
+     "realizedDelta": -0.40060996982878017
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.8569046555142188,
+     "realized": 1.1789500041732737,
+     "predictedDelta": 0.24658333333333338,
+     "realizedDelta": -0.43137131800761175
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.6103213221808854,
+     "predicted": 1.710737988847552,
+     "realized": 1.5993318072140106,
+     "predictedDelta": 0.1004166666666666,
+     "realizedDelta": -0.010989514966874836
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.29305244618394766,
+     "realized": 0.4444444444444473,
+     "predictedDelta": -1.4681999999999997,
+     "realizedDelta": -1.3168080017395
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.3430524461839477,
+     "realized": -5.789990186457317,
+     "predictedDelta": -1.4181999999999997,
+     "realizedDelta": -7.551242632641264
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.3430524461839477,
+     "realized": -6.7788461538461515,
+     "predictedDelta": -1.4181999999999997,
+     "realizedDelta": -8.540098600030099
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 1.7612524461839474,
+     "predicted": 0.3430524461839477,
+     "realized": -3.1975244971634953,
+     "predictedDelta": -1.4181999999999997,
+     "realizedDelta": -4.958776943347443
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.29,
+     "predicted": 2.30278,
+     "realized": 1.92,
+     "predictedDelta": 0.012779999999999792,
+     "realizedDelta": -0.3700000000000001
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.29,
+     "predicted": 2.30278,
+     "realized": 1.65,
+     "predictedDelta": 0.012779999999999792,
+     "realizedDelta": -0.6400000000000001
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.29,
+     "predicted": 2.25278,
+     "realized": 1.74,
+     "predictedDelta": -0.03722000000000003,
+     "realizedDelta": -0.55
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.29,
+     "predicted": 2.20278,
+     "realized": 1.49,
+     "predictedDelta": -0.08721999999999985,
+     "realizedDelta": -0.8
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.9,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.3999999999999999
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.5,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.7999999999999998
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.8,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.3,
+     "predicted": 3.0195999999999996,
+     "realized": 2.7,
+     "predictedDelta": -0.2804000000000002,
+     "realizedDelta": -0.5999999999999996
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 81.8,
+     "predicted": 85.588,
+     "realized": 86.9,
+     "predictedDelta": 3.7879999999999967,
+     "realizedDelta": 5.1000000000000085
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 81.8,
+     "predicted": 85.588,
+     "realized": 98.1,
+     "predictedDelta": 3.7879999999999967,
+     "realizedDelta": 16.299999999999997
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 81.8,
+     "predicted": 85.338,
+     "realized": 93.1,
+     "predictedDelta": 3.5379999999999967,
+     "realizedDelta": 11.299999999999997
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 81.8,
+     "predicted": 84.588,
+     "realized": 90,
+     "predictedDelta": 2.7879999999999967,
+     "realizedDelta": 8.200000000000003
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 6.2,
+     "predicted": 5.814675,
+     "realized": 5.7,
+     "predictedDelta": -0.3853249999999999,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 6.2,
+     "predicted": 5.529350000000001,
+     "realized": 5.7,
+     "predictedDelta": -0.6706499999999993,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 6.2,
+     "predicted": 5.534033333333333,
+     "realized": 5.2,
+     "predictedDelta": -0.6659666666666668,
+     "realizedDelta": -1
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 6.2,
+     "predicted": 5.705908333333333,
+     "realized": 4.8,
+     "predictedDelta": -0.4940916666666668,
+     "realizedDelta": -1.4000000000000004
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 258,
+     "predicted": 319.652,
+     "realized": 242,
+     "predictedDelta": 61.65199999999999,
+     "realizedDelta": -16
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 258,
+     "predicted": 365.304,
+     "realized": 256.6666666666667,
+     "predictedDelta": 107.30399999999997,
+     "realizedDelta": -1.3333333333333144
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 258,
+     "predicted": 364.55466666666666,
+     "realized": 265,
+     "predictedDelta": 106.55466666666666,
+     "realizedDelta": 7
+    },
+    {
+     "episode": "oil_collapse_2014",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 258,
+     "predicted": 337.05466666666666,
+     "realized": 222,
+     "predictedDelta": 79.05466666666666,
+     "realizedDelta": -36
+    }
+   ]
+  },
+  "tariffs_2018": {
+   "A": [
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.328810094759116,
+     "predicted": 1.2758934280924494,
+     "realized": 3.2989628465220244,
+     "predictedDelta": -2.0529166666666665,
+     "realizedDelta": -0.029847248237091506
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.328810094759116,
+     "predicted": -0.8598565719075513,
+     "realized": 3.130030640718684,
+     "predictedDelta": -4.188666666666667,
+     "realizedDelta": -0.19877945404043196
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.328810094759116,
+     "predicted": -1.0708065719075508,
+     "realized": 1.9335587266003706,
+     "predictedDelta": -4.399616666666667,
+     "realizedDelta": -1.3952513681587453
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.328810094759116,
+     "predicted": -1.0824732385742175,
+     "realized": 1.3585350290757248,
+     "predictedDelta": -4.4112833333333334,
+     "realizedDelta": -1.9702750656833912
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1318,
+     "predicted": 1270.885,
+     "realized": 1192,
+     "predictedDelta": -47.11500000000001,
+     "realizedDelta": -126
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1318,
+     "predicted": 1218.47,
+     "realized": 1250,
+     "predictedDelta": -99.52999999999997,
+     "realizedDelta": -68
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1318,
+     "predicted": 1204.12,
+     "realized": 1191,
+     "predictedDelta": -113.88000000000011,
+     "realizedDelta": -127
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1318,
+     "predicted": 1220.67,
+     "realized": 1266,
+     "predictedDelta": -97.32999999999993,
+     "realizedDelta": -52
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 2.3309497646499366,
+     "predicted": 2.36613309798327,
+     "realized": 2.8075506935940187,
+     "predictedDelta": 0.035183333333333344,
+     "realizedDelta": 0.476600928944082
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 2.3309497646499366,
+     "predicted": 1.9265830979832699,
+     "realized": 2.332055105808828,
+     "predictedDelta": -0.40436666666666676,
+     "realizedDelta": 0.001105341158891271
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 2.3309497646499366,
+     "predicted": 1.0601830979832698,
+     "realized": 1.8831863513063984,
+     "predictedDelta": -1.2707666666666668,
+     "realizedDelta": -0.4477634133435382
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 2.3309497646499366,
+     "predicted": 0.9810164313166032,
+     "realized": 1.4940399642909163,
+     "predictedDelta": -1.3499333333333334,
+     "realizedDelta": -0.8369098003590203
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.909183171052753,
+     "predicted": 1.6446698377194195,
+     "realized": 1.9362198184856405,
+     "predictedDelta": -0.2645133333333334,
+     "realizedDelta": 0.027036647432887584
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.909183171052753,
+     "predicted": 1.3678231710527529,
+     "realized": 1.9602952913008842,
+     "predictedDelta": -0.5413600000000001,
+     "realizedDelta": 0.051112120248131276
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.909183171052753,
+     "predicted": 0.6869665043860864,
+     "realized": 1.61606799514884,
+     "predictedDelta": -1.2222166666666665,
+     "realizedDelta": -0.293115175903913
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.909183171052753,
+     "predicted": 0.6077998377194196,
+     "realized": 1.5272953094374042,
+     "predictedDelta": -1.3013833333333333,
+     "realizedDelta": -0.3818878616153487
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 4.073107049608371,
+     "predicted": 5.712707049608371,
+     "realized": 5.475206611570238,
+     "predictedDelta": 1.6395999999999997,
+     "realizedDelta": 1.402099561961867
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 4.073107049608371,
+     "predicted": 5.7227070496083705,
+     "realized": 4.517453798767956,
+     "predictedDelta": 1.6495999999999995,
+     "realizedDelta": 0.4443467491595854
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 4.073107049608371,
+     "predicted": 5.7227070496083705,
+     "realized": 0.7526342197691882,
+     "predictedDelta": 1.6495999999999995,
+     "realizedDelta": -3.320472829839183
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 4.073107049608371,
+     "predicted": 5.7227070496083705,
+     "realized": -3.834661354581681,
+     "predictedDelta": 1.6495999999999995,
+     "realizedDelta": -7.907768404190052
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.05,
+     "predicted": 1.6844599999999998,
+     "realized": 2.11,
+     "predictedDelta": -0.36554,
+     "realizedDelta": 0.06000000000000005
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.05,
+     "predicted": 1.6714599999999997,
+     "realized": 2.14,
+     "predictedDelta": -0.3785400000000001,
+     "realizedDelta": 0.0900000000000003
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.05,
+     "predicted": 1.62546,
+     "realized": 1.88,
+     "predictedDelta": -0.4245399999999999,
+     "realizedDelta": -0.16999999999999993
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.05,
+     "predicted": 1.8014599999999998,
+     "realized": 0.87,
+     "predictedDelta": -0.24853999999999998,
+     "realizedDelta": -1.1799999999999997
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 3,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": 0.20000000000000018
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 2.7,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": -0.09999999999999964
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 2.5,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 2.2,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": -0.5999999999999996
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 101.4,
+     "predicted": 99.19066666666667,
+     "realized": 98.2,
+     "predictedDelta": -2.2093333333333334,
+     "realizedDelta": -3.200000000000003
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 101.4,
+     "predicted": 98.944,
+     "realized": 100.1,
+     "predictedDelta": -2.456000000000003,
+     "realizedDelta": -1.3000000000000114
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 101.4,
+     "predicted": 98.46733333333334,
+     "realized": 98.4,
+     "predictedDelta": -2.9326666666666625,
+     "realizedDelta": -3
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 101.4,
+     "predicted": 99.26400000000001,
+     "realized": 89.1,
+     "predictedDelta": -2.1359999999999957,
+     "realizedDelta": -12.300000000000011
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 4,
+     "predicted": 5.026458333333333,
+     "realized": 4,
+     "predictedDelta": 1.0264583333333333,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 4,
+     "predicted": 6.094333333333333,
+     "realized": 3.7,
+     "predictedDelta": 2.094333333333333,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 4,
+     "predicted": 6.199808333333333,
+     "realized": 3.8,
+     "predictedDelta": 2.1998083333333334,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 4,
+     "predicted": 6.205641666666667,
+     "realized": 4.4,
+     "predictedDelta": 2.2056416666666667,
+     "realizedDelta": 0.40000000000000036
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 252.33333333333334,
+     "predicted": 88.10000000000002,
+     "realized": 226.66666666666666,
+     "predictedDelta": -164.23333333333332,
+     "realizedDelta": -25.666666666666686
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 252.33333333333334,
+     "predicted": -82.76000000000002,
+     "realized": 132.66666666666666,
+     "predictedDelta": -335.09333333333336,
+     "realizedDelta": -119.66666666666669
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 252.33333333333334,
+     "predicted": -99.636,
+     "realized": 162,
+     "predictedDelta": -351.96933333333334,
+     "realizedDelta": -90.33333333333334
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 252.33333333333334,
+     "predicted": -100.56933333333333,
+     "realized": -299.6666666666667,
+     "predictedDelta": -352.9026666666667,
+     "realizedDelta": -552
+    }
+   ],
+   "B": [
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.328810094759116,
+     "predicted": 1.2913100947591158,
+     "realized": 3.2989628465220244,
+     "predictedDelta": -2.0375,
+     "realizedDelta": -0.029847248237091506
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.328810094759116,
+     "predicted": -0.7877732385742178,
+     "realized": 3.130030640718684,
+     "predictedDelta": -4.116583333333334,
+     "realizedDelta": -0.19877945404043196
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.328810094759116,
+     "predicted": -0.6403899052408843,
+     "realized": 1.9335587266003706,
+     "predictedDelta": -3.9692000000000003,
+     "realizedDelta": -1.3952513681587453
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.328810094759116,
+     "predicted": 0.45336009475911565,
+     "realized": 1.3585350290757248,
+     "predictedDelta": -2.8754500000000003,
+     "realizedDelta": -1.9702750656833912
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1318,
+     "predicted": 1272.735,
+     "realized": 1192,
+     "predictedDelta": -45.2650000000001,
+     "realizedDelta": -126
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1318,
+     "predicted": 1227.12,
+     "realized": 1250,
+     "predictedDelta": -90.88000000000011,
+     "realizedDelta": -68
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1318,
+     "predicted": 1247.12,
+     "realized": 1191,
+     "predictedDelta": -70.88000000000011,
+     "realizedDelta": -127
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1318,
+     "predicted": 1318.3700000000001,
+     "realized": 1266,
+     "predictedDelta": 0.37000000000011823,
+     "realizedDelta": -52
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 2.3309497646499366,
+     "predicted": 2.3722997646499366,
+     "realized": 2.8075506935940187,
+     "predictedDelta": 0.04135,
+     "realizedDelta": 0.476600928944082
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 2.3309497646499366,
+     "predicted": 1.9554164313166034,
+     "realized": 2.332055105808828,
+     "predictedDelta": -0.3755333333333333,
+     "realizedDelta": 0.001105341158891271
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 2.3309497646499366,
+     "predicted": 1.2323497646499366,
+     "realized": 1.8831863513063984,
+     "predictedDelta": -1.0986,
+     "realizedDelta": -0.4477634133435382
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 2.3309497646499366,
+     "predicted": 1.7386830979832695,
+     "realized": 1.4940399642909163,
+     "predictedDelta": -0.5922666666666672,
+     "realizedDelta": -0.8369098003590203
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 1.909183171052753,
+     "predicted": 1.6508365043860862,
+     "realized": 1.9362198184856405,
+     "predictedDelta": -0.2583466666666667,
+     "realizedDelta": 0.027036647432887584
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 1.909183171052753,
+     "predicted": 1.3966565043860864,
+     "realized": 1.9602952913008842,
+     "predictedDelta": -0.5125266666666666,
+     "realizedDelta": 0.051112120248131276
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 1.909183171052753,
+     "predicted": 0.859133171052753,
+     "realized": 1.61606799514884,
+     "predictedDelta": -1.05005,
+     "realizedDelta": -0.293115175903913
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 1.909183171052753,
+     "predicted": 1.3654665043860863,
+     "realized": 1.5272953094374042,
+     "predictedDelta": -0.5437166666666666,
+     "realizedDelta": -0.3818878616153487
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 4.073107049608371,
+     "predicted": 5.712707049608371,
+     "realized": 5.475206611570238,
+     "predictedDelta": 1.6395999999999997,
+     "realizedDelta": 1.402099561961867
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 4.073107049608371,
+     "predicted": 5.7227070496083705,
+     "realized": 4.517453798767956,
+     "predictedDelta": 1.6495999999999995,
+     "realizedDelta": 0.4443467491595854
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 4.073107049608371,
+     "predicted": 5.7227070496083705,
+     "realized": 0.7526342197691882,
+     "predictedDelta": 1.6495999999999995,
+     "realizedDelta": -3.320472829839183
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 4.073107049608371,
+     "predicted": 5.7227070496083705,
+     "realized": -3.834661354581681,
+     "predictedDelta": 1.6495999999999995,
+     "realizedDelta": -7.907768404190052
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.05,
+     "predicted": 1.7154599999999998,
+     "realized": 2.11,
+     "predictedDelta": -0.33454000000000006,
+     "realizedDelta": 0.06000000000000005
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.05,
+     "predicted": 1.7404599999999997,
+     "realized": 2.14,
+     "predictedDelta": -0.30954000000000015,
+     "realizedDelta": 0.0900000000000003
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.05,
+     "predicted": 1.86546,
+     "realized": 1.88,
+     "predictedDelta": -0.18453999999999993,
+     "realizedDelta": -0.16999999999999993
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.05,
+     "predicted": 2.06546,
+     "realized": 0.87,
+     "predictedDelta": 0.01546000000000003,
+     "realizedDelta": -1.1799999999999997
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 3,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": 0.20000000000000018
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 2.7,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": -0.09999999999999964
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 2.5,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 2.8,
+     "predicted": 3.1416999999999997,
+     "realized": 2.2,
+     "predictedDelta": 0.3416999999999999,
+     "realizedDelta": -0.5999999999999996
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 101.4,
+     "predicted": 99.31400000000001,
+     "realized": 98.2,
+     "predictedDelta": -2.0859999999999985,
+     "realizedDelta": -3.200000000000003
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 101.4,
+     "predicted": 99.39733333333334,
+     "realized": 100.1,
+     "predictedDelta": -2.00266666666667,
+     "realizedDelta": -1.3000000000000114
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 101.4,
+     "predicted": 100.31400000000001,
+     "realized": 98.4,
+     "predictedDelta": -1.0859999999999985,
+     "realizedDelta": -3
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 101.4,
+     "predicted": 102.56400000000001,
+     "realized": 89.1,
+     "predictedDelta": 1.1640000000000015,
+     "realizedDelta": -12.300000000000011
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 4,
+     "predicted": 5.01875,
+     "realized": 4,
+     "predictedDelta": 1.0187499999999998,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 4,
+     "predicted": 6.058291666666667,
+     "realized": 3.7,
+     "predictedDelta": 2.0582916666666673,
+     "realizedDelta": -0.2999999999999998
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 4,
+     "predicted": 5.9846,
+     "realized": 3.8,
+     "predictedDelta": 1.9846000000000004,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 4,
+     "predicted": 5.437725,
+     "realized": 4.4,
+     "predictedDelta": 1.4377250000000004,
+     "realizedDelta": 0.40000000000000036
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 252.33333333333334,
+     "predicted": 89.33333333333334,
+     "realized": 226.66666666666666,
+     "predictedDelta": -163,
+     "realizedDelta": -25.666666666666686
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 252.33333333333334,
+     "predicted": -76.99333333333337,
+     "realized": 132.66666666666666,
+     "predictedDelta": -329.3266666666667,
+     "realizedDelta": -119.66666666666669
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 252.33333333333334,
+     "predicted": -65.20266666666666,
+     "realized": 162,
+     "predictedDelta": -317.536,
+     "realizedDelta": -90.33333333333334
+    },
+    {
+     "episode": "tariffs_2018",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 252.33333333333334,
+     "predicted": 22.297333333333313,
+     "realized": -299.6666666666667,
+     "predictedDelta": -230.03600000000003,
+     "realizedDelta": -552
+    }
+   ]
+  },
+  "hikes_oil_2022": {
+   "A": [
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.975354840109646,
+     "predicted": 0.018313173442979114,
+     "realized": 2.3387035447437476,
+     "predictedDelta": -3.957041666666667,
+     "realizedDelta": -1.6366512953658985
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.975354840109646,
+     "predicted": -1.7230618265570206,
+     "realized": 2.23047461397623,
+     "predictedDelta": -5.698416666666667,
+     "realizedDelta": -1.7448802261334162
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.975354840109646,
+     "predicted": -2.8277284932236872,
+     "realized": 2.3296427971570832,
+     "predictedDelta": -6.803083333333333,
+     "realizedDelta": -1.645712042952563
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.975354840109646,
+     "predicted": -4.20731182655702,
+     "realized": 2.9346699002330556,
+     "predictedDelta": -8.182666666666666,
+     "realizedDelta": -1.0406849398765905
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1700,
+     "predicted": 1531.33,
+     "realized": 1556,
+     "predictedDelta": -168.67000000000007,
+     "realizedDelta": -144
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1700,
+     "predicted": 1437.46,
+     "realized": 1481,
+     "predictedDelta": -262.53999999999996,
+     "realizedDelta": -219
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1700,
+     "predicted": 1357.96,
+     "realized": 1366,
+     "predictedDelta": -342.03999999999996,
+     "realizedDelta": -334
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1700,
+     "predicted": 1310.16,
+     "realized": 1297,
+     "predictedDelta": -389.8399999999999,
+     "realizedDelta": -403
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 8.572204966013853,
+     "predicted": 7.99389663268052,
+     "realized": 8.979361103105798,
+     "predictedDelta": -0.5783083333333332,
+     "realizedDelta": 0.4071561370919454
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 8.572204966013853,
+     "predicted": 7.311454966013853,
+     "realized": 8.192106896425821,
+     "predictedDelta": -1.2607499999999998,
+     "realizedDelta": -0.3800980695880316
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 8.572204966013853,
+     "predicted": 6.144304966013853,
+     "realized": 4.917719362889961,
+     "predictedDelta": -2.4279,
+     "realizedDelta": -3.6544856031238924
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 8.572204966013853,
+     "predicted": 5.19747163268052,
+     "realized": 3.4868349120836584,
+     "predictedDelta": -3.3747333333333334,
+     "realizedDelta": -5.085370053930195
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 5.560286342581766,
+     "predicted": 5.149646342581766,
+     "realized": 5.299386299552156,
+     "predictedDelta": -0.4106399999999999,
+     "realizedDelta": -0.26090004302961045
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 5.560286342581766,
+     "predicted": 4.673673009248433,
+     "realized": 5.640449848468254,
+     "predictedDelta": -0.886613333333333,
+     "realizedDelta": 0.08016350588648802
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 5.560286342581766,
+     "predicted": 3.555616342581766,
+     "realized": 4.864946324252917,
+     "predictedDelta": -2.00467,
+     "realizedDelta": -0.6953400183288494
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 5.560286342581766,
+     "predicted": 2.6087830092484325,
+     "realized": 3.1455260154698017,
+     "predictedDelta": -2.9515033333333336,
+     "realizedDelta": -2.4147603271119644
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 20.936744186046518,
+     "predicted": 20.16944418604652,
+     "realized": 22.433813892529475,
+     "predictedDelta": -0.7672999999999988,
+     "realizedDelta": 1.4970697064829572
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 20.936744186046518,
+     "predicted": 19.57944418604652,
+     "realized": 13.67119544463209,
+     "predictedDelta": -1.3572999999999986,
+     "realizedDelta": -7.2655487414144275
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 20.936744186046518,
+     "predicted": 19.57944418604652,
+     "realized": -1.1353234825817071,
+     "predictedDelta": -1.3572999999999986,
+     "realizedDelta": -22.072067668628225
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 20.936744186046518,
+     "predicted": 19.57944418604652,
+     "realized": -0.7651850526332216,
+     "predictedDelta": -1.3572999999999986,
+     "realizedDelta": -21.70192923867974
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.84,
+     "predicted": 2.4596199999999997,
+     "realized": 2.33,
+     "predictedDelta": -0.38038000000000016,
+     "realizedDelta": -0.5099999999999998
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.84,
+     "predicted": 2.32462,
+     "realized": 2.15,
+     "predictedDelta": -0.51538,
+     "realizedDelta": -0.69
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.84,
+     "predicted": 2.11562,
+     "realized": 2.32,
+     "predictedDelta": -0.72438,
+     "realizedDelta": -0.52
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.84,
+     "predicted": 2.0476199999999998,
+     "realized": 2.32,
+     "predictedDelta": -0.7923800000000001,
+     "realizedDelta": -0.52
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 5.3,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -0.10000000000000053
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 4.7,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -0.7000000000000002
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 3.6,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -1.8000000000000003
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 2.9,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -2.5000000000000004
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 59.4,
+     "predicted": 49.93866666666666,
+     "realized": 50,
+     "predictedDelta": -9.461333333333336,
+     "realizedDelta": -9.399999999999999
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 59.4,
+     "predicted": 48.632,
+     "realized": 58.6,
+     "predictedDelta": -10.768,
+     "realizedDelta": -0.7999999999999972
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 59.4,
+     "predicted": 46.038666666666664,
+     "realized": 62,
+     "predictedDelta": -13.361333333333334,
+     "realizedDelta": 2.6000000000000014
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 59.4,
+     "predicted": 45.041999999999994,
+     "realized": 79.4,
+     "predictedDelta": -14.358000000000004,
+     "realizedDelta": 20.000000000000007
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 3.7,
+     "predicted": 5.678520833333334,
+     "realized": 3.6,
+     "predictedDelta": 1.9785208333333335,
+     "realizedDelta": -0.10000000000000009
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 3.7,
+     "predicted": 6.5492083333333335,
+     "realized": 3.5,
+     "predictedDelta": 2.8492083333333333,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 3.7,
+     "predicted": 7.101541666666667,
+     "realized": 3.5,
+     "predictedDelta": 3.4015416666666667,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 3.7,
+     "predicted": 7.791333333333333,
+     "realized": 3.9,
+     "predictedDelta": 4.091333333333333,
+     "realizedDelta": 0.19999999999999973
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 499.6666666666667,
+     "predicted": 183.1033333333333,
+     "realized": 347.6666666666667,
+     "predictedDelta": -316.5633333333334,
+     "realizedDelta": -152
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 499.6666666666667,
+     "predicted": 43.79333333333335,
+     "realized": 408,
+     "predictedDelta": -455.87333333333333,
+     "realizedDelta": -91.66666666666669
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 499.6666666666667,
+     "predicted": -44.579999999999984,
+     "realized": 264,
+     "predictedDelta": -544.2466666666667,
+     "realizedDelta": -235.66666666666669
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 499.6666666666667,
+     "predicted": -154.94666666666654,
+     "realized": 203,
+     "predictedDelta": -654.6133333333332,
+     "realizedDelta": -296.6666666666667
+    }
+   ],
+   "B": [
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.975354840109646,
+     "predicted": 0.0474798401096459,
+     "realized": 2.3387035447437476,
+     "predictedDelta": -3.9278750000000002,
+     "realizedDelta": -1.6366512953658985
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.975354840109646,
+     "predicted": -1.4805618265570208,
+     "realized": 2.23047461397623,
+     "predictedDelta": -5.455916666666667,
+     "realizedDelta": -1.7448802261334162
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.975354840109646,
+     "predicted": -1.4302284932236873,
+     "realized": 2.3296427971570832,
+     "predictedDelta": -5.405583333333333,
+     "realizedDelta": -1.645712042952563
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.975354840109646,
+     "predicted": 0.017688173442979238,
+     "realized": 2.9346699002330556,
+     "predictedDelta": -3.957666666666667,
+     "realizedDelta": -1.0406849398765905
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1700,
+     "predicted": 1534.83,
+     "realized": 1556,
+     "predictedDelta": -165.17000000000007,
+     "realizedDelta": -144
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1700,
+     "predicted": 1466.56,
+     "realized": 1481,
+     "predictedDelta": -233.44000000000005,
+     "realizedDelta": -219
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1700,
+     "predicted": 1496.56,
+     "realized": 1366,
+     "predictedDelta": -203.44000000000005,
+     "realizedDelta": -334
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1700,
+     "predicted": 1584.06,
+     "realized": 1297,
+     "predictedDelta": -115.94000000000005,
+     "realizedDelta": -403
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 8.572204966013853,
+     "predicted": 8.005563299347186,
+     "realized": 8.979361103105798,
+     "predictedDelta": -0.5666416666666674,
+     "realizedDelta": 0.4071561370919454
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 8.572204966013853,
+     "predicted": 7.408454966013853,
+     "realized": 8.192106896425821,
+     "predictedDelta": -1.1637500000000003,
+     "realizedDelta": -0.3800980695880316
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 8.572204966013853,
+     "predicted": 6.703304966013853,
+     "realized": 4.917719362889961,
+     "predictedDelta": -1.8689,
+     "realizedDelta": -3.6544856031238924
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 8.572204966013853,
+     "predicted": 7.34947163268052,
+     "realized": 3.4868349120836584,
+     "predictedDelta": -1.2227333333333332,
+     "realizedDelta": -5.085370053930195
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 5.560286342581766,
+     "predicted": 5.161313009248433,
+     "realized": 5.299386299552156,
+     "predictedDelta": -0.3989733333333332,
+     "realizedDelta": -0.26090004302961045
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 5.560286342581766,
+     "predicted": 4.770673009248433,
+     "realized": 5.640449848468254,
+     "predictedDelta": -0.7896133333333335,
+     "realizedDelta": 0.08016350588648802
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 5.560286342581766,
+     "predicted": 4.114616342581766,
+     "realized": 4.864946324252917,
+     "predictedDelta": -1.4456699999999998,
+     "realizedDelta": -0.6953400183288494
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 5.560286342581766,
+     "predicted": 4.760783009248433,
+     "realized": 3.1455260154698017,
+     "predictedDelta": -0.799503333333333,
+     "realizedDelta": -2.4147603271119644
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": 20.936744186046518,
+     "predicted": 20.16944418604652,
+     "realized": 22.433813892529475,
+     "predictedDelta": -0.7672999999999988,
+     "realizedDelta": 1.4970697064829572
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": 20.936744186046518,
+     "predicted": 19.57944418604652,
+     "realized": 13.67119544463209,
+     "predictedDelta": -1.3572999999999986,
+     "realizedDelta": -7.2655487414144275
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": 20.936744186046518,
+     "predicted": 19.57944418604652,
+     "realized": -1.1353234825817071,
+     "predictedDelta": -1.3572999999999986,
+     "realizedDelta": -22.072067668628225
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": 20.936744186046518,
+     "predicted": 19.57944418604652,
+     "realized": -0.7651850526332216,
+     "predictedDelta": -1.3572999999999986,
+     "realizedDelta": -21.70192923867974
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.84,
+     "predicted": 2.56062,
+     "realized": 2.33,
+     "predictedDelta": -0.27937999999999974,
+     "realizedDelta": -0.5099999999999998
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.84,
+     "predicted": 2.61062,
+     "realized": 2.15,
+     "predictedDelta": -0.22937999999999992,
+     "realizedDelta": -0.69
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.84,
+     "predicted": 2.7856199999999998,
+     "realized": 2.32,
+     "predictedDelta": -0.054380000000000095,
+     "realizedDelta": -0.52
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.84,
+     "predicted": 2.96062,
+     "realized": 2.32,
+     "predictedDelta": 0.12062000000000017,
+     "realizedDelta": -0.52
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 5.3,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -0.10000000000000053
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 4.7,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -0.7000000000000002
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 3.6,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -1.8000000000000003
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 5.4,
+     "predicted": 5.0994,
+     "realized": 2.9,
+     "predictedDelta": -0.3006000000000002,
+     "realizedDelta": -2.5000000000000004
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 59.4,
+     "predicted": 50.172,
+     "realized": 50,
+     "predictedDelta": -9.228000000000002,
+     "realizedDelta": -9.399999999999999
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 59.4,
+     "predicted": 50.33866666666667,
+     "realized": 58.6,
+     "predictedDelta": -9.06133333333333,
+     "realizedDelta": -0.7999999999999972
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 59.4,
+     "predicted": 51.672,
+     "realized": 62,
+     "predictedDelta": -7.7280000000000015,
+     "realizedDelta": 2.6000000000000014
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 59.4,
+     "predicted": 54.172,
+     "realized": 79.4,
+     "predictedDelta": -5.2280000000000015,
+     "realizedDelta": 20.000000000000007
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 3.7,
+     "predicted": 5.6639375,
+     "realized": 3.6,
+     "predictedDelta": 1.9639375000000001,
+     "realizedDelta": -0.10000000000000009
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 3.7,
+     "predicted": 6.427958333333334,
+     "realized": 3.5,
+     "predictedDelta": 2.7279583333333335,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 3.7,
+     "predicted": 6.402791666666667,
+     "realized": 3.5,
+     "predictedDelta": 2.702791666666667,
+     "realizedDelta": -0.20000000000000018
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 3.7,
+     "predicted": 5.678833333333333,
+     "realized": 3.9,
+     "predictedDelta": 1.9788333333333332,
+     "realizedDelta": 0.19999999999999973
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 499.6666666666667,
+     "predicted": 185.43666666666667,
+     "realized": 347.6666666666667,
+     "predictedDelta": -314.23,
+     "realizedDelta": -152
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 499.6666666666667,
+     "predicted": 63.19333333333333,
+     "realized": 408,
+     "predictedDelta": -436.47333333333336,
+     "realizedDelta": -91.66666666666669
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 499.6666666666667,
+     "predicted": 67.22000000000003,
+     "realized": 264,
+     "predictedDelta": -432.44666666666666,
+     "realizedDelta": -235.66666666666669
+    },
+    {
+     "episode": "hikes_oil_2022",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 499.6666666666667,
+     "predicted": 183.05333333333334,
+     "realized": 203,
+     "predictedDelta": -316.61333333333334,
+     "realizedDelta": -296.6666666666667
+    }
+   ]
+  },
+  "debt_ceiling_2023": {
+   "A": [
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 2.7359665588717164,
+     "predicted": -0.23629177446161664,
+     "realized": 3.1838716955916224,
+     "predictedDelta": -2.972258333333333,
+     "realizedDelta": 0.44790513671990606
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 2.7359665588717164,
+     "predicted": -3.778966774461616,
+     "realized": 3.4154335117323464,
+     "predictedDelta": -6.514933333333333,
+     "realizedDelta": 0.6794669528606301
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 2.7359665588717164,
+     "predicted": -3.8847667744616166,
+     "realized": 3.2887439189609458,
+     "predictedDelta": -6.620733333333333,
+     "realizedDelta": 0.5527773600892294
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 2.7359665588717164,
+     "predicted": -3.6551834411282833,
+     "realized": 2.4206141026825057,
+     "predictedDelta": -6.39115,
+     "realizedDelta": -0.3153524561892107
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1609,
+     "predicted": 1556.305,
+     "realized": 1321,
+     "predictedDelta": -52.694999999999936,
+     "realizedDelta": -288
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1609,
+     "predicted": 1478.3600000000001,
+     "realized": 1522,
+     "predictedDelta": -130.63999999999987,
+     "realizedDelta": -87
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1609,
+     "predicted": 1474.71,
+     "realized": 1329,
+     "predictedDelta": -134.28999999999996,
+     "realizedDelta": -280
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1609,
+     "predicted": 1502.41,
+     "realized": 1289,
+     "predictedDelta": -106.58999999999992,
+     "realizedDelta": -320
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 4.131851231385042,
+     "predicted": 3.7436553980517084,
+     "realized": 3.722504803505289,
+     "predictedDelta": -0.3881958333333335,
+     "realizedDelta": -0.40934642787975317
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 4.131851231385042,
+     "predicted": 3.0924928980517086,
+     "realized": 3.1333462745911866,
+     "predictedDelta": -1.0393583333333334,
+     "realizedDelta": -0.9985049567938553
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 4.131851231385042,
+     "predicted": 1.6949678980517082,
+     "realized": 3.244278584003113,
+     "predictedDelta": -2.4368833333333337,
+     "realizedDelta": -0.887572647381929
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 4.131851231385042,
+     "predicted": 1.7478012313850417,
+     "realized": 2.3772651073680873,
+     "predictedDelta": -2.3840500000000002,
+     "realizedDelta": -1.7545861240169547
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 4.833980505586832,
+     "predicted": 4.360828005586832,
+     "realized": 3.8300013883104223,
+     "predictedDelta": -0.4731525000000003,
+     "realizedDelta": -1.00397911727641
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 4.833980505586832,
+     "predicted": 3.8755088389201657,
+     "realized": 3.4371781668383283,
+     "predictedDelta": -0.9584716666666666,
+     "realizedDelta": -1.396802338748504
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 4.833980505586832,
+     "predicted": 2.853227172253499,
+     "realized": 2.809484213974356,
+     "predictedDelta": -1.9807533333333334,
+     "realizedDelta": -2.0244962916124765
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 4.833980505586832,
+     "predicted": 2.906060505586832,
+     "realized": 2.787445059882687,
+     "predictedDelta": -1.9279200000000003,
+     "realizedDelta": -2.046535445704145
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": -7.165939008457423,
+     "predicted": -6.008039008457423,
+     "realized": -4.402217061280811,
+     "predictedDelta": 1.1578999999999997,
+     "realizedDelta": 2.763721947176612
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": -7.165939008457423,
+     "predicted": -5.8730390084574235,
+     "realized": -3.9143933089372474,
+     "predictedDelta": 1.2928999999999995,
+     "realizedDelta": 3.2515456995201757
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": -7.165939008457423,
+     "predicted": -5.8730390084574235,
+     "realized": 0.6476918831552769,
+     "predictedDelta": 1.2928999999999995,
+     "realizedDelta": 7.8136308916127
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": -7.165939008457423,
+     "predicted": -5.8730390084574235,
+     "realized": 1.317990074927633,
+     "predictedDelta": 1.2928999999999995,
+     "realizedDelta": 8.483929083385057
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.18,
+     "predicted": 1.5500200000000002,
+     "realized": 2.24,
+     "predictedDelta": -0.62998,
+     "realizedDelta": 0.06000000000000005
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.18,
+     "predicted": 1.5500200000000002,
+     "realized": 2.23,
+     "predictedDelta": -0.62998,
+     "realizedDelta": 0.04999999999999982
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.18,
+     "predicted": 1.5500200000000002,
+     "realized": 2.35,
+     "predictedDelta": -0.62998,
+     "realizedDelta": 0.16999999999999993
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.18,
+     "predicted": 1.65002,
+     "realized": 2.34,
+     "predictedDelta": -0.5299800000000001,
+     "realizedDelta": 0.1599999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 3.5,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": -0.7000000000000002
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 4.5,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": 0.2999999999999998
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 3.3,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": -0.9000000000000004
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 6.6,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": 2.3999999999999995
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 59,
+     "predicted": 61.01233333333333,
+     "realized": 69.4,
+     "predictedDelta": 2.0123333333333306,
+     "realizedDelta": 10.400000000000006
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 59,
+     "predicted": 60.769,
+     "realized": 61.3,
+     "predictedDelta": 1.7689999999999984,
+     "realizedDelta": 2.299999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 59,
+     "predicted": 60.769,
+     "realized": 69.1,
+     "predictedDelta": 1.7689999999999984,
+     "realizedDelta": 10.099999999999994
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 59,
+     "predicted": 61.769,
+     "realized": 52.2,
+     "predictedDelta": 2.7689999999999984,
+     "realizedDelta": -6.799999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 3.6,
+     "predicted": 5.086129166666667,
+     "realized": 3.7,
+     "predictedDelta": 1.4861291666666667,
+     "realizedDelta": 0.10000000000000009
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 3.6,
+     "predicted": 6.857466666666666,
+     "realized": 3.7,
+     "predictedDelta": 3.2574666666666663,
+     "realizedDelta": 0.10000000000000009
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 3.6,
+     "predicted": 6.9103666666666665,
+     "realized": 3.9,
+     "predictedDelta": 3.3103666666666665,
+     "realizedDelta": 0.2999999999999998
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 3.6,
+     "predicted": 6.7955749999999995,
+     "realized": 4.3,
+     "predictedDelta": 3.1955749999999994,
+     "realizedDelta": 0.6999999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 196.33333333333334,
+     "predicted": -41.44733333333329,
+     "realized": 202,
+     "predictedDelta": -237.78066666666663,
+     "realizedDelta": 5.666666666666657
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 196.33333333333334,
+     "predicted": -324.8613333333333,
+     "realized": 147.33333333333334,
+     "predictedDelta": -521.1946666666666,
+     "realizedDelta": -49
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 196.33333333333334,
+     "predicted": -333.3253333333332,
+     "realized": 123.33333333333333,
+     "predictedDelta": -529.6586666666666,
+     "realizedDelta": -73.00000000000001
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 196.33333333333334,
+     "predicted": -314.95866666666666,
+     "realized": 62.666666666666664,
+     "predictedDelta": -511.29200000000003,
+     "realizedDelta": -133.66666666666669
+    }
+   ],
+   "B": [
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 2.7359665588717164,
+     "predicted": -0.23295844112828323,
+     "realized": 3.1838716955916224,
+     "predictedDelta": -2.9689249999999996,
+     "realizedDelta": 0.44790513671990606
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 2.7359665588717164,
+     "predicted": -3.72105010779495,
+     "realized": 3.4154335117323464,
+     "predictedDelta": -6.457016666666666,
+     "realizedDelta": 0.6794669528606301
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 2.7359665588717164,
+     "predicted": -3.4364334411282833,
+     "realized": 3.2887439189609458,
+     "predictedDelta": -6.1724,
+     "realizedDelta": 0.5527773600892294
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 2.7359665588717164,
+     "predicted": -1.9468501077949494,
+     "realized": 2.4206141026825057,
+     "predictedDelta": -4.682816666666666,
+     "realizedDelta": -0.3153524561892107
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1609,
+     "predicted": 1556.705,
+     "realized": 1321,
+     "predictedDelta": -52.29500000000007,
+     "realizedDelta": -288
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1609,
+     "predicted": 1485.31,
+     "realized": 1522,
+     "predictedDelta": -123.69000000000005,
+     "realizedDelta": -87
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1609,
+     "predicted": 1521.56,
+     "realized": 1329,
+     "predictedDelta": -87.44000000000005,
+     "realizedDelta": -280
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1609,
+     "predicted": 1602.81,
+     "realized": 1289,
+     "predictedDelta": -6.190000000000055,
+     "realizedDelta": -320
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 4.131851231385042,
+     "predicted": 3.744988731385042,
+     "realized": 3.722504803505289,
+     "predictedDelta": -0.3868624999999999,
+     "realizedDelta": -0.40934642787975317
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 4.131851231385042,
+     "predicted": 3.115659564718375,
+     "realized": 3.1333462745911866,
+     "predictedDelta": -1.0161916666666668,
+     "realizedDelta": -0.9985049567938553
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 4.131851231385042,
+     "predicted": 1.8743012313850418,
+     "realized": 3.244278584003113,
+     "predictedDelta": -2.25755,
+     "realizedDelta": -0.887572647381929
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 4.131851231385042,
+     "predicted": 2.587301231385042,
+     "realized": 2.3772651073680873,
+     "predictedDelta": -1.54455,
+     "realizedDelta": -1.7545861240169547
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 4.833980505586832,
+     "predicted": 4.362161338920166,
+     "realized": 3.8300013883104223,
+     "predictedDelta": -0.47181916666666623,
+     "realizedDelta": -1.00397911727641
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 4.833980505586832,
+     "predicted": 3.8986755055868323,
+     "realized": 3.4371781668383283,
+     "predictedDelta": -0.935305,
+     "realizedDelta": -1.396802338748504
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 4.833980505586832,
+     "predicted": 3.032560505586832,
+     "realized": 2.809484213974356,
+     "predictedDelta": -1.8014200000000002,
+     "realizedDelta": -2.0244962916124765
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 4.833980505586832,
+     "predicted": 3.745560505586832,
+     "realized": 2.787445059882687,
+     "predictedDelta": -1.0884200000000002,
+     "realizedDelta": -2.046535445704145
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": -7.165939008457423,
+     "predicted": -6.008039008457423,
+     "realized": -4.402217061280811,
+     "predictedDelta": 1.1578999999999997,
+     "realizedDelta": 2.763721947176612
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": -7.165939008457423,
+     "predicted": -5.8730390084574235,
+     "realized": -3.9143933089372474,
+     "predictedDelta": 1.2928999999999995,
+     "realizedDelta": 3.2515456995201757
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": -7.165939008457423,
+     "predicted": -5.8730390084574235,
+     "realized": 0.6476918831552769,
+     "predictedDelta": 1.2928999999999995,
+     "realizedDelta": 7.8136308916127
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": -7.165939008457423,
+     "predicted": -5.8730390084574235,
+     "realized": 1.317990074927633,
+     "predictedDelta": 1.2928999999999995,
+     "realizedDelta": 8.483929083385057
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.18,
+     "predicted": 1.57702,
+     "realized": 2.24,
+     "predictedDelta": -0.6029800000000001,
+     "realizedDelta": 0.06000000000000005
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.18,
+     "predicted": 1.6520200000000003,
+     "realized": 2.23,
+     "predictedDelta": -0.5279799999999999,
+     "realizedDelta": 0.04999999999999982
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.18,
+     "predicted": 1.82702,
+     "realized": 2.35,
+     "predictedDelta": -0.35298000000000007,
+     "realizedDelta": 0.16999999999999993
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.18,
+     "predicted": 1.9770200000000002,
+     "realized": 2.34,
+     "predictedDelta": -0.20297999999999994,
+     "realizedDelta": 0.1599999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 3.5,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": -0.7000000000000002
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 4.5,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": 0.2999999999999998
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 3.3,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": -0.9000000000000004
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 4.2,
+     "predicted": 4.4507,
+     "realized": 6.6,
+     "predictedDelta": 0.25070000000000014,
+     "realizedDelta": 2.3999999999999995
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 59,
+     "predicted": 61.039,
+     "realized": 69.4,
+     "predictedDelta": 2.0390000000000015,
+     "realizedDelta": 10.400000000000006
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 59,
+     "predicted": 61.205666666666666,
+     "realized": 61.3,
+     "predictedDelta": 2.2056666666666658,
+     "realizedDelta": 2.299999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 59,
+     "predicted": 62.62233333333333,
+     "realized": 69.1,
+     "predictedDelta": 3.62233333333333,
+     "realizedDelta": 10.099999999999994
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 59,
+     "predicted": 65.039,
+     "realized": 52.2,
+     "predictedDelta": 6.0390000000000015,
+     "realizedDelta": -6.799999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 3.6,
+     "predicted": 5.0844625,
+     "realized": 3.7,
+     "predictedDelta": 1.4844624999999998,
+     "realizedDelta": 0.10000000000000009
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 3.6,
+     "predicted": 6.828508333333334,
+     "realized": 3.7,
+     "predictedDelta": 3.2285083333333335,
+     "realizedDelta": 0.10000000000000009
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 3.6,
+     "predicted": 6.6861999999999995,
+     "realized": 3.9,
+     "predictedDelta": 3.0861999999999994,
+     "realizedDelta": 0.2999999999999998
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 3.6,
+     "predicted": 5.941408333333333,
+     "realized": 4.3,
+     "predictedDelta": 2.3414083333333333,
+     "realizedDelta": 0.6999999999999997
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 196.33333333333334,
+     "predicted": -41.18066666666661,
+     "realized": 202,
+     "predictedDelta": -237.51399999999995,
+     "realizedDelta": 5.666666666666657
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 196.33333333333334,
+     "predicted": -320.22799999999995,
+     "realized": 147.33333333333334,
+     "predictedDelta": -516.5613333333333,
+     "realizedDelta": -49
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 196.33333333333334,
+     "predicted": -297.45866666666666,
+     "realized": 123.33333333333333,
+     "predictedDelta": -493.79200000000003,
+     "realizedDelta": -73.00000000000001
+    },
+    {
+     "episode": "debt_ceiling_2023",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 196.33333333333334,
+     "predicted": -178.29199999999994,
+     "realized": 62.666666666666664,
+     "predictedDelta": -374.6253333333333,
+     "realizedDelta": -133.66666666666669
+    }
+   ]
+  },
+  "term_premium_2023": {
+   "A": [
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.1838716955916224,
+     "predicted": 7.988521695591622,
+     "realized": 3.4154335117323464,
+     "predictedDelta": 4.80465,
+     "realizedDelta": 0.23156181614072402
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.1838716955916224,
+     "predicted": 12.11517169559162,
+     "realized": 2.9346699002330556,
+     "predictedDelta": 8.931299999999997,
+     "realizedDelta": -0.2492017953585668
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.1838716955916224,
+     "predicted": 12.035071695591622,
+     "realized": 2.947873378867638,
+     "predictedDelta": 8.851199999999999,
+     "realizedDelta": -0.2359983167239843
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.1838716955916224,
+     "predicted": 12.42007169559162,
+     "realized": 2.600681821276374,
+     "predictedDelta": 9.236199999999997,
+     "realizedDelta": -0.5831898743152486
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1321,
+     "predicted": 1415.055,
+     "realized": 1522,
+     "predictedDelta": 94.05500000000006,
+     "realizedDelta": 201
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1321,
+     "predicted": 1481.91,
+     "realized": 1555,
+     "predictedDelta": 160.91000000000008,
+     "realizedDelta": 234
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1321,
+     "predicted": 1481.91,
+     "realized": 1394,
+     "predictedDelta": 160.91000000000008,
+     "realizedDelta": 73
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1321,
+     "predicted": 1511.91,
+     "realized": 1291,
+     "predictedDelta": 190.91000000000008,
+     "realizedDelta": -30
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 3.722504803505289,
+     "predicted": 4.802442303505289,
+     "realized": 3.1333462745911866,
+     "predictedDelta": 1.0799374999999998,
+     "realizedDelta": -0.5891585289141021
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 3.722504803505289,
+     "predicted": 5.673579803505289,
+     "realized": 3.157074141648697,
+     "predictedDelta": 1.9510750000000003,
+     "realizedDelta": -0.5654306618565919
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 3.722504803505289,
+     "predicted": 7.418054803505289,
+     "realized": 2.607144490692037,
+     "predictedDelta": 3.69555,
+     "realizedDelta": -1.1153603128132517
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 3.722504803505289,
+     "predicted": 7.558054803505289,
+     "realized": 2.9385917430316155,
+     "predictedDelta": 3.8355500000000005,
+     "realizedDelta": -0.7839130604736733
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 3.8300013883104223,
+     "predicted": 4.506582221643756,
+     "realized": 3.4371781668383283,
+     "predictedDelta": 0.6765808333333334,
+     "realizedDelta": -0.3928232214720939
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 3.8300013883104223,
+     "predicted": 5.183163054977089,
+     "realized": 3.178442605559084,
+     "predictedDelta": 1.3531616666666668,
+     "realizedDelta": -0.651558782751338
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 3.8300013883104223,
+     "predicted": 6.509781388310422,
+     "realized": 2.9023415954939846,
+     "predictedDelta": 2.67978,
+     "realizedDelta": -0.9276597928164376
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 3.8300013883104223,
+     "predicted": 6.649781388310423,
+     "realized": 2.8513420229828945,
+     "predictedDelta": 2.8197800000000006,
+     "realizedDelta": -0.9786593653275277
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": -4.402217061280811,
+     "predicted": -3.589617061280811,
+     "realized": -3.9143933089372474,
+     "predictedDelta": 0.8125999999999998,
+     "realizedDelta": 0.48782375234356357
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": -4.402217061280811,
+     "predicted": -3.419617061280811,
+     "realized": -1.447023029431438,
+     "predictedDelta": 0.9825999999999997,
+     "realizedDelta": 2.955194031849373
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": -4.402217061280811,
+     "predicted": -3.419617061280811,
+     "realized": -0.8603694504812243,
+     "predictedDelta": 0.9825999999999997,
+     "realizedDelta": 3.5418476107995867
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": -4.402217061280811,
+     "predicted": -3.419617061280811,
+     "realized": 2.60194235564446,
+     "predictedDelta": 0.9825999999999997,
+     "realizedDelta": 7.004159416925271
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.24,
+     "predicted": 3.1823200000000003,
+     "realized": 2.23,
+     "predictedDelta": 0.94232,
+     "realizedDelta": -0.010000000000000231
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.24,
+     "predicted": 3.1823200000000003,
+     "realized": 2.33,
+     "predictedDelta": 0.94232,
+     "realizedDelta": 0.08999999999999986
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.24,
+     "predicted": 3.1823200000000003,
+     "realized": 2.15,
+     "predictedDelta": 0.94232,
+     "realizedDelta": -0.0900000000000003
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.24,
+     "predicted": 3.2823200000000003,
+     "realized": 2.41,
+     "predictedDelta": 1.0423200000000001,
+     "realizedDelta": 0.16999999999999993
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 4.5,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": 1
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 3,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 2.8,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": -0.7000000000000002
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 4.8,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": 1.2999999999999998
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 69.4,
+     "predicted": 67.96600000000001,
+     "realized": 61.3,
+     "predictedDelta": -1.4339999999999975,
+     "realizedDelta": -8.100000000000009
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 69.4,
+     "predicted": 67.96600000000001,
+     "realized": 76.9,
+     "predictedDelta": -1.4339999999999975,
+     "realizedDelta": 7.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 69.4,
+     "predicted": 67.96600000000001,
+     "realized": 67.9,
+     "predictedDelta": -1.4339999999999975,
+     "realizedDelta": -1.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 69.4,
+     "predicted": 68.96600000000001,
+     "realized": 58.2,
+     "predictedDelta": -0.4339999999999975,
+     "realizedDelta": -11.200000000000003
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 3.7,
+     "predicted": 1.2976750000000004,
+     "realized": 3.7,
+     "predictedDelta": -2.402325,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 3.7,
+     "predicted": -0.7656499999999982,
+     "realized": 3.9,
+     "predictedDelta": -4.465649999999998,
+     "realizedDelta": 0.19999999999999973
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 3.7,
+     "predicted": -0.7255999999999991,
+     "realized": 4.2,
+     "predictedDelta": -4.425599999999999,
+     "realizedDelta": 0.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 3.7,
+     "predicted": -0.9180999999999981,
+     "realized": 4.3,
+     "predictedDelta": -4.618099999999998,
+     "realizedDelta": 0.5999999999999996
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 202,
+     "predicted": 586.372,
+     "realized": 147.33333333333334,
+     "predictedDelta": 384.37199999999996,
+     "realizedDelta": -54.66666666666666
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 202,
+     "predicted": 916.5039999999997,
+     "realized": 178.33333333333334,
+     "predictedDelta": 714.5039999999997,
+     "realizedDelta": -23.666666666666657
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 202,
+     "predicted": 910.0959999999999,
+     "realized": 49.666666666666664,
+     "predictedDelta": 708.0959999999999,
+     "realizedDelta": -152.33333333333334
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 202,
+     "predicted": 940.8959999999997,
+     "realized": -8.666666666666666,
+     "predictedDelta": 738.8959999999997,
+     "realizedDelta": -210.66666666666666
+    }
+   ],
+   "B": [
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 3,
+     "baseline": 3.1838716955916224,
+     "predicted": 7.988521695591622,
+     "realized": 3.4154335117323464,
+     "predictedDelta": 4.80465,
+     "realizedDelta": 0.23156181614072402
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 6,
+     "baseline": 3.1838716955916224,
+     "predicted": 12.073505028924956,
+     "realized": 2.9346699002330556,
+     "predictedDelta": 8.889633333333332,
+     "realizedDelta": -0.2492017953585668
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 12,
+     "baseline": 3.1838716955916224,
+     "predicted": 11.524655028924954,
+     "realized": 2.947873378867638,
+     "predictedDelta": 8.34078333333333,
+     "realizedDelta": -0.2359983167239843
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "gdp_yoy",
+     "horizon": 24,
+     "baseline": 3.1838716955916224,
+     "predicted": 10.066321695591622,
+     "realized": 2.600681821276374,
+     "predictedDelta": 6.8824499999999995,
+     "realizedDelta": -0.5831898743152486
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 3,
+     "baseline": 1321,
+     "predicted": 1415.055,
+     "realized": 1522,
+     "predictedDelta": 94.05500000000006,
+     "realizedDelta": 201
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 6,
+     "baseline": 1321,
+     "predicted": 1476.91,
+     "realized": 1555,
+     "predictedDelta": 155.91000000000008,
+     "realizedDelta": 234
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 12,
+     "baseline": 1321,
+     "predicted": 1425.66,
+     "realized": 1394,
+     "predictedDelta": 104.66000000000008,
+     "realizedDelta": 73
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "housing_starts",
+     "horizon": 24,
+     "baseline": 1321,
+     "predicted": 1361.91,
+     "realized": 1291,
+     "predictedDelta": 40.91000000000008,
+     "realizedDelta": -30
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 3,
+     "baseline": 3.722504803505289,
+     "predicted": 4.802442303505289,
+     "realized": 3.1333462745911866,
+     "predictedDelta": 1.0799374999999998,
+     "realizedDelta": -0.5891585289141021
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 6,
+     "baseline": 3.722504803505289,
+     "predicted": 5.656913136838622,
+     "realized": 3.157074141648697,
+     "predictedDelta": 1.9344083333333328,
+     "realizedDelta": -0.5654306618565919
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 12,
+     "baseline": 3.722504803505289,
+     "predicted": 7.213888136838623,
+     "realized": 2.607144490692037,
+     "predictedDelta": 3.491383333333334,
+     "realizedDelta": -1.1153603128132517
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "cpi_yoy",
+     "horizon": 24,
+     "baseline": 3.722504803505289,
+     "predicted": 6.42905480350529,
+     "realized": 2.9385917430316155,
+     "predictedDelta": 2.706550000000001,
+     "realizedDelta": -0.7839130604736733
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 3,
+     "baseline": 3.8300013883104223,
+     "predicted": 4.506582221643756,
+     "realized": 3.4371781668383283,
+     "predictedDelta": 0.6765808333333334,
+     "realizedDelta": -0.3928232214720939
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 6,
+     "baseline": 3.8300013883104223,
+     "predicted": 5.1664963883104225,
+     "realized": 3.178442605559084,
+     "predictedDelta": 1.3364950000000002,
+     "realizedDelta": -0.651558782751338
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 12,
+     "baseline": 3.8300013883104223,
+     "predicted": 6.305614721643756,
+     "realized": 2.9023415954939846,
+     "predictedDelta": 2.4756133333333334,
+     "realizedDelta": -0.9276597928164376
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "core_pce_yoy",
+     "horizon": 24,
+     "baseline": 3.8300013883104223,
+     "predicted": 5.520781388310422,
+     "realized": 2.8513420229828945,
+     "predictedDelta": 1.6907800000000002,
+     "realizedDelta": -0.9786593653275277
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 3,
+     "baseline": -4.402217061280811,
+     "predicted": -3.589617061280811,
+     "realized": -3.9143933089372474,
+     "predictedDelta": 0.8125999999999998,
+     "realizedDelta": 0.48782375234356357
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 6,
+     "baseline": -4.402217061280811,
+     "predicted": -3.419617061280811,
+     "realized": -1.447023029431438,
+     "predictedDelta": 0.9825999999999997,
+     "realizedDelta": 2.955194031849373
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 12,
+     "baseline": -4.402217061280811,
+     "predicted": -3.419617061280811,
+     "realized": -0.8603694504812243,
+     "predictedDelta": 0.9825999999999997,
+     "realizedDelta": 3.5418476107995867
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "ppi_yoy",
+     "horizon": 24,
+     "baseline": -4.402217061280811,
+     "predicted": -3.419617061280811,
+     "realized": 2.60194235564446,
+     "predictedDelta": 0.9825999999999997,
+     "realizedDelta": 7.004159416925271
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 3,
+     "baseline": 2.24,
+     "predicted": 3.1573200000000003,
+     "realized": 2.23,
+     "predictedDelta": 0.9173200000000001,
+     "realizedDelta": -0.010000000000000231
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 6,
+     "baseline": 2.24,
+     "predicted": 3.1323200000000004,
+     "realized": 2.33,
+     "predictedDelta": 0.8923200000000002,
+     "realizedDelta": 0.08999999999999986
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 12,
+     "baseline": 2.24,
+     "predicted": 2.8573200000000005,
+     "realized": 2.15,
+     "predictedDelta": 0.6173200000000003,
+     "realizedDelta": -0.0900000000000003
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "breakeven_10y",
+     "horizon": 24,
+     "baseline": 2.24,
+     "predicted": 2.7823200000000003,
+     "realized": 2.41,
+     "predictedDelta": 0.5423200000000001,
+     "realizedDelta": 0.16999999999999993
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 3,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 4.5,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": 1
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 6,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 3,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": -0.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 12,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 2.8,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": -0.7000000000000002
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_1y_exp",
+     "horizon": 24,
+     "baseline": 3.5,
+     "predicted": 3.6885,
+     "realized": 4.8,
+     "predictedDelta": 0.1884999999999999,
+     "realizedDelta": 1.2999999999999998
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 3,
+     "baseline": 69.4,
+     "predicted": 67.96600000000001,
+     "realized": 61.3,
+     "predictedDelta": -1.4339999999999975,
+     "realizedDelta": -8.100000000000009
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 6,
+     "baseline": 69.4,
+     "predicted": 67.63266666666668,
+     "realized": 76.9,
+     "predictedDelta": -1.767333333333326,
+     "realizedDelta": 7.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 12,
+     "baseline": 69.4,
+     "predicted": 65.21600000000001,
+     "realized": 67.9,
+     "predictedDelta": -4.1839999999999975,
+     "realizedDelta": -1.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "umich_sentiment",
+     "horizon": 24,
+     "baseline": 69.4,
+     "predicted": 63.96600000000001,
+     "realized": 58.2,
+     "predictedDelta": -5.4339999999999975,
+     "realizedDelta": -11.200000000000003
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 3,
+     "baseline": 3.7,
+     "predicted": 1.2976750000000004,
+     "realized": 3.7,
+     "predictedDelta": -2.402325,
+     "realizedDelta": 0
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 6,
+     "baseline": 3.7,
+     "predicted": -0.744816666666666,
+     "realized": 3.9,
+     "predictedDelta": -4.444816666666666,
+     "realizedDelta": 0.19999999999999973
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 12,
+     "baseline": 3.7,
+     "predicted": -0.4703916666666652,
+     "realized": 4.2,
+     "predictedDelta": -4.170391666666665,
+     "realizedDelta": 0.5
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "unemployment",
+     "horizon": 24,
+     "baseline": 3.7,
+     "predicted": 0.2587750000000004,
+     "realized": 4.3,
+     "predictedDelta": -3.4412249999999998,
+     "realizedDelta": 0.5999999999999996
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 3,
+     "baseline": 202,
+     "predicted": 586.372,
+     "realized": 147.33333333333334,
+     "predictedDelta": 384.37199999999996,
+     "realizedDelta": -54.66666666666666
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 6,
+     "baseline": 202,
+     "predicted": 913.1706666666666,
+     "realized": 178.33333333333334,
+     "predictedDelta": 711.1706666666666,
+     "realizedDelta": -23.666666666666657
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 12,
+     "baseline": 202,
+     "predicted": 869.2626666666665,
+     "realized": 49.666666666666664,
+     "predictedDelta": 667.2626666666665,
+     "realizedDelta": -152.33333333333334
+    },
+    {
+     "episode": "term_premium_2023",
+     "metric": "payrolls_3m",
+     "horizon": 24,
+     "baseline": 202,
+     "predicted": 752.596,
+     "realized": -8.666666666666666,
+     "predictedDelta": 550.596,
+     "realizedDelta": -210.66666666666666
+    }
+   ]
+  }
+ },
+ "per_episode_scores": {
+  "debt_ceiling_2011": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 27,
+     "correctCount": 17,
+     "rate": 0.6296296296296297,
+     "pass": false
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 27,
+     "withinFactor2Count": 9,
+     "rate": 0.3333333333333333,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 18,
+     "rate": 0.45,
+     "pass": false,
+     "maeEngine": 26.616117578239844,
+     "maeNaive": 19.910149398746267
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 27,
+     "correctCount": 19,
+     "rate": 0.7037037037037037,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 27,
+     "withinFactor2Count": 8,
+     "rate": 0.2962962962962963,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 20,
+     "rate": 0.5,
+     "pass": false,
+     "maeEngine": 24.027059086978774,
+     "maeNaive": 19.910149398746267
+    }
+   }
+  },
+  "taper_tantrum_2013": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 17,
+     "correctCount": 8,
+     "rate": 0.47058823529411764,
+     "pass": false
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 17,
+     "withinFactor2Count": 1,
+     "rate": 0.058823529411764705,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 20,
+     "rate": 0.5,
+     "pass": false,
+     "maeEngine": 16.651564280767083,
+     "maeNaive": 15.788349422257582
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 17,
+     "correctCount": 8,
+     "rate": 0.47058823529411764,
+     "pass": false
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 17,
+     "withinFactor2Count": 1,
+     "rate": 0.058823529411764705,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 20,
+     "rate": 0.5,
+     "pass": false,
+     "maeEngine": 17.712255947433754,
+     "maeNaive": 15.788349422257582
+    }
+   }
+  },
+  "oil_collapse_2014": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 28,
+     "correctCount": 20,
+     "rate": 0.7142857142857143,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 28,
+     "withinFactor2Count": 8,
+     "rate": 0.2857142857142857,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 22,
+     "rate": 0.55,
+     "pass": false,
+     "maeEngine": 17.480676503809025,
+     "maeNaive": 9.18039689909351
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 28,
+     "correctCount": 22,
+     "rate": 0.7857142857142857,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 28,
+     "withinFactor2Count": 8,
+     "rate": 0.2857142857142857,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 24,
+     "rate": 0.6,
+     "pass": true,
+     "maeEngine": 17.409797337142358,
+     "maeNaive": 9.18039689909351
+    }
+   }
+  },
+  "tariffs_2018": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 19,
+     "correctCount": 15,
+     "rate": 0.7894736842105263,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 19,
+     "withinFactor2Count": 7,
+     "rate": 0.3684210526315789,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 14,
+     "rate": 0.35,
+     "pass": false,
+     "maeEngine": 26.00467122266708,
+     "maeNaive": 30.081275965923574
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 19,
+     "correctCount": 12,
+     "rate": 0.631578947368421,
+     "pass": false
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 19,
+     "withinFactor2Count": 7,
+     "rate": 0.3684210526315789,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 14,
+     "rate": 0.35,
+     "pass": false,
+     "maeEngine": 29.12699608768504,
+     "maeNaive": 30.081275965923574
+    }
+   }
+  },
+  "hikes_oil_2022": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 25,
+     "correctCount": 24,
+     "rate": 0.96,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 25,
+     "withinFactor2Count": 13,
+     "rate": 0.52,
+     "pass": true
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 19,
+     "rate": 0.475,
+     "pass": false,
+     "maeEngine": 35.95817402982127,
+     "maeNaive": 49.71057044044062
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 25,
+     "correctCount": 23,
+     "rate": 0.92,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 25,
+     "withinFactor2Count": 7,
+     "rate": 0.28,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 20,
+     "rate": 0.5,
+     "pass": false,
+     "maeEngine": 32.7360676295102,
+     "maeNaive": 49.71057044044062
+    }
+   }
+  },
+  "debt_ceiling_2023": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 25,
+     "correctCount": 20,
+     "rate": 0.8,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 25,
+     "withinFactor2Count": 7,
+     "rate": 0.28,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 20,
+     "rate": 0.5,
+     "pass": false,
+     "maeEngine": 56.91328795020509,
+     "maeNaive": 32.66758715525752
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 25,
+     "correctCount": 20,
+     "rate": 0.8,
+     "pass": true
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 25,
+     "withinFactor2Count": 7,
+     "rate": 0.28,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 20,
+     "rate": 0.5,
+     "pass": false,
+     "maeEngine": 55.92785954807259,
+     "maeNaive": 32.66758715525752
+    }
+   }
+  },
+  "term_premium_2023": {
+   "A": {
+    "criterion1_direction": {
+     "materialCellCount": 24,
+     "correctCount": 11,
+     "rate": 0.4583333333333333,
+     "pass": false
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 24,
+     "withinFactor2Count": 1,
+     "rate": 0.041666666666666664,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 11,
+     "rate": 0.275,
+     "pass": false,
+     "maeEngine": 89.86359056343113,
+     "maeNaive": 25.85217184185537
+    }
+   },
+   "B": {
+    "criterion1_direction": {
+     "materialCellCount": 24,
+     "correctCount": 11,
+     "rate": 0.4583333333333333,
+     "pass": false
+    },
+    "criterion2_magnitude": {
+     "materialCellCount": 24,
+     "withinFactor2Count": 2,
+     "rate": 0.08333333333333333,
+     "pass": false
+    },
+    "criterion3_beats_naive": {
+     "pairCount": 40,
+     "beatCount": 11,
+     "rate": 0.275,
+     "pass": false,
+     "maeEngine": 78.77049681343115,
+     "maeNaive": 25.85217184185537
+    }
+   }
+  }
+ },
+ "overall_scores": {
+  "A": {
+   "criterion1_direction": {
+    "materialCellCount": 165,
+    "correctCount": 115,
+    "rate": 0.696969696969697,
+    "pass": false
+   },
+   "criterion2_magnitude": {
+    "materialCellCount": 165,
+    "withinFactor2Count": 46,
+    "rate": 0.2787878787878788,
+    "pass": false
+   },
+   "criterion3_beats_naive": {
+    "pairCount": 280,
+    "beatCount": 124,
+    "rate": 0.44285714285714284,
+    "pass": false,
+    "maeEngine": 38.49829744699151,
+    "maeNaive": 26.170071589082067
+   }
+  },
+  "B": {
+   "criterion1_direction": {
+    "materialCellCount": 165,
+    "correctCount": 115,
+    "rate": 0.696969696969697,
+    "pass": false
+   },
+   "criterion2_magnitude": {
+    "materialCellCount": 165,
+    "withinFactor2Count": 40,
+    "rate": 0.24242424242424243,
+    "pass": false
+   },
+   "criterion3_beats_naive": {
+    "pairCount": 280,
+    "beatCount": 129,
+    "rate": 0.4607142857142857,
+    "pass": false,
+    "maeEngine": 36.53007606432197,
+    "maeNaive": 26.170071589082067
+   }
+  }
+ }
+}
