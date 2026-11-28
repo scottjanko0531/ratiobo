@@ -130,3 +130,6 @@ verify_jwt = true
 
 [functions.update-regime-shadow-targets]
 verify_jwt = true
+
+[functions.ingest-ppi-final-demand-splice]
+verify_jwt = false

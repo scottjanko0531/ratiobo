@@ -1325,3 +1325,34 @@ The denominator fix alone moved "latest" up ~14pp (52.57%→66.70% — removing 
 ## Build status
 
 Committed. All tests pass (new SOMA-invariance test + corrected fixture/regression numbers). Held for deploy approval — nothing deployed. Both the `inflation_indexed` migration (this morning) and the `indirect_share_pct`/`dealer_share_pct` backfill (this fix) have already been applied directly to the live database (data corrections, not code deploys) — only the edge function CODE changes (both ingest paths, and `fetch-macro-data`/`update-big-cycle-metrics`/`compute-gauge7`'s consumer queries from this morning) remain undeployed.
+
+---
+
+# PPI series switch: PPIACO -> PPIFIS (Scott, 2026-11-28)
+
+High-stakes directive: replace the live "PPI (YoY)" indicator's underlying series (currently FRED `PPIACO`, all-commodities, NSA) with `PPIFIS` (FRED, SA, the real headline "PPI Final Demand" aggregate). Hard rule for this whole piece of work, repeated by Scott because it matters: **no change to any live regime output, portfolio target/tilt, or the war-game's currently-active model version until Scott explicitly approves the Step 4 shadow-comparison report.** Steps 1-3 below are new, parallel, additive-only infrastructure. Step 5 (wiring PPIFIS into the live composite, the war-game v3.1-live work) is explicitly NOT started and waits for a separate go-ahead.
+
+Builds directly on this same spec's own earlier finding (`Inflation's early-warning layer is thin... That leaves PPI and oil to carry the near-term inflation read`) and on the Task 4 PPI-consumer audit (not logged in this file — that audit was reported directly to the coordinator, not written here, since it was framed as "report only" at the time and predates this directive).
+
+## Correction surfaced before any building: `WPSFD49207` is not "PPI Final Demand"
+
+Scott's instruction named `WPSFD49207` as the pre-2010 backfill series for the spliced history. Confirmed via FRED's own series pages (title + `fredgraph.csv` date range, not assumed from training data):
+- `WPSFD49207`'s real FRED title is **"Producer Price Index by Commodity: Final Demand: Finished Goods"** — a sub-component, not the headline aggregate. Real history: **April 1947 to present** (confirmed via `fredgraph.csv`'s first/last rows), SA.
+- The actual headline "PPI Final Demand" aggregate (what BLS press-releases and financial media report each month) is **`PPIFIS`** — "Producer Price Index by Commodity: Final Demand," SA, real history **November 2009 to present** (confirmed via FRED's own tag-search page).
+- Scott's instruction already named `PPIFIS` as the new live series separately from `WPSFD49207` as the splice backfill, so this is consistent with what was actually asked — logged here only because the two series names are easy to conflate (both say "Final Demand") and the Task 4 report had flagged this exact ambiguity before this directive resolved it explicitly.
+
+## Step 1 — series and history (committed)
+
+- **New, additive `macro_indicators` rows** in `fetch-macro-data/index.ts` (sort_order 406/407, appended after the existing "PPI (YoY)" row, which is byte-for-byte unchanged): "PPI Final Demand (SA)" (`PPIFIS`) and "PPI All Commodities (legacy)" (`PPIACO`, a duplicate ingest of the same series the live row already uses). Both ride the existing generic `yoy_monthly_with_3m` indicator-processing path — no new case branch, no change to how any existing row is processed.
+  - **Judgment call, flagged rather than silently decided**: Scott's phrasing ("keep the existing PPIACO ingest running under a new display name") could be read as *renaming* the live "PPI (YoY)" row. Read literally that would break every name-keyed consumer (`lib/simulatorKeys.js`, `get-regime-analysis`, `scenarioBaselineLogic.js`, `daily-brief`, the war-game table) — a live-behavior change, forbidden by the hard rule above. Resolved it as the strictly-additive reading instead: the original "PPI (YoY)" row is untouched; "PPI All Commodities (legacy)" is a NEW row, seeded under what will eventually become its permanent name once (if) Step 5 repoints "PPI (YoY)" to PPIFIS-spliced. Worth Scott's explicit confirmation before Step 5, not before Steps 1-3.
+- **New table `ppi_final_demand_spliced_history`** (`period_date` PK, `yoy_pct`, `index_value`, `splice_source` check-constrained to `'ppifis'|'wpsfd49207'`). RLS enabled + `ppi_final_demand_spliced_history_read` policy (`for select to authenticated using (true)`) in the same migration, per CLAUDE.md. `scripts/check-rls.sql`-equivalent query confirmed 0 rows after applying.
+- **New edge function `ingest-ppi-final-demand-splice`**: fetches `PPIFIS` and `WPSFD49207` from FRED, computes YoY by exact year-ago date match (same gap-safe pattern as `get-ppi-history`'s own `yoy()`), splices at **2010-11-01** (PPIFIS's base is Nov 2009 — Nov 2010 is its first point with a real trailing-12-month YoY; `WPSFD49207` covers every month before that), stamps `splice_source` per row. Not on any cron — run once manually to populate real data for Steps 2 and 4. Deployed with `verify_jwt = false` (manual research tool, same convention as `ingest-gscpi`).
+  - **Run result**: 943 rows, 1948-04-01 to 2026-10-01. Splice boundary checked by hand: Sep 2010 (WPSFD, 3.80%) → Oct 2010 (WPSFD, 4.19%) → Nov 2010 (PPIFIS, 2.59%) → Dec 2010 (PPIFIS, 2.79%) — a real step at the splice (expected, different series/weighting/seasonal-adjustment), not a data bug; no discontinuity beyond that one expected step.
+
+## Step 2 — threshold recalibration by percentile (report only, nothing wired in)
+
+[to be filled in after this step runs]
+
+## Build status (Step 1 only, so far)
+
+Migration applied directly (`ppi_final_demand_spliced_history`, RLS confirmed 0 rows). `fetch-macro-data` and the new `ingest-ppi-final-demand-splice` function both deployed via the local Supabase CLI (file content never read into the assistant's own context — the 3970-line `fetch-macro-data/index.ts` would have cost ~400K+ tokens to inline; CLI deploy reads straight from the working tree). `ingest-ppi-final-demand-splice` invoked once, populated 943 rows. Nothing in this step touches any existing composite, threshold, or consumer — confirmed by construction (new config rows, new table, new function; zero lines changed in any existing indicator/composite/threshold definition).

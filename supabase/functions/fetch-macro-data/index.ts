@@ -694,6 +694,26 @@ const INDICATORS: Indicator[] = [
     series: "PPIACO", type: "yoy_monthly_with_3m",
     statusFn: v => v >= 0 && v <= 3 ? "healthy" : v <= 6 ? "watch" : "danger",
   },
+  // PPI series investigation, Step 1 (docs/specs/growth-inflation-indicator-
+  // gaps-decisions.md). Two NEW, additive rows, parallel to "PPI (YoY)"
+  // above (which is untouched -- still PPIACO, still feeds every live
+  // composite/threshold exactly as before). Not read by any composite,
+  // threshold, or the war-game baseline yet -- display/backtest infra only,
+  // pending Scott's go-ahead on the shadow-comparison report.
+  {
+    name: "PPI Final Demand (SA)", layer: 3, layer_name: "Business Cycle",
+    description: "Producer price inflation — real headline Final Demand aggregate (FRED PPIFIS, SA; NOT yet scored or used by any live composite)",
+    fred_series_id: "PPIFIS", unit: "%", data_source: "fred", sort_order: 406,
+    series: "PPIFIS", type: "yoy_monthly_with_3m",
+    statusFn: v => v >= 0 && v <= 3 ? "healthy" : v <= 6 ? "watch" : "danger",
+  },
+  {
+    name: "PPI All Commodities (legacy)", layer: 3, layer_name: "Business Cycle",
+    description: "Producer price inflation — all-commodities index (FRED PPIACO, NSA); comparison duplicate of the live \"PPI (YoY)\" row above, for when/if that row's underlying series changes",
+    fred_series_id: "PPIACO", unit: "%", data_source: "fred", sort_order: 407,
+    series: "PPIACO", type: "yoy_monthly_with_3m",
+    statusFn: v => v >= 0 && v <= 3 ? "healthy" : v <= 6 ? "watch" : "danger",
+  },
   {
     name: "Financial Conditions Index", layer: 3, layer_name: "Business Cycle",
     description: "Chicago Fed NFCI — overall financial tightness (negative = loose)",
