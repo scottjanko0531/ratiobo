@@ -6,7 +6,7 @@ Tracks every **D-n** decision from `nearterm-inflation-signal-validation.md` §6
 
 | # | Decision | Status | Resolution |
 |---|---|---|---|
-| D-1 | Official scoring rule for the near-term inflation signal | **Phase 0 complete — awaiting Scott's decision** | Proposed: R2 + R4 primary, R1 reported for continuity. Full numbers: `nearterm-inflation-signal-validation-report.md` §Phase 0. |
+| D-1 | Official scoring rule for the near-term inflation signal | **Resolved (2026-11-28)** | R2 (direction-only, \|Δ\| > 0.10pp) + R4 (rank IC, HAC) are the official scoring rules going forward. R1 is reported for continuity only, labeled "dead band built for structural crossover; not appropriate for 3-month horizon." Full Phase 0 numbers: `nearterm-inflation-signal-validation-report.md` §Phase 0. |
 | D-2 | What to do with the live inflation half | Open (end of Phase 3) | Proposed: shadow lane (b) if a candidate is eligible; otherwise (c). |
 | D-3 | Switch live after shadow | Open (end of Phase 4, only if D-2 = b) | Scott decides on the shadow evidence. |
 
