@@ -1349,9 +1349,22 @@ Scott's instruction named `WPSFD49207` as the pre-2010 backfill series for the s
 - **New edge function `ingest-ppi-final-demand-splice`**: fetches `PPIFIS` and `WPSFD49207` from FRED, computes YoY by exact year-ago date match (same gap-safe pattern as `get-ppi-history`'s own `yoy()`), splices at **2010-11-01** (PPIFIS's base is Nov 2009 — Nov 2010 is its first point with a real trailing-12-month YoY; `WPSFD49207` covers every month before that), stamps `splice_source` per row. Not on any cron — run once manually to populate real data for Steps 2 and 4. Deployed with `verify_jwt = false` (manual research tool, same convention as `ingest-gscpi`).
   - **Run result**: 943 rows, 1948-04-01 to 2026-10-01. Splice boundary checked by hand: Sep 2010 (WPSFD, 3.80%) → Oct 2010 (WPSFD, 4.19%) → Nov 2010 (PPIFIS, 2.59%) → Dec 2010 (PPIFIS, 2.79%) — a real step at the splice (expected, different series/weighting/seasonal-adjustment), not a data bug; no discontinuity beyond that one expected step.
 
-## Step 2 — threshold recalibration by percentile (report only, nothing wired in)
+## Step 2 — threshold recalibration by percentile (report only, nothing wired in, committed)
 
-[to be filled in after this step runs]
+Method: for each current hardcoded PPI threshold, find what percentile that value represents within PPIACO's OWN 2010-today distribution (the relevant variable — level YoY% for the statusFn/macro-page bands, 3-month point-change-of-YoY "pp3m" for the near-term composite's vote threshold), then report the value at that SAME percentile of PPIFIS-spliced's 2010-today distribution. `scripts/ppi-threshold-recalibration.py`, pure/offline, inputs fixtured at `scripts/fixtures/ppi-threshold-recalibration/` (`ppiaco_raw.csv` — PPIACO raw monthly levels via FRED's own `fredgraph.csv` export, confirmed first/last rows 1913-01 / 2026-10; `ppi_spliced_yoy.json` — a dump of `ppi_final_demand_spliced_history`, the table Step 1 populated). Nothing here changes any live constant — this only prints a report.
+
+PPIACO's own 2010-2026 range (n=202 months): YoY -9.42% to +22.69%; pp3m -9.54pp to +14.71pp. PPIFIS-spliced's range over the identical window: YoY -1.53% to +11.59%; pp3m -3.68pp to +6.98pp — concretely confirms the Task 4 prediction that the final-demand series is structurally narrower/smoother than all-commodities.
+
+| Spot | Old value | Percentile of PPIACO's own 2010-2026 history | New value (PPIFIS-spliced, same percentile) |
+|---|---|---|---|
+| `statusFn` healthy/watch boundary (`fetch-macro-data`) | 0 | 33.66% | **1.67** |
+| `statusFn` watch/danger boundary (`fetch-macro-data`) | 3 | 58.42% | **2.69** |
+| `app/macro/page.jsx` color band (same two numbers as `statusFn` — not a separately-calibrated value, see Task 4) | 0 / 3 | 33.66% / 58.42% | **1.67** / **2.69** |
+| `statusFn` danger threshold | 6 | 75.25% | **3.44** |
+| Near-term composite vote threshold, down (`lib/simulatorKeys.js` / `fetch-macro-data` NEARTERM_I / `get-regime-analysis` NEARTERM_I — triplicated, see Step 3) | -1.0pp | 30.20% | **-0.47pp** |
+| Near-term composite vote threshold, up (same 3 files) | +1.0pp | 58.91% | **+0.36pp** |
+
+Not wired into any live constant — these are the Step 2 deliverable itself (report), pending Scott's review alongside the rest of this work.
 
 ## Build status (Step 1 only, so far)
 
