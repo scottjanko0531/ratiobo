@@ -15,6 +15,7 @@ import { goldTrendStatus, goldPurchasesZScoreStatus, realFedFundsStance, conveni
 import { annualized3mMonthly } from "../_shared/annualizedMath.ts";
 import { ratioTwoSeries } from "../_shared/ratioTwoSeries.ts";
 import { diffMonthlyMinusQuarterlyCarryForward } from "../_shared/diffTwoSeries.ts";
+import { NEARTERM_PPI_WEIGHT, NEARTERM_PPI_PP3M_THRESHOLD } from "../_shared/nearTermPpiSignal.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -2629,7 +2630,7 @@ const NEARTERM_G: FwdSig[] = [
 ];
 const NEARTERM_I: FwdSig[] = [
   { name: "CPI (YoY)", w: 0.20, usePP3m: true, vote: v => v < -0.5 ? -1 : v > 0.5 ? 1 : 0 },
-  { name: "PPI (YoY)", w: 0.20, usePP3m: true, vote: v => v < -1.0 ? -1 : v > 1.0 ? 1 : 0 },
+  { name: "PPI (YoY)", w: NEARTERM_PPI_WEIGHT, usePP3m: true, vote: v => v < -NEARTERM_PPI_PP3M_THRESHOLD ? -1 : v > NEARTERM_PPI_PP3M_THRESHOLD ? 1 : 0 },
   { name: "WTI Crude Oil", w: 0.10, usePct3m: true, vote: v => v > 5 ? 1 : v >= -5 ? 0 : -1 },
   { name: "WTI Crude Oil (Shock)", sourceName: "WTI Crude Oil", w: 0.15, useShortPct: true, shockGate: true, vote: v => v > 10 ? 1 : v < -10 ? -1 : 0 },
   { name: "Copper Price", w: 0.10, usePct3m: true, vote: v => v > 5 ? 1 : v >= -5 ? 0 : -1 },

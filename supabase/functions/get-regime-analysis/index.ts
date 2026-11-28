@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { addMonths, isBorderline, estimateConfirmDate } from "../_shared/inflationRegime.ts";
+import { NEARTERM_PPI_WEIGHT, NEARTERM_PPI_PP3M_THRESHOLD } from "../_shared/nearTermPpiSignal.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -614,7 +615,7 @@ function computeLiveRegimeKeys(
   ];
   const NEARTERM_I: Sig[] = [
     { name: "CPI (YoY)", w: 0.20, usePP3m: true, vote: v => v < -0.5 ? -1 : v > 0.5 ? 1 : 0 },
-    { name: "PPI (YoY)", w: 0.20, usePP3m: true, vote: v => v < -1.0 ? -1 : v > 1.0 ? 1 : 0 },
+    { name: "PPI (YoY)", w: NEARTERM_PPI_WEIGHT, usePP3m: true, vote: v => v < -NEARTERM_PPI_PP3M_THRESHOLD ? -1 : v > NEARTERM_PPI_PP3M_THRESHOLD ? 1 : 0 },
     { name: "WTI Crude Oil", w: 0.10, usePct3m: true, vote: v => v > 5 ? 1 : v >= -5 ? 0 : -1 },
     { name: "WTI Crude Oil (Shock)", sourceName: "WTI Crude Oil", w: 0.15, useShortPct: true, shockGate: true, vote: v => v > 10 ? 1 : v < -10 ? -1 : 0 },
     { name: "Copper Price", w: 0.10, usePct3m: true, vote: v => v > 5 ? 1 : v >= -5 ? 0 : -1 },
