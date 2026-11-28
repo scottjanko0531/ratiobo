@@ -20,6 +20,7 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { validateResolution, resolveResolvedAt, canSetResolution } from "./resolutionLogic.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -94,6 +95,40 @@ Deno.serve(async (req: Request) => {
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
     const callerId = await getCallerId(req, sb);
     if (!callerId) return json({ error: "authentication required" }, 401);
+
+    // Resolve: Phase 6c, a separate, narrow action -- sets/clears whether a
+    // scenario actually occurred. Admin-only UNCONDITIONALLY (unlike the
+    // preset-edit gate below, which only applies when is_preset is true):
+    // resolving is an admin action regardless of whose scenario it is.
+    // Never writes scenario_probability_history -- that table is for
+    // probability/timing changes specifically, not resolution outcomes.
+    if (action === "resolve") {
+      if (!canSetResolution(callerId, ADMIN_USER_IDS)) {
+        return json({ error: "only an admin can set a scenario's resolution" }, 403);
+      }
+      if (!id) return json({ error: "id required to resolve" }, 400);
+      const { resolution, resolution_note, resolved_at } = body ?? {};
+      const resolutionErr = validateResolution(resolution);
+      if (resolutionErr) return json({ error: resolutionErr }, 400);
+
+      const { data: existing, error: fetchErr } = await sb.from("scenarios").select("id").eq("id", id).maybeSingle();
+      if (fetchErr || !existing) return json({ error: "scenario not found" }, 404);
+
+      const nowIso = new Date().toISOString();
+      const { data: updated, error: updateErr } = await sb
+        .from("scenarios")
+        .update({
+          resolution: resolution ?? null,
+          resolved_at: resolveResolvedAt(resolution, resolved_at, nowIso),
+          resolution_note: resolution_note ?? null,
+          updated_at: nowIso, updated_by: callerId,
+        })
+        .eq("id", id)
+        .select()
+        .single();
+      if (updateErr) return json({ error: updateErr.message }, 500);
+      return json({ status: "resolved", scenario: updated });
+    }
 
     // Archive: separate, narrow action -- never a destructive delete.
     if (action === "archive") {

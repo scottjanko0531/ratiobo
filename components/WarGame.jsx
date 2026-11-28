@@ -15,6 +15,7 @@ import { loadPortfoliosWithHoldings } from "../lib/data/portfolios";
 import { computePortfolioImpact, computeRegimeTableView } from "../lib/portfolioImpact";
 import { REGIME_META, holdingsToWeights, SIMULATOR_KEYS } from "../lib/simulatorKeys";
 import { getModelVersionFlags } from "../lib/data/modelVersionFlags";
+import { lastProbabilityBefore, computeCalibration } from "../lib/calibration";
 
 const SIMULATOR_KEY_LABELS = Object.fromEntries(SIMULATOR_KEYS.map((k) => [k.key, k.label]));
 
@@ -238,6 +239,35 @@ export default function WarGame() {
     })();
     return () => { cancelled = true; };
   }, [reloadScenarios]);
+
+  // Phase 6c: retrospective Brier-score calibration, purely informational --
+  // no live engine run. Gated on 5+ RESOLVED PRESETS specifically (not
+  // custom scenarios, and not just "5+ rows with a probability").
+  const [calibration, setCalibration] = useState(null);
+  useEffect(() => {
+    if (!scenarios) { setCalibration(null); return; }
+    const resolvedPresets = scenarios.filter((s) => s.is_preset && s.resolution != null);
+    if (resolvedPresets.length < 5) { setCalibration(null); return; }
+    let cancelled = false;
+    (async () => {
+      const { data: historyRows, error } = await supabase
+        .from("scenario_probability_history")
+        .select("scenario_id, new_probability, changed_at")
+        .in("scenario_id", resolvedPresets.map((s) => s.id));
+      if (cancelled) return;
+      if (error) { setCalibration(null); return; }
+      const historyByScenario = {};
+      for (const row of historyRows ?? []) (historyByScenario[row.scenario_id] ??= []).push(row);
+      const resolvedWithProbability = resolvedPresets.map((s) => ({
+        key: s.key,
+        name: s.name,
+        probability: lastProbabilityBefore(historyByScenario[s.id] ?? [], s.resolved_at, s.probability_12m),
+        resolution: s.resolution,
+      }));
+      setCalibration(computeCalibration(resolvedWithProbability));
+    })();
+    return () => { cancelled = true; };
+  }, [scenarios]);
 
   const activeModelVersion = useMemo(() => modelVersions?.find((v) => v.is_active) ?? null, [modelVersions]);
   // The sheet-parity comparison version. Previously identified by regime_mode
@@ -1142,6 +1172,44 @@ export default function WarGame() {
               </table>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Probability calibration (Phase 6c) -- purely retrospective, no live
+          engine run. Appears only once 5+ presets have a recorded resolution. */}
+      {calibration && (
+        <div className="card p-4 overflow-x-auto">
+          <p className="label mb-2">Probability calibration</p>
+          <p className="text-sm mb-3">
+            Mean Brier score across {calibration.n} resolved preset{calibration.n === 1 ? "" : "s"}:{" "}
+            <span className="num text-paper">{calibration.meanBrier != null ? calibration.meanBrier.toFixed(3) : "—"}</span>
+            <span className="text-xs text-paper-dim ml-2">(0 = perfect, 0.25 = a coin flip, 1 = maximally wrong)</span>
+          </p>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left label">
+                <th className="py-1 pr-3">Scenario</th>
+                <th className="py-1 pr-3">Probability at resolution</th>
+                <th className="py-1 pr-3">Outcome</th>
+                <th className="py-1 pr-3">Brier contribution</th>
+              </tr>
+            </thead>
+            <tbody>
+              {calibration.rows.map((r) => (
+                <tr key={r.key} className="border-t border-ink-line">
+                  <td className="py-1.5 pr-3">{r.name}</td>
+                  <td className="py-1.5 pr-3 num">{r.probability != null ? `${Math.round(r.probability * 100)}%` : "—"}</td>
+                  <td className="py-1.5 pr-3">
+                    {r.resolution === "occurred" ? <span className="text-gain">Occurred</span> : <span className="text-loss">Did not occur</span>}
+                  </td>
+                  <td className="py-1.5 pr-3 num">{r.brier != null ? r.brier.toFixed(3) : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="text-[10px] text-paper-dim mt-2">
+            Purely retrospective — no live engine run. "Probability at resolution" is the last probability_12m recorded in the scenario's own history before it was marked resolved (or its current value, if never edited).
+          </p>
         </div>
       )}
     </div>
