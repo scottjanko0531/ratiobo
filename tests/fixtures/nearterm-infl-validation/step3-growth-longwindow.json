@@ -1,0 +1,6630 @@
+{
+  "window": "2012-01-01 to ~2026-07",
+  "noLagResults": [
+    {
+      "issueDate": "2012-01-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.0905725912463757,
+      "targetDate": "2012-04-01",
+      "actual": 2.403335839137921,
+      "actualDirection": "flat",
+      "delta": 0.313,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.0151,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.479381443298968,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 231,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.349445929406072,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.5166666666666657,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2012-04-01",
+      "score": 0.385,
+      "call": "up",
+      "confidence": 69,
+      "naive": 2.5207025750120793,
+      "targetDate": "2012-07-01",
+      "actual": 2.5737123144880414,
+      "actualDirection": "flat",
+      "delta": 0.053,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.2243,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.136986301369868,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 193,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.164154283568467,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2500000000000018,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2012-07-01",
+      "score": 0.385,
+      "call": "up",
+      "confidence": 38,
+      "naive": 2.4885240768129813,
+      "targetDate": "2012-10-01",
+      "actual": 1.551852007332477,
+      "actualDirection": "down",
+      "delta": -0.937,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.849,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.4018691588784993,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 110.66666666666667,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.7939282232675176,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.03333333333333499,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2012-10-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.0627821609102592,
+      "targetDate": "2013-01-01",
+      "actual": 1.700868485709428,
+      "actualDirection": "flat",
+      "delta": -0.362,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.0776,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.0140656396516974,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 170.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.9996651029416075,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.31666666666666554,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-01-01",
+      "score": 0.846,
+      "call": "up",
+      "confidence": 92,
+      "naive": 1.6263602465209526,
+      "targetDate": "2013-04-01",
+      "actual": 1.5199382041070075,
+      "actualDirection": "flat",
+      "delta": -0.106,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.8718,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -12.074303405572751,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 196,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.361715578882719,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.08333333333333304,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-04-01",
+      "score": 0.462,
+      "call": "up",
+      "confidence": 46,
+      "naive": 1.6104033449082178,
+      "targetDate": "2013-07-01",
+      "actual": 2.237022493295515,
+      "actualDirection": "flat",
+      "delta": 0.627,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.3,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.0129403306973437,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 205.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.1009531388287437,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.16666666666666696,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-07-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 1.8784803487012613,
+      "targetDate": "2013-10-01",
+      "actual": 3.0091449601746367,
+      "actualDirection": "up",
+      "delta": 1.131,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.3233,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.783166904422251,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 172.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.281688333684054,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.33333333333333304,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.623083726735076,
+      "targetDate": "2014-01-01",
+      "actual": 1.6508175559380112,
+      "actualDirection": "down",
+      "delta": -0.972,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.1249,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -5.421686746987953,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 216.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.498166010052972,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333357,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-01-01",
+      "score": -0.231,
+      "call": "down",
+      "confidence": 54,
+      "naive": 2.329981258056324,
+      "targetDate": "2014-04-01",
+      "actual": 2.6891521587272926,
+      "actualDirection": "flat",
+      "delta": 0.359,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.3489,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 6.543494996150878,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 173.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.7622158374419605,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.4833333333333334,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-04-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.169984857332652,
+      "targetDate": "2014-07-01",
+      "actual": 3.059782928201682,
+      "actualDirection": "up",
+      "delta": 0.89,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6666,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.2355154251316742,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 245.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.272975105818212,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.6000000000000005,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-07-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 2.8744675434644873,
+      "targetDate": "2014-10-01",
+      "actual": 2.6858351011456394,
+      "actualDirection": "flat",
+      "delta": -0.189,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6999,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0.8038585209003246,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 258,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.341308608031813,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2333333333333334,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.8728090146736607,
+      "targetDate": "2015-01-01",
+      "actual": 3.9692994988184793,
+      "actualDirection": "up",
+      "delta": 1.096,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.4918,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.8806584362139898,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 242,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.98396933390699,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.4333333333333327,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-01-01",
+      "score": 0.385,
+      "call": "up",
+      "confidence": 69,
+      "naive": 3.3275672999820594,
+      "targetDate": "2015-04-01",
+      "actual": 3.2790878609270546,
+      "actualDirection": "flat",
+      "delta": -0.048,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.0988,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.395585738539897,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 256.6666666666667,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.039498397564389,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333357,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-04-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 3.624193679872767,
+      "targetDate": "2015-07-01",
+      "actual": 2.4473213664345517,
+      "actualDirection": "down",
+      "delta": -1.177,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.4328,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -5.726141078838176,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 209.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.1074102447208976,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.21666666666666679,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-07-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 2.863204613680803,
+      "targetDate": "2015-10-01",
+      "actual": 2.119861312664817,
+      "actualDirection": "flat",
+      "delta": -0.743,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.0637,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.7252946509519465,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 265,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.2547730675879905,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2833333333333332,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-10-01",
+      "score": 0.538,
+      "call": "up",
+      "confidence": 54,
+      "naive": 2.2835913395496843,
+      "targetDate": "2016-01-01",
+      "actual": 1.7950168913805964,
+      "actualDirection": "flat",
+      "delta": -0.489,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.0179,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.5316455696202556,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 196,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.6010539403523483,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2666666666666666,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-01-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 1.9574391020227067,
+      "targetDate": "2016-04-01",
+      "actual": 1.493250832714721,
+      "actualDirection": "flat",
+      "delta": -0.464,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.6209,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0.9310986964618184,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 210.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.5843908955453854,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2666666666666666,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-04-01",
+      "score": 0.538,
+      "call": "up",
+      "confidence": 62,
+      "naive": 1.6441338620476587,
+      "targetDate": "2016-07-01",
+      "actual": 1.8057615310855146,
+      "actualDirection": "flat",
+      "delta": 0.162,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.8333,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.3120899718837897,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 214.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.236751865302389,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.13333333333333375,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-07-01",
+      "score": 0.538,
+      "call": "up",
+      "confidence": 54,
+      "naive": 1.6495061819001178,
+      "targetDate": "2016-10-01",
+      "actual": 2.1815663030564147,
+      "actualDirection": "flat",
+      "delta": 0.532,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.0953,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.3697632058287796,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 222,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.749500013574301,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.11666666666666714,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-10-01",
+      "score": 0.923,
+      "call": "up",
+      "confidence": 92,
+      "naive": 1.9936639170709647,
+      "targetDate": "2017-01-01",
+      "actual": 2.0874616941966906,
+      "actualDirection": "flat",
+      "delta": 0.094,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.8814,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -4.97131931166348,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 181.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.4392390467118394,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.016666666666666607,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-01-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.1345139986265527,
+      "targetDate": "2017-04-01",
+      "actual": 2.3304137937582903,
+      "actualDirection": "flat",
+      "delta": 0.196,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.1699,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.2619775739041845,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 187.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.6860298871718395,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.13333333333333286,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-04-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.2089377439774904,
+      "targetDate": "2017-07-01",
+      "actual": 2.410821412174591,
+      "actualDirection": "flat",
+      "delta": 0.202,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.8194,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.2944983818770184,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 182.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.733326880263289,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2666666666666666,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-07-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 2.3706176029664405,
+      "targetDate": "2017-10-01",
+      "actual": 2.9941434967617697,
+      "actualDirection": "flat",
+      "delta": 0.624,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.7182,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.361396303901442,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 199,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.426830759652688,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.16666666666666696,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-10-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 2.7024824544681803,
+      "targetDate": "2018-01-01",
+      "actual": 3.328810094759116,
+      "actualDirection": "flat",
+      "delta": 0.626,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.406,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.9980657640232167,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 125.66666666666667,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.854486572227978,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.15000000000000036,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-01-01",
+      "score": 0.714,
+      "call": "up",
+      "confidence": 71,
+      "naive": 3.161476795760443,
+      "targetDate": "2018-04-01",
+      "actual": 3.2989628465220244,
+      "actualDirection": "flat",
+      "delta": 0.137,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.9834,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.2195121951219523,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 170.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.65380804259976,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.25,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 5.7253,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-04-01",
+      "score": 0.786,
+      "call": "up",
+      "confidence": 79,
+      "naive": 3.31388647064057,
+      "targetDate": "2018-07-01",
+      "actual": 3.130030640718684,
+      "actualDirection": "flat",
+      "delta": -0.184,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.8225,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.4639639639639546,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 253.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.082018656235231,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.10000000000000053,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.1796,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-07-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 3.214496743620354,
+      "targetDate": "2018-10-01",
+      "actual": 2.125110751484538,
+      "actualDirection": "down",
+      "delta": -1.089,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.5537,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.7803790412486022,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 200,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.067843760278779,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333401,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.5778,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-10-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 43,
+      "naive": 2.627570696101611,
+      "targetDate": "2019-01-01",
+      "actual": 1.9335587266003706,
+      "actualDirection": "flat",
+      "delta": -0.694,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.8466,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 169,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.333063694334438,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.050000000000000266,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -0.2311,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-01-01",
+      "score": 0.643,
+      "call": "up",
+      "confidence": 71,
+      "naive": 2.0293347390424543,
+      "targetDate": "2019-04-01",
+      "actual": 2.242125694698238,
+      "actualDirection": "flat",
+      "delta": 0.213,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6711,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.622950819672132,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 177.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.9948461106839233,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.19999999999999973,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -0.1803,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-04-01",
+      "score": 0.643,
+      "call": "up",
+      "confidence": 64,
+      "naive": 2.0878422106493044,
+      "targetDate": "2019-07-01",
+      "actual": 2.797216868642849,
+      "actualDirection": "flat",
+      "delta": 0.709,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.3334,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.5469107551487467,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 177,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.1712827205669702,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.1499999999999999,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -0.5604,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-07-01",
+      "score": 0.5,
+      "call": "up",
+      "confidence": 50,
+      "naive": 2.5196712816705436,
+      "targetDate": "2019-10-01",
+      "actual": 3.3517765241980912,
+      "actualDirection": "up",
+      "delta": 0.832,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.6752,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.5550458715596367,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 115.33333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.2443421121970406,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.050000000000000266,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.3642,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-10-01",
+      "score": 0.643,
+      "call": "up",
+      "confidence": 64,
+      "naive": 3.07449669642047,
+      "targetDate": "2020-01-01",
+      "actual": 1.3585350290757248,
+      "actualDirection": "down",
+      "delta": -1.716,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.7394,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.0625737898465215,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 174.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.8866137165504124,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.01666666666666705,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.5853,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-01-01",
+      "score": 0.143,
+      "call": null,
+      "confidence": null,
+      "naive": 2.355155776636908,
+      "targetDate": "2020-04-01",
+      "actual": -7.39861495878491,
+      "actualDirection": "down",
+      "delta": -9.754,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -0.9691,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.96475770925111,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 190.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.018042376662879,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 3.4182,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-04-01",
+      "score": -0.857,
+      "call": "down",
+      "confidence": 93,
+      "naive": -3.020039964854593,
+      "targetDate": "2020-07-01",
+      "actual": -1.3646720997737227,
+      "actualDirection": "up",
+      "delta": 1.655,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -32.0844,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1006.7535545023696,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": -7201.666666666667,
+          "vote": -1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": -19.5056534209752,
+          "vote": -1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 11.083333333333334,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 37.0247,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-07-01",
+      "score": 0.857,
+      "call": "up",
+      "confidence": 93,
+      "naive": -4.381643529279317,
+      "targetDate": "2020-10-01",
+      "actual": -0.9222152417236895,
+      "actualDirection": "up",
+      "delta": 3.459,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 36.9708,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -26.14298104324123,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 2943,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.4451077663632423,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 1.7833333333333332,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 25.497,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": -1.1434436707487061,
+      "targetDate": "2021-01-01",
+      "actual": 1.9189865843277865,
+      "actualDirection": "up",
+      "delta": 3.062,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 7.16,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -4.51233183856502,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 1068.3333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.591483298166766,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -4,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 29.2991,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-01-01",
+      "score": 0.571,
+      "call": "up",
+      "confidence": 79,
+      "naive": 0.49838567130204847,
+      "targetDate": "2021-04-01",
+      "actual": 12.559419251250347,
+      "actualDirection": "up",
+      "delta": 12.061,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 7.8694,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 11.381031613976699,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 134.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 8.598668650820596,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -1.3833333333333346,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 33.3294,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-04-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 7.239202917789067,
+      "targetDate": "2021-07-01",
+      "actual": 5.2667900813074375,
+      "actualDirection": "down",
+      "delta": -1.972,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 6.4265,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -11.35761589403973,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 574.6666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 51.49481421434912,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.40000000000000124,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 13.9924,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-07-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 71,
+      "naive": 8.913104666278892,
+      "targetDate": "2021-10-01",
+      "actual": 5.818236961988643,
+      "actualDirection": "down",
+      "delta": -3.095,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.195,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -10.44286495352652,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 725,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 14.247596491427839,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.6833333333333345,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 30.2684,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 5.54251352164804,
+      "targetDate": "2022-01-01",
+      "actual": 3.975354840109646,
+      "actualDirection": "down",
+      "delta": -1.567,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 6.4986,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.3898540653231373,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 603.3333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 14.745796329353489,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -1,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 37.9273,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-01-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 71,
+      "naive": 4.896795901049145,
+      "targetDate": "2022-04-01",
+      "actual": 2.3387035447437476,
+      "actualDirection": "down",
+      "delta": -2.558,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.3728,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.442841287458374,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 478,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 13.289122014664056,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.6166666666666663,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 29.0998,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-04-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 71,
+      "naive": 3.157029192426697,
+      "targetDate": "2022-07-01",
+      "actual": 2.23047461397623,
+      "actualDirection": "down",
+      "delta": -0.927,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -1.2002,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.82648401826484,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 539,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 8.577965915301998,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.31666666666666643,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 16.4313,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-07-01",
+      "score": 0.786,
+      "call": "up",
+      "confidence": 79,
+      "naive": 2.284589079359989,
+      "targetDate": "2022-10-01",
+      "actual": 1.231299121338214,
+      "actualDirection": "down",
+      "delta": -1.053,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.0885,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.3110846245530494,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 483,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 9.590474640124658,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.25000000000000044,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 7.6409,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-10-01",
+      "score": 0.857,
+      "call": "up",
+      "confidence": 86,
+      "naive": 1.730886867657222,
+      "targetDate": "2023-01-01",
+      "actual": 2.3296427971570832,
+      "actualDirection": "flat",
+      "delta": 0.599,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.5294,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -6.839622641509435,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 289,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 7.73903182136868,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.016666666666666607,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -0.6316,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-01-01",
+      "score": 0.714,
+      "call": "up",
+      "confidence": 71,
+      "naive": 1.7804709592476486,
+      "targetDate": "2023-04-01",
+      "actual": 2.7359665588717164,
+      "actualDirection": "up",
+      "delta": 0.955,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.1326,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.8867924528301883,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 279,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.3909039298555514,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.050000000000000266,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.6923,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-04-01",
+      "score": 0.214,
+      "call": "up",
+      "confidence": 36,
+      "naive": 2.5328046780144,
+      "targetDate": "2023-07-01",
+      "actual": 3.1838716955916224,
+      "actualDirection": "flat",
+      "delta": 0.651,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.4126,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.318077803203656,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 199.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": -0.384878187414206,
+          "vote": -1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.15000000000000036,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 2.4203,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-07-01",
+      "score": 0.286,
+      "call": "up",
+      "confidence": 50,
+      "naive": 2.9599191272316694,
+      "targetDate": "2023-10-01",
+      "actual": 3.4154335117323464,
+      "actualDirection": "flat",
+      "delta": 0.456,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 5.4052,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 7.0739549839228255,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 222.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.5518757104963967,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.03333333333333366,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -2.4835,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-10-01",
+      "score": 0.286,
+      "call": "up",
+      "confidence": 43,
+      "naive": 3.2996526036619844,
+      "targetDate": "2024-01-01",
+      "actual": 2.9346699002330556,
+      "actualDirection": "flat",
+      "delta": -0.365,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.3834,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -8.34213305174234,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 177.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.13359843100562152,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.31666666666666643,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.5271,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-01-01",
+      "score": 0.533,
+      "call": "up",
+      "confidence": 73,
+      "naive": 3.175051705982701,
+      "targetDate": "2024-04-01",
+      "actual": 3.2887439189609458,
+      "actualDirection": "flat",
+      "delta": 0.114,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.7047,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -5.396096440872555,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 152,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": -2.0816843203694924,
+          "vote": -1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.016666666666666607,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.39,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.4661,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-04-01",
+      "score": 0.4,
+      "call": "up",
+      "confidence": 53,
+      "naive": 3.1117069095970007,
+      "targetDate": "2024-07-01",
+      "actual": 2.947873378867638,
+      "actualDirection": "flat",
+      "delta": -0.164,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6132,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.7380952380952284,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 166,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.8947405161450872,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.08333333333333393,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.12,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.1994,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-07-01",
+      "score": 0,
+      "call": null,
+      "confidence": null,
+      "naive": 3.118308648914292,
+      "targetDate": "2024-10-01",
+      "actual": 2.641872076237606,
+      "actualDirection": "flat",
+      "delta": -0.476,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.789,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 7.0056497175141175,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 72.66666666666667,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.5482573625508866,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.30000000000000027,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.21,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.0789,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-10-01",
+      "score": 0.333,
+      "call": "up",
+      "confidence": 40,
+      "naive": 2.794872727552622,
+      "targetDate": "2025-01-01",
+      "actual": 2.3111203399380775,
+      "actualDirection": "flat",
+      "delta": -0.484,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.2711,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.285092491838958,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 65.66666666666667,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.0953407755141873,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.033333333333333215,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.07,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.5057,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-01-01",
+      "score": 0.133,
+      "call": null,
+      "confidence": null,
+      "naive": 2.4764962080878417,
+      "targetDate": "2025-04-01",
+      "actual": 2.4206141026825057,
+      "actualDirection": "flat",
+      "delta": -0.056,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -2.7318,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.8285714285714239,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 107.66666666666667,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.0048319563065204,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.14999999999999947,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.92,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.9514,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-04-01",
+      "score": 0.667,
+      "call": "up",
+      "confidence": 73,
+      "naive": 2.3658672213102916,
+      "targetDate": "2025-07-01",
+      "actual": 2.600681821276374,
+      "actualDirection": "flat",
+      "delta": 0.235,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.902,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.4380530973451378,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 72.33333333333333,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.603388994341651,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.06666666666666732,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.5,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.8593,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-07-01",
+      "score": 0.467,
+      "call": "up",
+      "confidence": 53,
+      "naive": 2.5106479619794397,
+      "targetDate": "2025-10-01",
+      "actual": 2.0460406520513175,
+      "actualDirection": "flat",
+      "delta": -0.465,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.4728,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.685284640171859,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 19,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.654354854511599,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.13333333333333286,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.91,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 5.273,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-10-01",
+      "score": 0.267,
+      "call": "up",
+      "confidence": 53,
+      "naive": 2.3233612366638456,
+      "targetDate": "2026-01-01",
+      "actual": 2.639172848041582,
+      "actualDirection": "flat",
+      "delta": 0.316,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 4.2373,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.5184381778741818,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": -44.666666666666664,
+          "vote": -1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.7308274470231986,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.16666666666666696,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.81,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.3453,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2026-01-01",
+      "score": 0.467,
+      "call": "up",
+      "confidence": 47,
+      "naive": 2.34260675004645,
+      "targetDate": "2026-04-01",
+      "actual": 2.1915745328897174,
+      "actualDirection": "flat",
+      "delta": -0.151,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.2392,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.7918552036199067,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 61.333333333333336,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.1544032672641933,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.033333333333333215,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.81,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 4.3437,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2026-04-01",
+      "score": 0.467,
+      "call": "up",
+      "confidence": 47,
+      "naive": 2.4153736904656498,
+      "targetDate": "2026-07-01",
+      "actual": 2.2901993889926198,
+      "actualDirection": "flat",
+      "delta": -0.125,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.54,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.5921205098493614,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 68.66666666666667,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.091800582057448,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.08333333333333393,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.16,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -0.0225,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2026-07-01",
+      "score": 0.533,
+      "call": "up",
+      "confidence": 53,
+      "naive": 2.2408869609411686,
+      "targetDate": "2026-10-01",
+      "actual": 2.2901993889926198,
+      "actualDirection": null,
+      "delta": null,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.2721,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.608847497089629,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 28,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.530417597525349,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.20000000000000018,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.74,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -2.1023,
+          "vote": 0
+        }
+      ]
+    }
+  ],
+  "realTimeLagResults": [
+    {
+      "issueDate": "2012-01-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.0905725912463757,
+      "targetDate": "2012-04-01",
+      "actual": 2.403335839137921,
+      "actualDirection": "flat",
+      "delta": 0.313,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.0151,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.0828516377649273,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 188.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.669077757685349,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.38333333333333464,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2012-04-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.5207025750120793,
+      "targetDate": "2012-07-01",
+      "actual": 2.5737123144880414,
+      "actualDirection": "flat",
+      "delta": 0.053,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.2243,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.5141087405368125,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 273,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.758282876386157,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.40000000000000036,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2012-07-01",
+      "score": 0.462,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.4885240768129813,
+      "targetDate": "2012-10-01",
+      "actual": 1.551852007332477,
+      "actualDirection": "down",
+      "delta": -0.937,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.849,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.008032128514059,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 141,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.065972268828611,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.15000000000000213,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2012-10-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.0627821609102592,
+      "targetDate": "2013-01-01",
+      "actual": 1.700868485709428,
+      "actualDirection": "flat",
+      "delta": -0.362,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.0776,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.679169457468178,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 135.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.965678710158028,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.11666666666666714,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-01-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 1.6263602465209526,
+      "targetDate": "2013-04-01",
+      "actual": 1.5199382041070075,
+      "actualDirection": "flat",
+      "delta": -0.106,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.8718,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -10.71651090342679,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 162,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.247539264830924,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.34999999999999876,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-04-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 1.6104033449082178,
+      "targetDate": "2013-07-01",
+      "actual": 2.237022493295515,
+      "actualDirection": "flat",
+      "delta": 0.627,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.3,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.9830028328611915,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 240.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.284366954704177,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333268,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-07-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 1.8784803487012613,
+      "targetDate": "2013-10-01",
+      "actual": 3.0091449601746367,
+      "actualDirection": "up",
+      "delta": 1.131,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.3233,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.5751258087706712,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 183.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.909539675401663,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2333333333333334,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2013-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.623083726735076,
+      "targetDate": "2014-01-01",
+      "actual": 1.6508175559380112,
+      "actualDirection": "down",
+      "delta": -0.972,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.1249,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -5.961251862891204,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 183.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.844379556123334,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.31666666666666554,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-01-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.329981258056324,
+      "targetDate": "2014-04-01",
+      "actual": 2.6891521587272926,
+      "actualDirection": "flat",
+      "delta": 0.359,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.3489,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.63355906696765,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 223.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.2155973860918508,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.41666666666666696,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-04-01",
+      "score": 0.846,
+      "call": "up",
+      "confidence": 85,
+      "naive": 2.169984857332652,
+      "targetDate": "2014-07-01",
+      "actual": 3.059782928201682,
+      "actualDirection": "up",
+      "delta": 0.89,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6666,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -4.921700223713643,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 131.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.8620544683929818,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2666666666666675,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-07-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 2.8744675434644873,
+      "targetDate": "2014-10-01",
+      "actual": 2.6858351011456394,
+      "actualDirection": "flat",
+      "delta": -0.189,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6999,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0.07955449482894839,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 267,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.813648177792196,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.3333333333333339,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2014-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 2.8728090146736607,
+      "targetDate": "2015-01-01",
+      "actual": 3.9692994988184793,
+      "actualDirection": "up",
+      "delta": 1.096,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.4918,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.1599005799502904,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 252,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.293745774254255,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2666666666666675,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-01-01",
+      "score": 0.385,
+      "call": "up",
+      "confidence": 69,
+      "naive": 3.3275672999820594,
+      "targetDate": "2015-04-01",
+      "actual": 3.2790878609270546,
+      "actualDirection": "flat",
+      "delta": -0.048,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.0988,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.395585738539897,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 273.3333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.981566362307643,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.25,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-04-01",
+      "score": 0.462,
+      "call": "up",
+      "confidence": 46,
+      "naive": 3.624193679872767,
+      "targetDate": "2015-07-01",
+      "actual": 2.4473213664345517,
+      "actualDirection": "down",
+      "delta": -1.177,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.4328,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.283147989734812,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 246,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.4881459725101696,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.3000000000000007,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-07-01",
+      "score": 0.385,
+      "call": "up",
+      "confidence": 38,
+      "naive": 2.863204613680803,
+      "targetDate": "2015-10-01",
+      "actual": 2.119861312664817,
+      "actualDirection": "flat",
+      "delta": -0.743,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.0637,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 237,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.7244383030735175,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.033333333333333215,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2015-10-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 2.2835913395496843,
+      "targetDate": "2016-01-01",
+      "actual": 1.7950168913805964,
+      "actualDirection": "flat",
+      "delta": -0.489,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.0179,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.5316455696202556,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 195.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.439618062075355,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2999999999999998,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-01-01",
+      "score": 0,
+      "call": null,
+      "confidence": null,
+      "naive": 1.9574391020227067,
+      "targetDate": "2016-04-01",
+      "actual": 1.493250832714721,
+      "actualDirection": "flat",
+      "delta": -0.464,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.6209,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0.9310986964618184,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 227.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.6739280511090637,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.09999999999999964,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-04-01",
+      "score": 0.615,
+      "call": "up",
+      "confidence": 62,
+      "naive": 1.6441338620476587,
+      "targetDate": "2016-07-01",
+      "actual": 1.8057615310855146,
+      "actualDirection": "flat",
+      "delta": 0.162,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.8333,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.3120899718837897,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 195,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.7702672644899904,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.03333333333333233,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-07-01",
+      "score": 0.538,
+      "call": "up",
+      "confidence": 54,
+      "naive": 1.6495061819001178,
+      "targetDate": "2016-10-01",
+      "actual": 2.1815663030564147,
+      "actualDirection": "flat",
+      "delta": 0.532,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.0953,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.3697632058287796,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 164.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.7299813184855628,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333357,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2016-10-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 1.9936639170709647,
+      "targetDate": "2017-01-01",
+      "actual": 2.0874616941966906,
+      "actualDirection": "flat",
+      "delta": 0.094,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.8814,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -4.554079696394686,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 253.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.8148779256986325,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.016666666666666607,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-01-01",
+      "score": 0.154,
+      "call": "up",
+      "confidence": 46,
+      "naive": 2.1345139986265527,
+      "targetDate": "2017-04-01",
+      "actual": 2.3304137937582903,
+      "actualDirection": "flat",
+      "delta": 0.196,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.1699,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.4587995930823956,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 174,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.034769042812413,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333268,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-04-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 2.2089377439774904,
+      "targetDate": "2017-07-01",
+      "actual": 2.410821412174591,
+      "actualDirection": "flat",
+      "delta": 0.202,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.8194,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.5200868621064068,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 221,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.760970018591726,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.21666666666666679,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-07-01",
+      "score": 0.769,
+      "call": "up",
+      "confidence": 77,
+      "naive": 2.3706176029664405,
+      "targetDate": "2017-10-01",
+      "actual": 2.9941434967617697,
+      "actualDirection": "flat",
+      "delta": 0.624,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.7182,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.765690376569042,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 178,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.8878325075599296,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.18333333333333268,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2017-10-01",
+      "score": 0.462,
+      "call": "up",
+      "confidence": 69,
+      "naive": 2.7024824544681803,
+      "targetDate": "2018-01-01",
+      "actual": 3.328810094759116,
+      "actualDirection": "flat",
+      "delta": 0.626,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.406,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 11.200807265388502,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 179.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.5755006967858938,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-01-01",
+      "score": 0.692,
+      "call": "up",
+      "confidence": 69,
+      "naive": 3.161476795760443,
+      "targetDate": "2018-04-01",
+      "actual": 3.2989628465220244,
+      "actualDirection": "flat",
+      "delta": 0.137,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.9834,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.623612512613527,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 151,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.037992008410353,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.11666666666666625,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-04-01",
+      "score": 0.786,
+      "call": "up",
+      "confidence": 79,
+      "naive": 3.31388647064057,
+      "targetDate": "2018-07-01",
+      "actual": 3.130030640718684,
+      "actualDirection": "flat",
+      "delta": -0.184,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.8225,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.4705882352941124,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 227.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.288954123223965,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.09999999999999964,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.8524,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-07-01",
+      "score": 0.786,
+      "call": "up",
+      "confidence": 79,
+      "naive": 3.214496743620354,
+      "targetDate": "2018-10-01",
+      "actual": 2.125110751484538,
+      "actualDirection": "down",
+      "delta": -1.089,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.5537,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 0,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 229.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.362491059060971,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2666666666666666,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.4323,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2018-10-01",
+      "score": 0.714,
+      "call": "up",
+      "confidence": 71,
+      "naive": 2.627570696101611,
+      "targetDate": "2019-01-01",
+      "actual": 1.9335587266003706,
+      "actualDirection": "flat",
+      "delta": -0.694,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.8466,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -2.1582733812949617,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 178.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.9541640737323265,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.1499999999999999,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.1313,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-01-01",
+      "score": 0.857,
+      "call": "up",
+      "confidence": 86,
+      "naive": 2.0293347390424543,
+      "targetDate": "2019-04-01",
+      "actual": 2.242125694698238,
+      "actualDirection": "flat",
+      "delta": 0.213,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6711,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.7758046614872347,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 113.33333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.809420875742786,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.016666666666666607,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -1.1647,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-04-01",
+      "score": 0.5,
+      "call": "up",
+      "confidence": 50,
+      "naive": 2.0878422106493044,
+      "targetDate": "2019-07-01",
+      "actual": 2.797216868642849,
+      "actualDirection": "flat",
+      "delta": 0.709,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.3334,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.8202247191011285,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 150,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.673815576707427,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.03333333333333366,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.5032,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-07-01",
+      "score": 0.5,
+      "call": "up",
+      "confidence": 50,
+      "naive": 2.5196712816705436,
+      "targetDate": "2019-10-01",
+      "actual": 3.3517765241980912,
+      "actualDirection": "up",
+      "delta": 0.832,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.6752,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 2.9748283752860427,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 183.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.6724799980495817,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2333333333333334,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.7448,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2019-10-01",
+      "score": 0.714,
+      "call": "up",
+      "confidence": 71,
+      "naive": 3.07449669642047,
+      "targetDate": "2020-01-01",
+      "actual": 1.3585350290757248,
+      "actualDirection": "down",
+      "delta": -1.716,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.7394,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.23809523809523725,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 183.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.942222591274658,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.09999999999999964,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.838,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-01-01",
+      "score": -0.071,
+      "call": null,
+      "confidence": null,
+      "naive": 2.355155776636908,
+      "targetDate": "2020-04-01",
+      "actual": -7.39861495878491,
+      "actualDirection": "down",
+      "delta": -9.754,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -0.9691,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 5.948372615039288,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 166,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.042941149382017,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 3.965,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-04-01",
+      "score": 0,
+      "call": null,
+      "confidence": null,
+      "naive": -3.020039964854593,
+      "targetDate": "2020-07-01",
+      "actual": -1.3646720997737227,
+      "actualDirection": "up",
+      "delta": 1.655,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -32.0844,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 331.8181818181818,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 208.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.767553338424779,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.08333333333333348,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 22.3961,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-07-01",
+      "score": 0.143,
+      "call": null,
+      "confidence": null,
+      "naive": -4.381643529279317,
+      "targetDate": "2020-10-01",
+      "actual": -0.9222152417236895,
+      "actualDirection": "up",
+      "delta": 3.459,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 36.9708,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -33.31166016471608,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": -6417.666666666667,
+          "vote": -1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": -4.9667956846262795,
+          "vote": -1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 7.616666666666666,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 31.9222,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2020-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": -1.1434436707487061,
+      "targetDate": "2021-01-01",
+      "actual": 1.9189865843277865,
+      "actualDirection": "up",
+      "delta": 3.062,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 7.16,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -4.51233183856502,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 2593.6666666666665,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.4677001375623018,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -1.1166666666666671,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 29.7496,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-01-01",
+      "score": 0.571,
+      "call": "up",
+      "confidence": 79,
+      "naive": 0.49838567130204847,
+      "targetDate": "2021-04-01",
+      "actual": 12.559419251250347,
+      "actualDirection": "up",
+      "delta": 12.061,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 7.8694,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 11.381031613976699,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 637.3333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.8647699694354776,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -2.883333333333332,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 31.3872,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-04-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 7.239202917789067,
+      "targetDate": "2021-07-01",
+      "actual": 5.2667900813074375,
+      "actualDirection": "down",
+      "delta": -1.972,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 6.4265,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -11.35761589403973,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 215.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 5.741954245831726,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.9499999999999993,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 21.2844,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-07-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 71,
+      "naive": 8.913104666278892,
+      "targetDate": "2021-10-01",
+      "actual": 5.818236961988643,
+      "actualDirection": "down",
+      "delta": -3.095,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.195,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -10.44286495352652,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 561.6666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 26.097123200959494,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.5666666666666673,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 19.8621,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2021-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 5.54251352164804,
+      "targetDate": "2022-01-01",
+      "actual": 3.975354840109646,
+      "actualDirection": "down",
+      "delta": -1.567,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 6.4986,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.3898540653231373,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 749.6666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 14.010798107035715,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.8166666666666673,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 34.3158,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-01-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 71,
+      "naive": 4.896795901049145,
+      "targetDate": "2022-04-01",
+      "actual": 2.3387035447437476,
+      "actualDirection": "down",
+      "delta": -2.558,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 0.3728,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -8.562367864693442,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 638.6666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 17.106516082081935,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -1.1333333333333337,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 33.2146,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-04-01",
+      "score": 0.429,
+      "call": "up",
+      "confidence": 71,
+      "naive": 3.157029192426697,
+      "targetDate": "2022-07-01",
+      "actual": 2.23047461397623,
+      "actualDirection": "down",
+      "delta": -0.927,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -1.2002,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -1.82648401826484,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 499.6666666666667,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 17.49083728596652,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.4833333333333325,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 22.0503,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-07-01",
+      "score": 0.786,
+      "call": "up",
+      "confidence": 79,
+      "naive": 2.284589079359989,
+      "targetDate": "2022-10-01",
+      "actual": 1.231299121338214,
+      "actualDirection": "down",
+      "delta": -1.053,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.0885,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.3110846245530494,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 366.3333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 9.203601782727233,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.2833333333333332,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 10.7172,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2022-10-01",
+      "score": 1,
+      "call": "up",
+      "confidence": 100,
+      "naive": 1.730886867657222,
+      "targetDate": "2023-01-01",
+      "actual": 2.3296427971570832,
+      "actualDirection": "flat",
+      "delta": 0.599,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.5294,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -8.77598152424942,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 479.3333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 9.510768575152095,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.06666666666666643,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.4952,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-01-01",
+      "score": 0.571,
+      "call": "up",
+      "confidence": 57,
+      "naive": 1.7804709592476486,
+      "targetDate": "2023-04-01",
+      "actual": 2.7359665588717164,
+      "actualDirection": "up",
+      "delta": 0.955,
+      "hit": true,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.1326,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.8303677342823224,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 293.3333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.861177673408101,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.03333333333333366,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -1.2189,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-04-01",
+      "score": 0.143,
+      "call": null,
+      "confidence": null,
+      "naive": 2.5328046780144,
+      "targetDate": "2023-07-01",
+      "actual": 3.1838716955916224,
+      "actualDirection": "flat",
+      "delta": 0.651,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.4126,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 6.635622817229336,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 274.6666666666667,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.726036375552999,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.05000000000000071,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 2.3666,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-07-01",
+      "score": 0.286,
+      "call": "up",
+      "confidence": 57,
+      "naive": 2.9599191272316694,
+      "targetDate": "2023-10-01",
+      "actual": 3.4154335117323464,
+      "actualDirection": "flat",
+      "delta": 0.456,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 5.4052,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 10.951327433628322,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 196.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.14788492798547548,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.08333333333333393,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 0.6476,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2023-10-01",
+      "score": 0.357,
+      "call": "up",
+      "confidence": 43,
+      "naive": 3.2996526036619844,
+      "targetDate": "2024-01-01",
+      "actual": 2.9346699002330556,
+      "actualDirection": "flat",
+      "delta": -0.365,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.3834,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -10.510204081632658,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 202,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.6987944174878136,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.16666666666666696,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": null,
+          "vote": null
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -2.6924,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-01-01",
+      "score": 0.667,
+      "call": "up",
+      "confidence": 73,
+      "naive": 3.175051705982701,
+      "targetDate": "2024-04-01",
+      "actual": 3.2887439189609458,
+      "actualDirection": "flat",
+      "delta": 0.114,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.7047,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.7844036697247674,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 147.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 1.5248091893785842,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.0333333333333341,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.39,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -3.1578,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-04-01",
+      "score": 0.267,
+      "call": "up",
+      "confidence": 53,
+      "naive": 3.1117069095970007,
+      "targetDate": "2024-07-01",
+      "actual": 2.947873378867638,
+      "actualDirection": "flat",
+      "delta": -0.164,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.6132,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 1.5476190476190421,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 178.33333333333334,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": -0.010681639014764599,
+          "vote": -1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.1499999999999999,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.15,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -5.2296,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-07-01",
+      "score": 0.2,
+      "call": "up",
+      "confidence": 53,
+      "naive": 3.118308648914292,
+      "targetDate": "2024-10-01",
+      "actual": 2.641872076237606,
+      "actualDirection": "flat",
+      "delta": -0.476,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.789,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 5.405405405405395,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 123.33333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.8086933020083009,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.08333333333333348,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.21,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.8303,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2024-10-01",
+      "score": 0.133,
+      "call": null,
+      "confidence": null,
+      "naive": 2.794872727552622,
+      "targetDate": "2025-01-01",
+      "actual": 2.3111203399380775,
+      "actualDirection": "flat",
+      "delta": -0.484,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.2711,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -3.0237580993520474,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 49.666666666666664,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 0.45474153425839603,
+          "vote": 0
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.21666666666666723,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.03,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -4.3002,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-01-01",
+      "score": 0,
+      "call": null,
+      "confidence": null,
+      "naive": 2.4764962080878417,
+      "targetDate": "2025-04-01",
+      "actual": 2.4206141026825057,
+      "actualDirection": "flat",
+      "delta": -0.056,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": -2.7318,
+          "vote": -1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.089244851258588,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 107.33333333333333,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.8945753347368486,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.09999999999999964,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.92,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -6.0056,
+          "vote": -1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-04-01",
+      "score": 0.667,
+      "call": "up",
+      "confidence": 73,
+      "naive": 2.3658672213102916,
+      "targetDate": "2025-07-01",
+      "actual": 2.600681821276374,
+      "actualDirection": "flat",
+      "delta": 0.235,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 2.902,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.5555555555555536,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 77,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.8814918577655613,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.08333333333333304,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.55,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 1.7421,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-07-01",
+      "score": 0.267,
+      "call": "up",
+      "confidence": 53,
+      "naive": 2.5106479619794397,
+      "targetDate": "2025-10-01",
+      "actual": 2.0460406520513175,
+      "actualDirection": "flat",
+      "delta": -0.465,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.4728,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 5.901639344262288,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 62.666666666666664,
+          "vote": 0
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.670375146594295,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.15000000000000036,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.96,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 5.289,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2025-10-01",
+      "score": 0.267,
+      "call": "up",
+      "confidence": 53,
+      "naive": 2.3233612366638456,
+      "targetDate": "2026-01-01",
+      "actual": 2.639172848041582,
+      "actualDirection": "flat",
+      "delta": 0.316,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 4.2373,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 3.837719298245612,
+          "vote": 0
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": -8.666666666666666,
+          "vote": -1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 4.43423571722521,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.08333333333333304,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.8,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 2.0982,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2026-01-01",
+      "score": 0.2,
+      "call": "up",
+      "confidence": 47,
+      "naive": 2.34260675004645,
+      "targetDate": "2026-04-01",
+      "actual": 2.1915745328897174,
+      "actualDirection": "flat",
+      "delta": -0.151,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.2392,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -0.7918552036199067,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": -7.666666666666667,
+          "vote": -1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 2.7308274470231986,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.2333333333333334,
+          "vote": -1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.81,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": 3.0604,
+          "vote": 1
+        }
+      ]
+    },
+    {
+      "issueDate": "2026-04-01",
+      "score": 0.2,
+      "call": "up",
+      "confidence": 40,
+      "naive": 2.4153736904656498,
+      "targetDate": "2026-07-01",
+      "actual": 2.2901993889926198,
+      "actualDirection": "flat",
+      "delta": -0.125,
+      "hit": false,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 1.54,
+          "vote": 0
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": -4.0955631399317465,
+          "vote": 1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": -4.333333333333333,
+          "vote": -1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 3.5372902078470547,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": 0.0333333333333341,
+          "vote": 0
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 3.28,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -1.6347,
+          "vote": 0
+        }
+      ]
+    },
+    {
+      "issueDate": "2026-07-01",
+      "score": 0.533,
+      "call": "up",
+      "confidence": 73,
+      "naive": 2.2408869609411686,
+      "targetDate": "2026-10-01",
+      "actual": 2.2901993889926198,
+      "actualDirection": null,
+      "delta": null,
+      "hit": null,
+      "detail": [
+        {
+          "label": "GDPNow",
+          "w": 0.2,
+          "val": 3.2721,
+          "vote": 1
+        },
+        {
+          "label": "Jobless Claims",
+          "w": 0.15,
+          "val": 7.803121248499401,
+          "vote": -1
+        },
+        {
+          "label": "Payrolls (3M Avg)",
+          "w": 0.15,
+          "val": 141.66666666666666,
+          "vote": 1
+        },
+        {
+          "label": "Retail Sales",
+          "w": 0.1,
+          "val": 6.699898466493948,
+          "vote": 1
+        },
+        {
+          "label": "Unemployment Trend",
+          "w": 0.05,
+          "val": -0.06666666666666732,
+          "vote": 1
+        },
+        {
+          "label": "HY Spread",
+          "w": 0.05,
+          "val": 2.75,
+          "vote": 1
+        },
+        {
+          "label": "Liquidity",
+          "w": 0.05,
+          "val": -2.2789,
+          "vote": 0
+        }
+      ]
+    }
+  ],
+  "releaseLagMethodPerSignal": {
+    "CPI Momentum (3M pp)": "real calendar (ALFRED output_type=4, CPIAUCSL)",
+    "PPI Trend (3M pp)": "real calendar (ALFRED output_type=4, PPIACO)",
+    "WTI 3M": "fixed lag, +1 day (market series)",
+    "Copper 3M": "fixed lag, +1 day (market series)",
+    "Dollar (3M, DTWEXBGS proxy)": "fixed lag, +1 day (market series)",
+    "Short-Run Infl Expectations": "fixed lag, +15 days (DB-sourced UMich survey table, no real calendar pursued)",
+    "Payrolls (3M Avg)": "real calendar (ALFRED output_type=4, PAYEMS)",
+    "Unemployment Trend": "real calendar (ALFRED output_type=4, UNRATE)",
+    "Retail Sales": "real calendar (ALFRED output_type=4, RSAFS)",
+    "Jobless Claims": "real calendar (ALFRED output_type=4, ICSA)",
+    "GDPNow": "no added lag -- GDPNOW is a continuously-updated nowcast (Atlanta Fed), not a scheduled release; its current value is already a real-time read by construction, so lagging it further would be wrong, not conservative",
+    "HY Spread": "fixed lag, +1 day (daily market-derived index, same treatment as WTI/Copper/Dollar)",
+    "Liquidity": "fixed lag, +7 days (RatioBo's own derived metric from the Fed's weekly H.4.1 balance-sheet release; no practical real calendar for a composite built in-house, 7 days approximates the Fed's own weekly cadence)"
+  }
+}

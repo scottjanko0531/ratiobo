@@ -78,6 +78,82 @@ HAC method for R4: rank-transform both series, OLS of rank(Δ) on rank(score), N
 
 ---
 
+---
+
+## Phase 1 pre-step — Steps 2 (real-time alignment) and 3 (growth-half audit)
+
+### Verdict
+
+**Step 2 materially weakens Phase 0's finding, it doesn't just confirm it.** Fixing the JC-1 look-ahead gap (real ALFRED release dates for CPI/PPI, fixed lags elsewhere, all logged per-series in JC-2) drops R2 accuracy from 64.5% to **56.5%** and the R4 information coefficient from ρ=0.317 (t=4.42) to **ρ=0.163 (t=2.04)** — right at the conventional |t|≥2 edge, not comfortably past it. The block bootstrap (block=3mo) on the lag-applied composite's R2 accuracy minus every baseline **excludes zero for none of them** — majority-class base rate, persistence, and call-frequency-matched random are all statistically indistinguishable from the composite once look-ahead is removed. And the confidence-bucket pattern, which looked roughly increasing in the no-lag cut, **is not monotonic at all once lag is applied** — one bucket (70-80%) even shows a negative IC. Phase 0's "not below chance" finding survives in direction but loses most of its statistical force under a real-time-honest read.
+
+**Step 3 (growth) tells a different, weaker story than inflation at every cut.** The dead-band share (63.8% flat under the real `GROWTH_MIN_GAP=0.80pp`) is narrower than inflation's 75.7%, so R1's 13.7-14.5% isn't as purely a scoring artifact — but R2 (48-50%) and R4 (ρ=0.04-0.11, |t|<1 in both cuts) show **no real information content survives under direction-only or rank-correlation scoring, lag or no lag.** Most strikingly, **naive persistence (62.3%) clearly beats the growth composite's own R2 accuracy (48-50%)** — simple momentum does better than the composite that's supposed to improve on it.
+
+### Step 2 — real-time alignment, raw numbers
+
+**Release-lag method per signal** (full table in JC-2; real ALFRED calendars spot-checked against BLS's own published schedule before trusting them — e.g. ALFRED's CPIAUCSL `realtime_start` for Oct-2026 is 2026-11-10, exactly matching BLS's own schedule page):
+
+| Signal | Method |
+|---|---|
+| CPI Momentum | Real calendar (ALFRED, CPIAUCSL) |
+| PPI Trend | Real calendar (ALFRED, PPIACO) |
+| WTI/Copper/Dollar 3M | Fixed +1 day |
+| Short-Run Infl Expectations (UMich) | Fixed +15 days (DB-sourced survey, no ALFRED path) |
+
+**R2, old vs. new:**
+
+| | n | Hits | Rate | 95% CI |
+|---|---|---|---|---|
+| No-lag (Phase 0) | 203 | 131 | 64.5% | 57.7–70.8% |
+| **Lag-applied** | 207 | 117 | **56.5%** | 49.7–63.1% |
+
+**R4, old vs. new:**
+
+| | n | Spearman ρ | HAC t |
+|---|---|---|---|
+| No-lag (Phase 0) | 317 | 0.3169 | 4.423 |
+| **Lag-applied** | 317 | **0.1631** | **2.037** |
+
+**Block bootstrap (block size = 3 months, 10,000 draws) on lag-applied R2 accuracy minus each baseline:**
+
+| Baseline | Value | Diff. mean | 95% CI of the difference | Excludes 0? |
+|---|---|---|---|---|
+| Majority-class base rate | 51.2% (always-up) | +5.3pp | [−6.8, +17.4]pp | **No** |
+| Persistence | — | +1.7pp | [−5.6, +8.9]pp | **No** |
+| Random (call-freq matched, expected value) | — | +6.1pp | [−3.0, +15.2]pp | **No** |
+
+**None of the three differences exclude zero.** Point estimates all favor the composite, but none reach statistical significance at the 95% level once real-time timing is respected.
+
+**Confidence buckets, 4 cuts** (R2 accuracy + bucket-restricted Spearman IC; this is the prominent finding — confidence is NOT monotonically related to accuracy once lag is applied):
+
+| Bucket | No-lag R2 acc (n) | No-lag IC (t) | **Lag R2 acc (n)** | **Lag IC (t)** |
+|---|---|---|---|---|
+| <60 | 55.7% (97) | 0.149 (1.23) | 58.0% (119) | 0.193 (1.78) |
+| 60-70 | 75.0% (32) | 0.394 (2.05) | 50.0% (32) | 0.101 (0.74) |
+| 70-80 | 69.6% (46) | 0.359 (2.31) | 57.9% (38) | **−0.039 (−0.21)** |
+| 80-90 | 76.2% (21) | 0.457 (2.52) | 50.0% (12) | 0.298 (1.07) |
+| 90+ | 71.4% (7) | 0.632 (3.32) | 66.7% (6) | 0.393 (3.14) |
+
+No-lag looks roughly increasing (with noise). **Lag-applied is not monotonic — it bounces 58/50/58/50/67, and the 70-80% bucket's IC actually goes negative.** The live λ formula scales real portfolio tilt strength by this confidence score; this table says that scaling isn't backed by a real accuracy gradient once look-ahead is removed.
+
+### Step 3 — growth-half audit, raw numbers
+
+Dead-band share, real `GROWTH_MIN_GAP = 0.80pp` (confirmed from the file, not guessed), 1-quarter-ahead horizon: **n=58, up=9 (15.5%), down=12 (20.7%), flat=37 (63.8%)** — identical under both cuts (GDP data itself doesn't move with the lag fix at this sample size since GDPC1's own release lag wasn't re-derived — only the composite's OTHER inputs were lag-adjusted, per JC-2's GDPNow note).
+
+| Rule | No-lag | Lag-applied |
+|---|---|---|
+| R1 | 14.5% (n=55, CI 7.6–26.2%) | 13.7% (n=51, CI 6.8–25.7%) |
+| R2 | 48.1% (n=52, CI 35.1–61.3%) | 50.0% (n=48, CI 36.4–63.6%) |
+| R3 | 40.0% (n=20, CI 21.9–61.3%) | 38.9% (n=18, CI 20.3–61.4%) |
+| R4 | ρ=0.114, t=0.826 | ρ=0.037, t=0.272 |
+
+**R1-style baselines** (same n as R1): always-flat 63.6%/64.7%, always-up 16.4%/13.7%, always-down 20.0%/21.6%. **R2 base rate of up-moves**: 51.9%/50.0% — the composite's own R2 (48-50%) does not clearly beat this. **Persistence** (prior quarter's delta sign predicts the next): **n=53, 62.3% (CI 48.8–74.1%) — clearly beats the composite's own R2 in both cuts.**
+
+Confidence buckets (growth) have very thin per-bucket samples (as few as n=1-2 in some cells) — reported for completeness but not load-bearing: no-lag shows −0.33 IC in the 90+ bucket; lag-applied shows no clean pattern either. Given R1-R4's own headline numbers already show no real signal, the bucket cut mostly confirms there's nothing to find at finer resolution either.
+
+### Build status
+
+3 commits so far on this spec (`d722386`, `e12cd90`, `79c5c4d`) plus this step's analysis commit. 67 files / 1089 tests (unchanged — no JS/TS test-covered code touched). RLS: 0 rows. Forbidden-list diff re-checked: `NEARTERM_INFL_SIGNALS`/growth equivalent, both Deno mirrors, `update-regime-portfolio-targets`, `update-regime-shadow-targets` untouched. Pushed held. **Phase 1's main tests (CPI-vs-PPI univariate/incremental-value work) not started**, per instruction.
+
 ## Pending
 
-Phases 1-4 not started. D-1 (official scoring rule) is Scott's decision, informed by the table above — not proposed or implemented here.
+Phase 1 (main tests) and Phases 2-4 not started. D-2/D-3 not reached. D-1 is already resolved (R2+R4 official, logged by the coordinator) — nothing further needed there.
