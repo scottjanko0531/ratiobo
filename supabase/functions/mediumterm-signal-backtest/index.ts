@@ -305,13 +305,17 @@ Deno.serve(async (req: Request) => {
         const actualObs = asOf(cpiRaw, targetDate);
         const actualYoy = actualObs ? cpiYoyMap.get(actualObs.date) ?? null : null;
         let actualDirection: "up" | "down" | "flat" | null = null;
+        // /macro/grid Scorecard section (Scott's task): the raw delta
+        // itself, same reason/shape as nearterm-signal-backtest's own
+        // `delta` field.
+        let delta: number | null = null;
         if (naiveYoy != null && actualYoy != null && actualObs?.date === targetDate) {
-          const delta = actualYoy - naiveYoy;
+          delta = Math.round((actualYoy - naiveYoy) * 1000) / 1000;
           actualDirection = delta > CPI_MIN_GAP ? "up" : delta < -CPI_MIN_GAP ? "down" : "flat";
         }
         out.push({
           issueDate, score: s.score != null ? Math.round(s.score * 1000) / 1000 : null, call, confidence,
-          naive: naiveYoy, targetDate, actual: actualYoy, actualDirection,
+          naive: naiveYoy, targetDate, actual: actualYoy, actualDirection, delta,
           hit: call != null && actualDirection != null ? call === actualDirection : null,
         });
       }
@@ -383,6 +387,11 @@ Deno.serve(async (req: Request) => {
       horizonMonths: HORIZON_MONTHS, target: TARGET,
       window: `${startMonth} to ${endMonth}, ${HORIZON_MONTHS}mo-ahead ${TARGET === "core" ? "core" : "headline"} CPI YoY outcome`,
       baseline: { arrayWeightSum_TariffExcluded: weightSum(MEDTERM_I), proposedFullWeightSum_withTariff: 1.00, hitRate: summarizeHitRate(baseline), flipsPerYear: flipsPerYear(baseline) },
+      // /macro/grid Scorecard section: raw per-month panel for the live
+      // medium-term composite, so that page can score it under the SAME
+      // base-rate/skill/R2/MAE/Wilson-CI methodology as everything else on
+      // the page, without re-deriving the composite itself.
+      rawBaselineResults: baseline,
       candidates: {
         cand_5y5y: candidateReport("Add 5y5y (10%, -10 from 10Y Breakeven)", MEDTERM_I_CAND_5Y5Y, cand5y5y, 1.00),
         cand_openings: candidateReport("Add Openings/Unemployed (10%, -5 CapUtil, -5 M2)", MEDTERM_I_CAND_OPENINGS, candOpenings, 1.00),

@@ -1,5 +1,5 @@
 "use client";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Shell from "../../../components/Shell";
 import {
@@ -7,6 +7,9 @@ import {
 } from "recharts";
 import { REGIME_META, GROWTH_MIN_GAP, CPI_MIN_GAP } from "../../../lib/simulatorKeys";
 import { supabase } from "../../../lib/supabase";
+import {
+  wilsonCI, maeOf, mapeOf, baseRateDeadBand, baseRateRegimeUnchanged, skillOf, r2Score, isInsufficientSample, scoreCallBasedSeries, MIN_SAMPLE_N,
+} from "../../../lib/gridScoring";
 
 // Joint Growth x Inflation quadrant, same mapping used by the Structural
 // Regime drawer on the main Macro page — kept in sync by hand since this is
@@ -73,8 +76,8 @@ function buildSeriesReconstruction(sourceRows, minGap, horizonMonths, stepMonths
 // Prior Qtr / YTD / Last 4 Qtr / All Time bucketing — identical pattern to
 // the one shipped on the GDP/CPI/Regime drawers (see page.jsx), anchored on
 // the latest COMPLETED (resolved) period rather than today's calendar date.
-function summarizeValueWindows(scored) {
-  if (!scored.length) return false;
+function bucketIntoWindows(scored) {
+  if (!scored.length) return null;
   const latestDate = scored.reduce((max, x) => (x.date > max ? x.date : max), scored[0].date);
   const anchor = new Date(latestDate + "T00:00:00Z");
   const qStartMonth = Math.floor(anchor.getUTCMonth() / 3) * 3;
@@ -82,41 +85,72 @@ function summarizeValueWindows(scored) {
   const priorQStart = new Date(Date.UTC(anchor.getUTCFullYear(), qStartMonth - 3, 1)).toISOString().slice(0, 10);
   const yearStart = `${anchor.getUTCFullYear()}-01-01`;
   const last4QStart = new Date(Date.UTC(anchor.getUTCFullYear(), qStartMonth - 12, 1)).toISOString().slice(0, 10);
-  const windows = {
+  return {
     "Prior Qtr": scored.filter((x) => x.date >= priorQStart && x.date < currQStart),
     "YTD": scored.filter((x) => x.date >= yearStart),
     "Last 4 Qtr": scored.filter((x) => x.date >= last4QStart && x.date < currQStart),
     "All Time": scored,
   };
+}
+
+// state -> a sign for R2's direction-only scoring (exact R2 definition
+// reused from docs/specs/nearterm-inflation-signal-validation.md: hit when
+// sign(call) matches sign(delta), on rows where |delta| clears the move
+// floor). "persistence" has no directional call (R1's dead-band design
+// never claims a direction there), so it's excluded from R2 the same way a
+// null/no-call row is -- R2 only ever scores genuine directional calls.
+function callSignOf(state) {
+  return state === "accelerating" ? 1 : state === "decelerating" ? -1 : 0;
+}
+
+// GDP/CPI value-series windows: MAE (primary, item 4), MAPE (tooltip only),
+// dead-band hit rate + its base rate + skill (item 3), and R2 direction-only
+// scoring + its own base rate + skill (item 3). `minGap` is the series'
+// own dead-band constant (GROWTH_MIN_GAP or CPI_MIN_GAP).
+function summarizeValueWindows(scored, minGap) {
+  const windows = bucketIntoWindows(scored);
+  if (!windows) return false;
   const summarize = (arr) => {
-    if (arr.length === 0) return { n: 0, accuracyPct: null, directionalHitRate: null };
-    const pctErrs = arr.map((x) => (Math.abs(x.actual) < NEAR_ZERO_ACTUAL ? 0 : (x.valueAcc / Math.abs(x.actual)) * 100));
-    const accuracyPct = Math.round((100 - pctErrs.reduce((a, b) => a + b, 0) / pctErrs.length) * 10) / 10;
+    if (arr.length === 0) return { n: 0 };
     const hits = arr.filter((x) => x.hit === true).length;
-    return { n: arr.length, accuracyPct, directionalHitRate: Math.round((hits / arr.length) * 1000) / 10 };
+    const hitRatePct = Math.round((hits / arr.length) * 1000) / 10;
+    // arr's own rows carry valueAcc (|delta|), not a signed delta -- compute
+    // it once here and reuse for both the base-rate test and R2's sign match
+    // (a prior version passed `arr` straight into baseRateDeadBand, which
+    // expects a `.delta` field; arr doesn't have one, so it silently always
+    // read as 0% base rate -- caught in browser-testing before this shipped).
+    const withSign = arr.map((x) => ({ callSign: callSignOf(x.state), delta: x.actual - x.forecastValue }));
+    const baseRatePct = baseRateDeadBand(withSign, minGap);
+    return {
+      n: arr.length,
+      mae: maeOf(arr.map((x) => x.valueAcc)),
+      mape: mapeOf(arr, NEAR_ZERO_ACTUAL),
+      hitRatePct, hitRateCI: wilsonCI(hits, arr.length),
+      baseRatePct, skill: skillOf(hitRatePct, baseRatePct),
+      r2: r2Score(withSign),
+      insufficient: isInsufficientSample(arr.length),
+    };
   };
   return Object.fromEntries(Object.entries(windows).map(([label, arr]) => [label, summarize(arr)]));
 }
 
+// Regime windows: hit rate (quadrant match) + its own base rate ("nothing
+// changes" caller, scored on the ACTUAL classification's own quarter-to-
+// quarter persistence, not the forecast) + skill. No R2 here -- R2's
+// sign-match definition doesn't apply to a 4-way categorical regime call.
 function summarizeHitWindows(scored) {
-  if (!scored.length) return false;
-  const latestDate = scored.reduce((max, x) => (x.date > max ? x.date : max), scored[0].date);
-  const anchor = new Date(latestDate + "T00:00:00Z");
-  const qStartMonth = Math.floor(anchor.getUTCMonth() / 3) * 3;
-  const currQStart = new Date(Date.UTC(anchor.getUTCFullYear(), qStartMonth, 1)).toISOString().slice(0, 10);
-  const priorQStart = new Date(Date.UTC(anchor.getUTCFullYear(), qStartMonth - 3, 1)).toISOString().slice(0, 10);
-  const yearStart = `${anchor.getUTCFullYear()}-01-01`;
-  const last4QStart = new Date(Date.UTC(anchor.getUTCFullYear(), qStartMonth - 12, 1)).toISOString().slice(0, 10);
-  const windows = {
-    "Prior Qtr": scored.filter((x) => x.date >= priorQStart && x.date < currQStart),
-    "YTD": scored.filter((x) => x.date >= yearStart),
-    "Last 4 Qtr": scored.filter((x) => x.date >= last4QStart && x.date < currQStart),
-    "All Time": scored,
-  };
+  const windows = bucketIntoWindows(scored);
+  if (!windows) return false;
   return Object.fromEntries(Object.entries(windows).map(([label, arr]) => {
-    if (arr.length === 0) return [label, { n: 0, accuracyPct: null }];
+    if (arr.length === 0) return [label, { n: 0 }];
     const hits = arr.filter((r) => r.hit === true).length;
-    return [label, { n: arr.length, accuracyPct: Math.round((hits / arr.length) * 1000) / 10 }];
+    const hitRatePct = Math.round((hits / arr.length) * 1000) / 10;
+    const baseRatePct = baseRateRegimeUnchanged(arr.map((r) => r.actualKey));
+    return [label, {
+      n: arr.length, hitRatePct, hitRateCI: wilsonCI(hits, arr.length),
+      baseRatePct, skill: skillOf(hitRatePct, baseRatePct),
+      insufficient: isInsufficientSample(arr.length),
+    }];
   }));
 }
 
@@ -130,33 +164,116 @@ function monthLabel(dateStr) {
   return new Date(dateStr + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
 }
 
-function AccuracyCard({ title, windows, showDirectional }) {
+// Shared cell renderers so the small-sample greying (item 5) and Wilson CI
+// display are consistent everywhere this page shows a hit rate, not just
+// here -- also reused by the Scorecard section below.
+function pctCell(pct, ci, insufficient) {
+  if (pct == null) return <span className="text-paper-dim">—</span>;
+  if (insufficient) {
+    return <span className="text-paper-dim/60 italic" title="n < 8 -- insufficient sample, shown but not reliable">insufficient sample</span>;
+  }
+  return (
+    <span className="num text-paper" title={ci ? `Wilson 95% CI: ${ci.low}–${ci.high}%` : undefined}>
+      {pct.toFixed(1)}%{ci ? <span className="text-paper-dim text-[9px]"> [{ci.low}–{ci.high}]</span> : null}
+    </span>
+  );
+}
+function skillCell(skill, insufficient) {
+  if (insufficient || skill == null) return <span className="text-paper-dim">—</span>;
+  const cls = skill > 0 ? "text-gain" : skill < 0 ? "text-loss" : "text-paper-dim";
+  return <span className={`num ${cls}`}>{skill > 0 ? "+" : ""}{skill.toFixed(1)}pp</span>;
+}
+
+function AccuracyCard({ title, windows, showValue, realTimeAllTime }) {
+  const windowLabels = ["Prior Qtr", "YTD", "Last 4 Qtr", "All Time"];
   return (
     <div className="card p-4 space-y-2">
-      <p className="label text-[10px]">{title}</p>
+      <div className="flex items-baseline justify-between">
+        <p className="label text-[10px]">{title}</p>
+        <p className="text-paper-dim text-[9px]">95% CI shown in brackets; overlapping 3-month windows understate true uncertainty somewhat</p>
+      </div>
       {windows === false ? (
         <p className="text-paper-dim text-[10px]">Not enough resolved periods yet.</p>
       ) : (
-        <div
-          className={`grid gap-x-2 gap-y-1 text-[10px] items-center ${showDirectional ? "grid-cols-[5.5rem_1fr_1fr]" : "grid-cols-[5.5rem_1fr]"}`}
-        >
-          <span />
-          <span className="text-paper-dim uppercase tracking-wide">{showDirectional ? "Value" : "Accuracy"}</span>
-          {showDirectional && <span className="text-paper-dim uppercase tracking-wide">Direction</span>}
-          {["Prior Qtr", "YTD", "Last 4 Qtr", "All Time"].map((label) => {
-            const w = windows[label];
-            return (
-              <Fragment key={label}>
-                <span className="text-paper-dim">{label}</span>
-                <span className="num text-paper">{w.n === 0 ? "—" : `${w.accuracyPct.toFixed(1)}% (n=${w.n})`}</span>
-                {showDirectional && (
-                  <span className="num text-paper">
-                    {w.n === 0 || w.directionalHitRate == null ? "—" : `${w.directionalHitRate.toFixed(1)}%`}
-                  </span>
+        <div className="overflow-x-auto">
+          <table className="text-[10px] w-full border-collapse">
+            <thead>
+              <tr className="text-paper-dim uppercase tracking-wide text-left">
+                <th className="pr-2 py-1 font-normal">Window</th>
+                <th className="pr-2 py-1 font-normal">n</th>
+                {showValue && <th className="pr-2 py-1 font-normal" title="Mean Absolute Error, in percentage points. Hover for MAPE.">MAE</th>}
+                <th className="pr-2 py-1 font-normal">Dead-band Hit</th>
+                <th className="pr-2 py-1 font-normal">Base</th>
+                <th className="pr-2 py-1 font-normal">Skill</th>
+                {showValue && (
+                  <>
+                    <th className="pr-2 py-1 font-normal">R2 Hit</th>
+                    <th className="pr-2 py-1 font-normal">R2 Base</th>
+                    <th className="pr-2 py-1 font-normal">R2 Skill</th>
+                  </>
                 )}
-              </Fragment>
-            );
-          })}
+              </tr>
+            </thead>
+            <tbody>
+              {windowLabels.map((label) => {
+                const w = windows[label];
+                if (!w || w.n === 0) {
+                  return (
+                    <tr key={label} className="border-t border-ink-line/50">
+                      <td className="py-1 text-paper-dim">{label}</td>
+                      <td className="py-1 text-paper-dim" colSpan={showValue ? 8 : 4}>—</td>
+                    </tr>
+                  );
+                }
+                return (
+                  <tr key={label} className="border-t border-ink-line/50">
+                    <td className="py-1 text-paper-dim">{label}</td>
+                    <td className="py-1 num text-paper">{w.n}</td>
+                    {showValue && (
+                      <td className="py-1 num text-paper" title={w.mape != null ? `MAPE: ${w.mape.toFixed(1)}% (unstable near a near-zero actual -- dividing by a near-zero value blows up the % error; MAE is the stable primary metric)` : undefined}>
+                        {w.insufficient ? <span className="text-paper-dim/60 italic">insufficient sample</span> : (w.mae != null ? `${w.mae.toFixed(2)}pp` : "—")}
+                      </td>
+                    )}
+                    <td className="py-1">{pctCell(w.hitRatePct, w.hitRateCI, w.insufficient)}</td>
+                    <td className="py-1">{w.insufficient ? <span className="text-paper-dim">—</span> : (w.baseRatePct != null ? <span className="num text-paper-dim">{w.baseRatePct.toFixed(1)}%</span> : <span className="text-paper-dim">—</span>)}</td>
+                    <td className="py-1">{skillCell(w.skill, w.insufficient)}</td>
+                    {showValue && (
+                      <>
+                        <td className="py-1">{pctCell(w.r2?.hitRatePct, w.r2?.hitRateCI, w.insufficient || w.r2?.n === 0)}</td>
+                        <td className="py-1">{w.insufficient || !w.r2?.baseRatePct ? <span className="text-paper-dim">—</span> : <span className="num text-paper-dim">{w.r2.baseRatePct.toFixed(1)}%</span>}</td>
+                        <td className="py-1">{skillCell(w.r2?.skill, w.insufficient || w.r2?.n === 0)}</td>
+                      </>
+                    )}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {/* Item 6: revised vs. real-time, All Time only -- scoped like this
+          deliberately (see get-gdp-cpi-crossover-realtime's own header
+          comment): shown side by side, never replacing the revised figures
+          above. */}
+      {realTimeAllTime && windows !== false && windows["All Time"]?.n > 0 && (
+        <div className="pt-2 border-t border-ink-line/50 text-[10px] space-y-1">
+          <p className="text-paper-dim uppercase tracking-wide">All Time — revised vs. real-time (first-release vintage)</p>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+            <span className="text-paper-dim">Revised:</span>
+            <span className="num text-paper">
+              {windows["All Time"].n === 0 ? "—" : (showValue ? `MAE ${windows["All Time"].mae?.toFixed(2)}pp, ` : "")}
+              Hit {windows["All Time"].hitRatePct?.toFixed(1)}% (n={windows["All Time"].n})
+            </span>
+            <span className="text-paper-dim">Real-time:</span>
+            <span className="num text-paper">
+              {!realTimeAllTime["All Time"] || realTimeAllTime["All Time"].n === 0 ? "— (no data)" : (
+                <>
+                  {showValue ? `MAE ${realTimeAllTime["All Time"].mae?.toFixed(2)}pp, ` : ""}
+                  Hit {realTimeAllTime["All Time"].hitRatePct?.toFixed(1)}% (n={realTimeAllTime["All Time"].n})
+                </>
+              )}
+            </span>
+          </div>
         </div>
       )}
     </div>
@@ -175,6 +292,26 @@ export default function GridModelPage() {
   // for 7 days. null until loaded; historical rows don't use this at all
   // (no historical Near-Term confidence data exists to retest against).
   const [effectiveRegimeKey, setEffectiveRegimeKey] = useState(null);
+  // Item 1 label requirement: whether effectiveRegimeKey is actually the
+  // Near-Term override (nearterm_signal_state.active && confirmed_key) or
+  // the plain structural read -- stored alongside the key itself so the
+  // forward-rows caption can say exactly which one is driving them right now.
+  const [regimeKeySource, setRegimeKeySource] = useState(null); // "structural" | "near-term" | null (not loaded yet)
+
+  // Item 6 (real-time scoring): first-release-vintage GDP/CPI crossover
+  // rows, same JC-2 convention as the near-term inflation signal validation
+  // spec -- "revised" (above) is today's current/latest-revision data,
+  // these are what was actually knowable at the time. Shown side by side,
+  // All Time only (see get-gdp-cpi-crossover-realtime's own header comment
+  // for why that's the scoped-down, honest choice here).
+  const [gdpRowsRealTime, setGdpRowsRealTime] = useState(null);
+  const [cpiRowsRealTime, setCpiRowsRealTime] = useState(null);
+
+  // Item 7 (Scorecard): additive, informational only -- none of this feeds
+  // anything else on the page or any live number.
+  const [nearTermScorecard, setNearTermScorecard] = useState(null);
+  const [mediumTermScorecard, setMediumTermScorecard] = useState(null);
+  const [spfRows, setSpfRows] = useState(null);
 
   useEffect(() => {
     Promise.all([
@@ -187,21 +324,72 @@ export default function GridModelPage() {
       })
       .catch(() => { setGdpRows([]); setCpiRows([]); });
 
-    Promise.all([
-      supabase.from("dalio_regime_analysis").select("structural_key").order("analysis_date", { ascending: false }).limit(1).maybeSingle(),
-      supabase.from("nearterm_signal_state").select("active,confirmed_key").eq("id", true).maybeSingle(),
-    ])
-      .then(([regimeRes, signalRes]) => {
-        const structuralKey = regimeRes.data?.structural_key ?? null;
-        const active = signalRes.data?.active ?? false;
-        const confirmedKey = signalRes.data?.confirmed_key ?? null;
-        setEffectiveRegimeKey(active && confirmedKey ? confirmedKey : structuralKey);
+    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/get-gdp-cpi-crossover-realtime`)
+      .then((r) => r.json())
+      .then((j) => {
+        setGdpRowsRealTime(Array.isArray(j?.gdp) ? j.gdp : []);
+        setCpiRowsRealTime(Array.isArray(j?.cpi) ? j.cpi : []);
       })
-      .catch(() => setEffectiveRegimeKey(null));
+      .catch(() => { setGdpRowsRealTime([]); setCpiRowsRealTime([]); });
+
+    // Scorecard sources -- pulled from the existing backtest tools' own raw
+    // panels (not re-derived) and the real stored SPF output.
+    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/nearterm-signal-backtest`)
+      .then((r) => r.json())
+      .then((j) => setNearTermScorecard(j?.phase0_nearTermInflationLongWindow?.results ?? []))
+      .catch(() => setNearTermScorecard([]));
+    fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/mediumterm-signal-backtest`)
+      .then((r) => r.json())
+      .then((j) => setMediumTermScorecard(j?.rawBaselineResults ?? []))
+      .catch(() => setMediumTermScorecard([]));
+    supabase.auth.getUser().then(() => {
+      // RGDP has no horizon_quarters=1 rows at all (confirmed directly --
+      // SPF's RGDP question starts at horizon 2); CPI does have horizon=1.
+      // Fetch each at its own nearest-available near-term horizon rather
+      // than assuming both share the same one.
+      Promise.all([
+        supabase.from("spf_forecasts").select("vintage_label,variable_code,horizon_quarters,value")
+          .eq("variable_code", "RGDP").eq("horizon_quarters", 2).order("vintage_label", { ascending: true }),
+        supabase.from("spf_forecasts").select("vintage_label,variable_code,horizon_quarters,value")
+          .eq("variable_code", "CPI").eq("horizon_quarters", 1).order("vintage_label", { ascending: true }),
+      ]).then(([rgdpRes, cpiRes]) => setSpfRows([...(rgdpRes.data ?? []), ...(cpiRes.data ?? [])]));
+    });
+
+    // Root cause (investigated before this fix, not assumed): both
+    // dalio_regime_analysis and nearterm_signal_state have a correct
+    // `to authenticated using (true)` _read policy -- RLS itself isn't
+    // misconfigured. The actual bug is a client-side auth-timing race: this
+    // effect fired these two supabase.from(...) reads immediately on mount,
+    // with no guard for the Supabase client's session hydration (which is
+    // asynchronous) -- so on a typical first load the request can go out
+    // before the auth header attaches, RLS then (correctly, for an
+    // effectively-anon request) returns zero rows, and effectiveRegimeKey
+    // falls back to null forever (this effect has no deps to retry on).
+    // app/macro/page.jsx already guards its own data fetch the same way
+    // (supabase.auth.getUser().then(...)) -- this page just hadn't matched
+    // that established pattern.
+    supabase.auth.getUser().then(() => {
+      Promise.all([
+        supabase.from("dalio_regime_analysis").select("structural_key").order("analysis_date", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("nearterm_signal_state").select("active,confirmed_key").eq("id", true).maybeSingle(),
+      ])
+        .then(([regimeRes, signalRes]) => {
+          const structuralKey = regimeRes.data?.structural_key ?? null;
+          const active = signalRes.data?.active ?? false;
+          const confirmedKey = signalRes.data?.confirmed_key ?? null;
+          const isOverride = !!(active && confirmedKey);
+          setEffectiveRegimeKey(isOverride ? confirmedKey : structuralKey);
+          setRegimeKeySource(isOverride ? "near-term" : "structural");
+        })
+        .catch(() => { setEffectiveRegimeKey(null); setRegimeKeySource(null); });
+    });
   }, []);
 
   const gdpRecon = useMemo(() => (gdpRows ? buildSeriesReconstruction(gdpRows, GROWTH_MIN_GAP, 3, 3, 4) : []), [gdpRows]);
   const cpiRecon = useMemo(() => (cpiRows ? buildSeriesReconstruction(cpiRows, CPI_MIN_GAP, 3, 1, 12) : []), [cpiRows]);
+  // Item 6: same reconstruction, first-release-vintage source.
+  const gdpReconRealTime = useMemo(() => (gdpRowsRealTime ? buildSeriesReconstruction(gdpRowsRealTime, GROWTH_MIN_GAP, 3, 3, 0) : []), [gdpRowsRealTime]);
+  const cpiReconRealTime = useMemo(() => (cpiRowsRealTime ? buildSeriesReconstruction(cpiRowsRealTime, CPI_MIN_GAP, 3, 1, 0) : []), [cpiRowsRealTime]);
 
   // Joint regime reconstruction. Both "actual" and "forecast" are lookups
   // into ONE shared chronological classification of every quarter
@@ -277,7 +465,23 @@ export default function GridModelPage() {
         actualKey = quarterRegime.get(targetDate) ?? null;
         hit = forecastKey != null && actualKey != null ? forecastKey === actualKey : null;
       }
-      out.push({ date: targetDate, forecastKey, actualKey, hit, forward: false });
+      // Root-cause fix (item 1, Scott's /macro/grid bug report): when this
+      // quarter's own target hasn't resolved yet (actualKey null), this row
+      // IS today's live forward call for that date -- the one slot where
+      // effectiveRegimeKey's near-term override (same precedence
+      // update-regime-portfolio-targets uses) should apply, not the frozen
+      // structural-only snapshot. Every other row here is a genuinely
+      // historical issue date, where the structural-only quarterRegime
+      // classification correctly reflects "what Ratiobo said AT THE TIME."
+      // Previously this row (always exactly the first forward quarter,
+      // since only the single most-recent g's target reaches into
+      // unresolved territory) silently occupied that date in `out` with a
+      // structural-only forecastKey, which then blocked the dedicated
+      // forward loop below from ever reaching it (its own de-dup check
+      // skips any date already present) -- every forward quarter showed
+      // the same stale structural classification instead of just this one.
+      const liveForecastKey = actualKey === null ? (effectiveRegimeKey ?? forecastKey) : forecastKey;
+      out.push({ date: targetDate, forecastKey: liveForecastKey, actualKey, hit, forward: actualKey === null });
     }
 
     // Forward Q+1..Q+4: prefer effectiveRegimeKey (structural + Near-Term
@@ -316,9 +520,34 @@ export default function GridModelPage() {
     return cols;
   }, [cpiRecon]);
 
-  const gdpWindows = useMemo(() => summarizeValueWindows(gdpRecon.filter((r) => r.actual != null && r.valueAcc != null)), [gdpRecon]);
-  const cpiWindows = useMemo(() => summarizeValueWindows(cpiRecon.filter((r) => r.actual != null && r.valueAcc != null)), [cpiRecon]);
+  const gdpWindows = useMemo(() => summarizeValueWindows(gdpRecon.filter((r) => r.actual != null && r.valueAcc != null), GROWTH_MIN_GAP), [gdpRecon]);
+  const cpiWindows = useMemo(() => summarizeValueWindows(cpiRecon.filter((r) => r.actual != null && r.valueAcc != null), CPI_MIN_GAP), [cpiRecon]);
   const regimeWindows = useMemo(() => summarizeHitWindows(regimeRecon.filter((r) => r.hit !== null)), [regimeRecon]);
+  // Item 6: real-time (first-release vintage) All Time figures, same
+  // methodology, reused via the same summarizer rather than re-derived.
+  const gdpWindowsRealTime = useMemo(() => summarizeValueWindows(gdpReconRealTime.filter((r) => r.actual != null && r.valueAcc != null), GROWTH_MIN_GAP), [gdpReconRealTime]);
+  const cpiWindowsRealTime = useMemo(() => summarizeValueWindows(cpiReconRealTime.filter((r) => r.actual != null && r.valueAcc != null), CPI_MIN_GAP), [cpiReconRealTime]);
+
+  // Item 7 (Scorecard): both composites' real stored call histories, scored
+  // against the SAME persistence benchmark/rules as everything else on this
+  // page -- additive/informational only, changes nothing else.
+  const nearTermScore = useMemo(() => scoreCallBasedSeries(nearTermScorecard ?? [], CPI_MIN_GAP), [nearTermScorecard]);
+  const mediumTermScore = useMemo(() => scoreCallBasedSeries(mediumTermScorecard ?? [], CPI_MIN_GAP), [mediumTermScorecard]);
+  // SPF: NOT scored numerically -- SPF's RGDP/CPI variables are quarter-
+  // over-quarter ANNUALIZED rates, not YoY (confirmed: 2026-Q3's 1-quarter-
+  // ahead CPI consensus reads 6.1%, far above our own YoY readings this
+  // whole session -- consistent with QoQ-annualized, not YoY). This is the
+  // SAME unit mismatch already logged as an open, unfixed follow-up
+  // elsewhere in this repo's memory -- computing a hit-rate/MAE here would
+  // silently repeat that bug dressed up as a real metric, so these are
+  // shown as reference values only, with an explicit caveat, not scored.
+  const spfLatest = useMemo(() => {
+    if (!spfRows?.length) return null;
+    const byVar = { RGDP: [], CPI: [] };
+    for (const r of spfRows) if (byVar[r.variable_code]) byVar[r.variable_code].push(r);
+    const lastN = (arr, n) => arr.slice(-n);
+    return { RGDP: lastN(byVar.RGDP, 4), CPI: lastN(byVar.CPI, 4) };
+  }, [spfRows]);
 
   const loading = gdpRows === null || cpiRows === null;
 
@@ -351,15 +580,38 @@ export default function GridModelPage() {
         <div className="h-64 flex items-center justify-center text-paper-dim text-sm">Loading…</div>
       ) : (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-4">
             <AccuracyCard title="Regime Forecast Accuracy" windows={regimeWindows} />
-            <AccuracyCard title="GDP YoY Forecast Accuracy" windows={gdpWindows} showDirectional />
-            <AccuracyCard title="CPI YoY Forecast Accuracy" windows={cpiWindows} showDirectional />
+            <AccuracyCard title="GDP YoY Forecast Accuracy" windows={gdpWindows} showValue realTimeAllTime={gdpWindowsRealTime} />
+            <AccuracyCard title="CPI YoY Forecast Accuracy" windows={cpiWindows} showValue realTimeAllTime={cpiWindowsRealTime} />
           </div>
 
           <div className="card p-4">
-            <div className="flex items-center justify-between mb-3">
-              <p className="label text-[10px]">24 months history &middot; 12 months forward (italic = Ratiobo forward projection, flat-forecast design)</p>
+            <div className="flex items-center justify-between mb-3 flex-wrap gap-y-1">
+              <div>
+                <p className="label text-[10px]">24 months history &middot; 12 months forward (italic = Ratiobo forward projection, flat-forecast design)</p>
+                {regimeKeySource && (
+                  <p className="text-[10px] text-paper-dim mt-0.5">
+                    Forward Regime (Ratiobo) is driven by:{" "}
+                    {regimeKeySource === "near-term" ? (
+                      <>
+                        <span className="text-brass-soft">near-term override</span> (
+                        <a
+                          href="https://github.com/scottjanko0531/ratiobo/blob/main/docs/specs/nearterm-inflation-signal-validation.md"
+                          target="_blank" rel="noopener noreferrer"
+                          className="underline hover:text-brass-soft transition-colors"
+                        >
+                          unvalidated, see validation spec
+                        </a>
+                        )
+                      </>
+                    ) : (
+                      "structural"
+                    )}{" "}
+                    — same precedence <code>update-regime-portfolio-targets</code> uses for the live regime-driven portfolios.
+                  </p>
+                )}
+              </div>
               <div className="flex items-center gap-4 text-[10px] text-paper-dim">
                 {Object.entries(GRID_LETTER).map(([key, letter]) => (
                   <span key={key} className="flex items-center gap-1">
@@ -382,11 +634,11 @@ export default function GridModelPage() {
               <div className="shrink-0 w-32">
                 <div className={ROW_H} />
                 <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`}>Regime (Actual)</div>
-                <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`}>Regime (Ratiobo)</div>
+                <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`} title="No-change benchmark (persistence)">Regime (No-change)</div>
                 <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`}>Real GDP YoY (Actual)</div>
-                <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`}>Real GDP YoY (Ratiobo)</div>
+                <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`} title="No-change benchmark (persistence)">Real GDP YoY (No-change)</div>
                 <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`}>CPI YoY (Actual)</div>
-                <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`}>CPI YoY (Ratiobo)</div>
+                <div className={`${ROW_H} px-2 flex items-center text-[10px] text-paper-dim border-b border-ink-line/50`} title="No-change benchmark (persistence)">CPI YoY (No-change)</div>
               </div>
               <div className="overflow-x-auto flex-1">
                 <div className="grid" style={{ gridTemplateColumns: `repeat(${columns.length}, 3.75rem)` }}>
@@ -456,9 +708,12 @@ export default function GridModelPage() {
             </div>
           </div>
 
+          <p className="text-paper-dim text-[10px] -mb-1">
+            <strong className="text-paper">No-change benchmark (persistence):</strong> this forecast is today&rsquo;s value/regime carried forward by design — it is not a model, it&rsquo;s the honest zero-information baseline.
+          </p>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div className="card p-4">
-              <p className="label text-[10px] mb-3">Real GDP YoY — Actual vs Ratiobo Forecast</p>
+              <p className="label text-[10px] mb-3">Real GDP YoY — Actual vs. No-change benchmark (persistence)</p>
               <ResponsiveContainer width="100%" height={220}>
                 <ComposedChart data={gdpChartData} margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="#2A3240" strokeDasharray="3 3" vertical={false} />
@@ -471,12 +726,12 @@ export default function GridModelPage() {
                     formatter={(value, name) => [value == null ? "—" : `${Number(value).toFixed(2)}%`, name]}
                   />
                   <Line type="monotone" dataKey="actual" name="Actual" stroke="#7C9CBF" strokeWidth={2} dot={false} connectNulls />
-                  <Line type="monotone" dataKey="forecast" name="Ratiobo Forecast" stroke="#C9A227" strokeWidth={1.5} strokeDasharray="5 3" dot={false} connectNulls />
+                  <Line type="monotone" dataKey="forecast" name="No-change benchmark" stroke="#C9A227" strokeWidth={1.5} strokeDasharray="5 3" dot={false} connectNulls />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
             <div className="card p-4">
-              <p className="label text-[10px] mb-3">CPI YoY — Actual vs Ratiobo Forecast</p>
+              <p className="label text-[10px] mb-3">CPI YoY — Actual vs. No-change benchmark (persistence)</p>
               <ResponsiveContainer width="100%" height={220}>
                 <ComposedChart data={cpiChartData} margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
                   <CartesianGrid stroke="#2A3240" strokeDasharray="3 3" vertical={false} />
@@ -489,9 +744,72 @@ export default function GridModelPage() {
                     formatter={(value, name) => [value == null ? "—" : `${Number(value).toFixed(2)}%`, name]}
                   />
                   <Line type="monotone" dataKey="actual" name="Actual" stroke="#7C9CBF" strokeWidth={2} dot={false} connectNulls />
-                  <Line type="monotone" dataKey="forecast" name="Ratiobo Forecast" stroke="#C9A227" strokeWidth={1.5} strokeDasharray="5 3" dot={false} connectNulls />
+                  <Line type="monotone" dataKey="forecast" name="No-change benchmark" stroke="#C9A227" strokeWidth={1.5} strokeDasharray="5 3" dot={false} connectNulls />
                 </ComposedChart>
               </ResponsiveContainer>
+            </div>
+          </div>
+
+          {/* Item 7: Scorecard -- report-only, additive. Scores each series
+              against the SAME persistence benchmark and rules as the rest
+              of this page; changes nothing else it drives live. */}
+          <div className="card p-4 space-y-3">
+            <div>
+              <p className="label text-[10px]">Scorecard — other inflation/growth signals, same rules</p>
+              <p className="text-paper-dim text-[9px] mt-0.5">Purely informational. Doesn&rsquo;t change what drives any live number elsewhere on this page or in the app.</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="text-[10px] w-full border-collapse">
+                <thead>
+                  <tr className="text-paper-dim uppercase tracking-wide text-left">
+                    <th className="pr-2 py-1 font-normal">Signal</th>
+                    <th className="pr-2 py-1 font-normal">n</th>
+                    <th className="pr-2 py-1 font-normal" title="Mean Absolute Error, pp">MAE</th>
+                    <th className="pr-2 py-1 font-normal">Dead-band Hit</th>
+                    <th className="pr-2 py-1 font-normal">Base</th>
+                    <th className="pr-2 py-1 font-normal">Skill</th>
+                    <th className="pr-2 py-1 font-normal">R2 Hit</th>
+                    <th className="pr-2 py-1 font-normal">R2 Skill</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { label: "Near-term composite (3mo-ahead CPI)", s: nearTermScore },
+                    { label: "Medium-term composite (12mo-ahead CPI)", s: mediumTermScore },
+                  ].map(({ label, s }) => (
+                    <tr key={label} className="border-t border-ink-line/50">
+                      <td className="py-1 text-paper-dim">{label}</td>
+                      <td className="py-1 num text-paper">{s.n}</td>
+                      <td className="py-1 num text-paper">{s.insufficient ? <span className="text-paper-dim/60 italic">insufficient sample</span> : (s.mae != null ? `${s.mae.toFixed(2)}pp` : "—")}</td>
+                      <td className="py-1">{pctCell(s.hitRatePct, s.hitRateCI, s.insufficient)}</td>
+                      <td className="py-1">{s.insufficient || s.baseRatePct == null ? <span className="text-paper-dim">—</span> : <span className="num text-paper-dim">{s.baseRatePct.toFixed(1)}%</span>}</td>
+                      <td className="py-1">{skillCell(s.skill, s.insufficient)}</td>
+                      <td className="py-1">{pctCell(s.r2?.hitRatePct, s.r2?.hitRateCI, s.insufficient || s.r2?.n === 0)}</td>
+                      <td className="py-1">{skillCell(s.r2?.skill, s.insufficient || s.r2?.n === 0)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="pt-2 border-t border-ink-line/50 text-[10px] space-y-1">
+              <p className="text-paper-dim uppercase tracking-wide">SPF consensus (near-term) — reference only, not scored</p>
+              <p className="text-paper-dim text-[9px]">
+                SPF&rsquo;s RGDP/CPI variables are quarter-over-quarter <strong>annualized</strong> rates, not YoY — not unit-matched to the YoY actuals scored above (a known, separately-logged mismatch). Shown for reference, not scored. RGDP has no 1-quarter-ahead horizon in the stored data (confirmed, not assumed) — shown at 2-quarter-ahead instead; CPI is 1-quarter-ahead.
+              </p>
+              {!spfLatest ? (
+                <p className="text-paper-dim text-[10px]">Loading…</p>
+              ) : (
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1">
+                  {["RGDP", "CPI"].map((code) => (
+                    <div key={code}>
+                      <span className="text-paper-dim">{code === "RGDP" ? "Real GDP (QoQ ann., 2Q-ahead)" : "CPI (QoQ ann., 1Q-ahead)"}: </span>
+                      <span className="num text-paper">
+                        {spfLatest[code].length === 0 ? "—" : spfLatest[code].map((r) => `${r.vintage_label}: ${Number(r.value).toFixed(1)}%`).join(" · ")}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
