@@ -70,6 +70,15 @@ const SOVEREIGN_RISK_NAMES = [
   "Stock/Bond Correlation (90d)",
 ];
 
+// PPIFIS-becomes-display-series decision (growth-inflation-indicator-gaps-
+// decisions.md): "PPI (YoY)" (PPIACO) is now composite-input-only -- the
+// near-term composite, lib/simulatorKeys.js, and the war-game baseline all
+// still read it by this exact name, unchanged, but it's no longer meant to
+// be its own visible tile now that "PPI Final Demand (SA)" renders as the
+// user-facing headline "PPI (YoY)" tile instead (see the display-name
+// override in the Layer grid below).
+const HIDDEN_FROM_GRID_NAMES = ["PPI (YoY)"];
+
 const KEY_LABEL = Object.fromEntries(SIMULATOR_KEYS.map((s) => [s.key, s.label]));
 
 const STATUS_STYLE = {
@@ -634,7 +643,11 @@ function MacroSummary({ indicators, bigCycleArmedCount }) {
   const gdp        = get("Real GDP Growth");
   const cpi        = get("CPI (YoY)");
   const coreCpi    = get("Core CPI (YoY)");
-  const ppi        = get("PPI (YoY)");
+  // PPIFIS-becomes-display-series decision (growth-inflation-indicator-gaps-
+  // decisions.md): the headline display reads "PPI Final Demand (SA)", NOT
+  // the "PPI (YoY)" row the near-term composite/war-game baseline still
+  // read -- this is a display-only repoint, never touch that other row.
+  const ppi        = get("PPI Final Demand (SA)");
   const breakeven  = get("10Y Breakeven Inflation");
   const gdp3yAvg   = get("GDP Growth (4Q Avg)") ?? 0;
   const gdpFastVal = get("GDP Growth (2Q Avg)");
@@ -730,7 +743,7 @@ function MacroSummary({ indicators, bigCycleArmedCount }) {
   // ── Momentum helpers ──
   const prevGdp = getPrev("Real GDP Growth");
   const prevCpi = getPrev("CPI (YoY)");
-  const prevPpi = getPrev("PPI (YoY)");
+  const prevPpi = getPrev("PPI Final Demand (SA)");
   const prevLei = getPrev("Conference Board LEI");
   const prevBe  = getPrev("10Y Breakeven Inflation");
   const trendTag = (curr, prev, up = "↑", dn = "↓") =>
@@ -857,7 +870,7 @@ function MacroSummary({ indicators, bigCycleArmedCount }) {
         const SIGNALS = [
           { short: "GDP",    name: "Real GDP Growth",        current: gdp,       prev: prevGdp, dim: "growth",    fmt: v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%` },
           { short: "CPI",    name: "CPI (YoY)",               current: cpi,       prev: prevCpi, dim: "inflation", fmt: v => `${v.toFixed(1)}%` },
-          { short: "PPI",    name: "PPI (YoY)",               current: ppi,       prev: prevPpi, dim: "inflation", fmt: v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%` },
+          { short: "PPI",    name: "PPI Final Demand (SA)",   current: ppi,       prev: prevPpi, dim: "inflation", fmt: v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%` },
           { short: "10Y BE", name: "10Y Breakeven Inflation", current: breakeven, prev: prevBe,  dim: "inflation", fmt: v => `${v.toFixed(2)}%` },
           { short: "LEI",    name: "Conference Board LEI",    current: lei,       prev: prevLei, dim: "growth",    fmt: v => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%` },
         ].filter(s => s.current != null && s.prev != null).map(s => {
@@ -7946,7 +7959,7 @@ export default function MacroDashboard() {
   }
 
   const byLayer = [1, 2, 3, 4, 5].reduce((acc, l) => {
-    acc[l] = (indicators ?? []).filter((i) => i.layer === l && !SOVEREIGN_RISK_NAMES.includes(i.name));
+    acc[l] = (indicators ?? []).filter((i) => i.layer === l && !SOVEREIGN_RISK_NAMES.includes(i.name) && !HIDDEN_FROM_GRID_NAMES.includes(i.name));
     return acc;
   }, {});
   const sovereignRiskIndicators = (indicators ?? [])
@@ -8076,7 +8089,13 @@ export default function MacroDashboard() {
                   {byLayer[layer].map((ind) => (
                     <IndicatorCard
                       key={ind.id}
-                      ind={ind}
+                      // Display-only label override: "PPI Final Demand (SA)"
+                      // renders under the user-facing "PPI (YoY)" label --
+                      // onClick/onSave below still key off the REAL ind.name
+                      // ("PPI Final Demand (SA)"), only the rendered heading
+                      // changes. The underlying row's own name/id/fred
+                      // series are untouched.
+                      ind={ind.name === "PPI Final Demand (SA)" ? { ...ind, name: "PPI (YoY)" } : ind}
                       onSave={fetchIndicators}
                       note={
                         ind.name === "DBC Commodity Index"
@@ -8089,7 +8108,7 @@ export default function MacroDashboard() {
                           : ind.name === "Consumer Inflation Expectations" ? () => setConsumerExpOpen(true)
                           : ind.name === "Gold Price (3M Avg)" ? () => setGoldPriceOpen(true)
                           : ind.name === "Central Bank Gold Purchases (4Q, tonnes)" ? () => setCbGoldOpen(true)
-                          : ind.name === "PPI (YoY)" ? () => setPpiDrawerOpen(true)
+                          : ind.name === "PPI All Commodities (legacy)" ? () => setPpiDrawerOpen(true)
                           : ind.name === "Conference Board LEI" ? () => setLeiDrawerOpen(true)
                           : ind.name === "30Y Treasury Yield" ? () => setT30DrawerOpen(true)
                           : ind.name === "DXY" ? () => setDxyDrawerOpen(true)
@@ -8190,10 +8209,15 @@ export default function MacroDashboard() {
         onClose={() => setCbGoldOpen(false)}
         ind={indicators?.find((i) => i.name === "Central Bank Gold Purchases (4Q, tonnes)")}
       />
+      {/* Stays the All-Commodities/PPIACO legacy drawer (get-ppi-history's own
+          full history is PPIACO, 1913-present) -- only opened from the
+          "PPI All Commodities (legacy)" tile now; the new PPIFIS-backed
+          headline tile has no drawer, so its own value is never shown under
+          this drawer's "All Commodities (FRED PPIACO)" label. */}
       <PpiDrawer
         open={ppiDrawerOpen}
         onClose={() => setPpiDrawerOpen(false)}
-        currentValue={indicators?.find((i) => i.name === "PPI (YoY)")?.current_value}
+        currentValue={indicators?.find((i) => i.name === "PPI All Commodities (legacy)")?.current_value}
       />
       <LeiDrawer
         open={leiDrawerOpen}

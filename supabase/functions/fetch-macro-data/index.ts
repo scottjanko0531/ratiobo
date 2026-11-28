@@ -688,6 +688,14 @@ const INDICATORS: Indicator[] = [
     series: "INDPRO", type: "yoy_monthly",
     statusFn: v => v >= 1 ? "healthy" : v >= -1 ? "watch" : "danger",
   },
+  // PPIFIS-becomes-display-series decision (growth-inflation-indicator-gaps-
+  // decisions.md): this row is BYTE-FOR-BYTE UNCHANGED on purpose -- it is
+  // the composite's actual numeric input (the near-term composite, Core
+  // simulatorKeys.js lookup, and the war-game's ppi_yoy baseline all read
+  // THIS row by this exact name). Hidden from the Macro page's visible grid
+  // now (app/macro/page.jsx) since "PPI Final Demand (SA)" below is what
+  // renders as the user-facing "PPI (YoY)" tile instead -- do not repoint
+  // this row's fred_series_id/series, and do not rename it.
   {
     name: "PPI (YoY)", layer: 3, layer_name: "Business Cycle",
     description: "Producer price inflation — upstream inflation pipeline",
@@ -696,21 +704,28 @@ const INDICATORS: Indicator[] = [
     statusFn: v => v >= 0 && v <= 3 ? "healthy" : v <= 6 ? "watch" : "danger",
   },
   // PPI series investigation, Step 1 (docs/specs/growth-inflation-indicator-
-  // gaps-decisions.md). Two NEW, additive rows, parallel to "PPI (YoY)"
-  // above (which is untouched -- still PPIACO, still feeds every live
-  // composite/threshold exactly as before). Not read by any composite,
-  // threshold, or the war-game baseline yet -- display/backtest infra only,
-  // pending Scott's go-ahead on the shadow-comparison report.
+  // gaps-decisions.md). Two additive rows, parallel to "PPI (YoY)" above,
+  // which stays byte-for-byte UNTOUCHED (still PPIACO, still the row every
+  // composite/threshold/the war-game baseline reads by that exact name --
+  // see the "PPIFIS becomes the DISPLAY series only" decision, logged in
+  // the same decisions file: the Macro page's headline tile now reads
+  // "PPI Final Demand (SA)" below under the user-facing label "PPI (YoY)",
+  // but nothing anywhere else was repointed to this row).
   {
     name: "PPI Final Demand (SA)", layer: 3, layer_name: "Business Cycle",
-    description: "Producer price inflation — real headline Final Demand aggregate (FRED PPIFIS, SA; NOT yet scored or used by any live composite)",
+    description: "Producer price inflation — real headline Final Demand aggregate (FRED PPIFIS, SA). Displayed as the Macro page's headline \"PPI (YoY)\" tile; NOT read by the near-term composite, any threshold, or the war-game baseline -- those all still read the separate \"PPI (YoY)\" row above (PPIACO), unchanged.",
     fred_series_id: "PPIFIS", unit: "%", data_source: "fred", sort_order: 406,
     series: "PPIFIS", type: "yoy_monthly_with_3m",
-    statusFn: v => v >= 0 && v <= 3 ? "healthy" : v <= 6 ? "watch" : "danger",
+    // Step 2's percentile-matched recalibration (growth-inflation-indicator-
+    // gaps-decisions.md): old statusFn bands (0/3/6) mapped to their own
+    // percentile within PPIACO's 2010-2026 history, then matched to the
+    // same percentile of PPIFIS-spliced's history over the identical
+    // window -- 0->1.67, 3->2.69, 6->3.44.
+    statusFn: v => v >= 1.67 && v <= 2.69 ? "healthy" : v <= 3.44 ? "watch" : "danger",
   },
   {
     name: "PPI All Commodities (legacy)", layer: 3, layer_name: "Business Cycle",
-    description: "Producer price inflation — all-commodities index (FRED PPIACO, NSA); comparison duplicate of the live \"PPI (YoY)\" row above, for when/if that row's underlying series changes",
+    description: "Producer price inflation — all-commodities index (FRED PPIACO, NSA); same series/scale as the original \"PPI (YoY)\" row, displayed as its own tile now that the headline tile above shows PPI Final Demand instead. Original (not recalibrated) thresholds -- same series, no scale change.",
     fred_series_id: "PPIACO", unit: "%", data_source: "fred", sort_order: 407,
     series: "PPIACO", type: "yoy_monthly_with_3m",
     statusFn: v => v >= 0 && v <= 3 ? "healthy" : v <= 6 ? "watch" : "danger",

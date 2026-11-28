@@ -1428,6 +1428,41 @@ The real live mechanism by which the near-term composite's PPI weight reaches ac
 
 All 4 commits in place (`PPI series investigation Step 1/2/3/4`, each separately). Migration applied + RLS confirmed 0 rows. `ppi_final_demand_spliced_history` populated (943 rows). Full suite: 67 files / 1082 tests (unchanged since Step 3 — Step 4 only touched a Deno edge function, no vitest-covered code). `fetch-macro-data`, `get-regime-analysis`, `ingest-ppi-final-demand-splice`, and `nearterm-signal-backtest` all deployed and confirmed running (the latter invoked directly, output inspected above). **Nothing in Steps 1-4 changed any live regime output, portfolio target/tilt, or the war-game's active model version** — confirmed by construction (new additive rows/tables/functions in Steps 1/2/4; Step 3's only live-code change is a proven byte-identical constant extraction). Step 5 (wiring PPIFIS into the live composite, the war-game v3.1-live work) has not been started and awaits Scott's explicit go-ahead on this report.
 
-## Build status (Step 1 only, so far)
+---
 
-Migration applied directly (`ppi_final_demand_spliced_history`, RLS confirmed 0 rows). `fetch-macro-data` and the new `ingest-ppi-final-demand-splice` function both deployed via the local Supabase CLI (file content never read into the assistant's own context — the 3970-line `fetch-macro-data/index.ts` would have cost ~400K+ tokens to inline; CLI deploy reads straight from the working tree). `ingest-ppi-final-demand-splice` invoked once, populated 943 rows. Nothing in this step touches any existing composite, threshold, or consumer — confirmed by construction (new config rows, new table, new function; zero lines changed in any existing indicator/composite/threshold definition).
+# PPIFIS becomes the display series only (Scott, 2026-11-28)
+
+Follow-up decision after reviewing Steps 1-4: switch the Macro page's headline PPI tile to display PPIFIS data, WITHOUT touching the near-term composite's actual numeric input in any way. The explicit hard rule: do not repoint the composite's own lookup — it must keep reading the "PPI (YoY)" row (PPIACO) by the exact same name-based lookup it already uses.
+
+## Design, as specified, exactly as wired
+
+- **"PPI (YoY)" `macro_indicators` row**: byte-for-byte untouched. `fred_series_id`/`series` still `PPIACO`. The near-term composite (`lib/simulatorKeys.js`, `fetch-macro-data`'s `NEARTERM_I`, `get-regime-analysis`'s `NEARTERM_I`, all three now reading the shared `NEARTERM_PPI_WEIGHT`/`NEARTERM_PPI_PP3M_THRESHOLD` constants from Step 3) and `lib/data/scenarioBaselineLogic.js`'s `ppi_yoy` war-game baseline mapping all still look this row up by the literal name `"PPI (YoY)"` — confirmed by not editing a single line of any of those files in this task.
+- **"PPI Final Demand (SA)" row's `statusFn`**: recalibrated to Step 2's percentile-matched bands — `v >= 1.67 && v <= 2.69 ? "healthy" : v <= 3.44 ? "watch" : "danger"` (was the placeholder 0/3/6 copy from Step 1).
+- **"PPI All Commodities (legacy)" row's `statusFn`**: unchanged (still the original 0/3/6 — same series/scale as before, no recalibration needed).
+- **`app/macro/page.jsx` display wiring** (the only functional frontend change):
+  - `MacroSummary`'s `ppi`/`prevPpi` now read `get("PPI Final Demand (SA)")`/`getPrev("PPI Final Demand (SA)")` (was `"PPI (YoY)"`). The Momentum Signals panel's PPI entry's `name` field (used only for the vintage/freshness lookup, not the visible `short: "PPI"` label) updated to match, so the freshness badge pulls from the right row.
+  - New `HIDDEN_FROM_GRID_NAMES = ["PPI (YoY)"]`, same mechanism as the existing `SOVEREIGN_RISK_NAMES` filter, hides the raw composite-input row from the generic Layer-grid display (it's no longer meant to be its own visible tile).
+  - The Layer grid gives "PPI Final Demand (SA)" a display-only name override (`{ ...ind, name: "PPI (YoY)" }`) so its card renders under the user-facing "PPI (YoY)" heading — `onClick`/`onSave` logic still keys off the real underlying `ind` (manual-edit writes still target the real PPIFIS row by its real id). "PPI All Commodities (legacy)" renders normally under its own real name, untouched.
+  - **Judgment call on the full-history drawer, flagged rather than guessed silently**: the existing `PpiDrawer`/`get-ppi-history` full-history chart is 100% PPIACO-sourced (confirmed in Task 4) and already self-labels as such ("All Commodities · Monthly (FRED PPIACO)"). Repointing the new PPIFIS-backed headline tile to open that same drawer would show a user a chart that contradicts the tile's own number/label — a real inconsistency, not a cosmetic one. Resolved by keeping the drawer exclusively attached to the "PPI All Commodities (legacy)" tile (`onClick`/`currentValue` repointed to that row) and giving the new headline tile no drawer at all, rather than building a second, PPIFIS-sourced history chart (out of scope for a "display series" wiring task). The drawer's own 2 inline color-band spots (current-value header, historical table rows) are therefore left at their ORIGINAL 0/3 bands, unrecalibrated — correct, since they still only ever display PPIACO-scale numbers. If Scott wants a proper PPIFIS-history drill-down, that's a separate, explicitly-scoped follow-up.
+
+## Regression proof (required, not just asserted)
+
+Extended `tests/nearTermPpiSignalDrift.test.ts` (now 23 tests, was 16) with a new describe block proving the composite/baseline lookups are unchanged:
+- `lib/simulatorKeys.js`'s `NEARTERM_INFL_SIGNALS` PPI entry's `name` field is still `"PPI (YoY)"` (distinct from its `label`, `"PPI Trend"`, which is just a display string).
+- `lib/data/scenarioBaselineLogic.js`'s `MACRO_INDICATOR_MAP.ppi_yoy.name` is still `"PPI (YoY)"`.
+- Both Deno files' `NEARTERM_I` PPI entry still key on the literal `name: "PPI (YoY)"` string (already covered by Step 3's own `SHARED_CONST_REFERENCE` regex, made explicit here).
+- `fetch-macro-data`'s `"PPI (YoY)"` `macro_indicators` row config itself still has `fred_series_id: "PPIACO"` (a direct regex-extracted check against the row's own config, not just the composite's lookup key).
+- Positive checks (the actual display switch happened): `app/macro/page.jsx`'s `MacroSummary` reads `"PPI Final Demand (SA)"`, the grid hides/relabels correctly, the drawer repoints to the legacy row.
+
+`app/macro/page.jsx` (Next.js page component, module-scope hooks/Supabase usage) and the two Deno files can't be imported directly into vitest — same constraint as Step 3, so these are static source-text checks (`readFileSync` + exact-string/regex match against the committed source), not executed-code checks. Consistent with this file's own established convention for this exact limitation.
+
+## Verification
+
+- Full suite: 67 files / 1089 tests (was 1082 — +7 new tests, all in the extended drift-test file; nothing else changed).
+- RLS: 0 rows (no new tables this task).
+- Deployed `fetch-macro-data` via the local Supabase CLI, then manually triggered it once (`curl -X POST .../functions/v1/fetch-macro-data` with the anon-key bearer token, per `config.toml`'s `verify_jwt=true` pin for this function) rather than waiting for the 06:00 UTC cron. Confirmed via direct SQL: "PPI (YoY)" = 12.79% (danger, unchanged bands), "PPI All Commodities (legacy)" = 12.79% (danger, same series/bands, matches), "PPI Final Demand (SA)" = 6.524% (danger under the recalibrated 1.67/2.69/3.44 bands — correctly different scale, correctly still flagged "danger" since 6.52 is well above the new 3.44 danger threshold too).
+- Browser-tested against the local dev server (production hasn't been pushed with this change yet) at `/macro`, logged in: headline "PPI (YoY)" tile shows 6.52%/DANGER with the PPIFIS description text, no drawer chevron. "PPI All Commodities (legacy)" tile shows 12.79%/DANGER with its own chevron; clicking it opens "PPI History / All Commodities · Monthly (FRED PPIACO)" showing 12.79% — correctly isolated, no scale mismatch. The Momentum Signals panel's "PPI" badge shows +6.5%/Oct 2026 (PPIFIS data and vintage, correctly paired). Confirmed separately at `/war-game`: the baseline table's "PPI (YoY)" row still shows 12.8% (PPIACO, unchanged) — direct proof the war-game baseline was not touched by this task.
+
+## Build status
+
+Both deliverables from this follow-up committed separately: the display-series wiring change, and (next) the scoping doc. Push held, same as every other PPI-work commit today — Scott/the coordinator will handle it after independent verification.
