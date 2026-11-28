@@ -1379,6 +1379,55 @@ Correction on the stated precedent: Scott's instruction described this as "the s
 - **Full suite**: 67 files / 1082 tests (was 66/1066 before this session's Phase 6c + this Step 3 — +1 file/+16 tests is exactly this new drift test; everything else held steady, confirming no regression).
 - Deployed both `fetch-macro-data` and `get-regime-analysis` via the local Supabase CLI (clean deploy on both — confirms the new shared-module import resolves correctly in the real Deno bundler, not just locally). This is the one place in Step 3 where live-running CODE changed — but the change is a pure constant-extraction with values proven identical by the drift test above, so the composite's actual output is unchanged (0.20 weight, ±1.0pp threshold, same as before this refactor).
 
+## Step 4 — shadow comparison (committed; this is the report Scott is waiting on)
+
+Reused `nearterm-signal-backtest` directly rather than building new parallel infrastructure — added two new candidate baskets (`NEARTERM_I_CAND_PPIFIS_SERIES_ONLY`, `NEARTERM_I_CAND_PPIFIS_RECALIB`) using the exact same `Sig`/`scoreGroup`/`runInflation`/`candidateReport` machinery this tool already uses for its GSCPI and reweighted candidates — same pattern, not a new implementation. PPIFIS and WPSFD49207 are re-fetched fresh from FRED inside this function (not read from Step 1's `ppi_final_demand_spliced_history` table) so this backtest has zero dependency on that table ever having been populated or staying fresh — matches every other series in this tool, which all fetch fresh from FRED rather than reading a live app table.
+
+**Two cuts, not one**, so the series-swap effect and the threshold-recalibration effect can be told apart:
+- `seriesOnly`: PPIFIS-spliced series, but keeps today's live ±1.0pp threshold.
+- `recalib`: PPIFIS-spliced series + Step 2's percentile-matched threshold (-0.47pp / +0.36pp). **This is the actual "new inputs" comparison Scott asked for.**
+
+### Regime-key classification: exact source found, not assumed
+
+Ported `fetch-macro-data`'s real `computeEdgeForwardPanel`'s `dir()`/quadrant logic for the near-term panel specifically — NOT the separate, older `fwd()` helper elsewhere in that same file that only backfills ancient `macro_regime_history` rows (different threshold, different sign-fallback behavior, feeds a different column; see Step 1/Task 4 notes). Confirmed: the near-term panel's dead band is `NEARTERM_THRESH = 0.15` (same constant `lib/simulatorKeys.js` already exports), with **no sign-fallback on neutral** — a neutral score is Persistence (null), never coin-flipped by sign. This tool's own pre-existing `callFor()` is already byte-identical to that real `dir()` function (same threshold, same null-on-neutral) — reused as-is. The growth side of the quadrant needed a MONTHLY-cadence score (production computes `nearTerm.forwardKey` every month; this tool's own `runGrowth` only evaluates quarterly, since its own GDP-outcome scoring is a quarterly-issue design) — added `growthCallMonthly()`, which calls the exact same `NEARTERM_G`/`scoreGroup`/`callFor` already used by `runGrowth`, just at monthly issue dates instead of quarterly ones. Not a new composite, a different invocation grain of the same one.
+
+### Results (window 2000-01 to ~2026-06, n=318 months for regime-key pairing)
+
+**Distribution check** confirms the Task 4 prediction quantitatively: PPIACO's own 2010-2026 pp3m range is -9.54pp to +14.71pp; PPIFIS-spliced's is -3.68pp to +6.98pp over the identical window — genuinely narrower/smoother, not just differently centered.
+
+| Metric | seriesOnly (new series, old ±1.0 threshold) | recalib (new series, new -0.47/+0.36 threshold) | baseline (today, PPIACO + ±1.0) |
+|---|---|---|---|
+| Hit rate vs 3mo-ahead CPI | 25.7% (n=191) | 22.3% (n=233) | 22.5% (n=227) |
+| Regime-key agreement with baseline | 79.9% (254/318) | 83.3% (265/318) | — |
+| Flips/year | 4.64 | 4.60 | 4.30 (baseline, same window) |
+| Months where PPI's own vote differs from baseline | 124 | 88 | — |
+| Months where the inflation composite's overall call differs | 64 | 53 | — |
+| Months where the full regime key differs | 42 | 29 | — |
+
+**Neither cut improves the hit rate** — recalib (22.3%) is a statistical wash against baseline (22.5%) over the identical window; seriesOnly's 25.7% is on a smaller, differently-filtered n (the old ±1.0 threshold fires less often against the new series' narrower range, so fewer months clear the bar to count as a "real call" at all) and its Wilson CI (20.0-32.3%) overlaps baseline's (17.5-28.3%) heavily — not a real improvement, consistent with [[project_nearterm_signal_confidence_backtest]]'s existing finding that this composite is below-chance at every confidence level regardless of which inputs feed it.
+
+**But the regime-key agreement numbers say the switch is NOT a no-op**: ~17-20% of the 318 historical months would have produced a different regime key under either cut — a material fraction, not a rounding error. 29-42 months out of 318 is a real, non-trivial change to what the near-term signal would have said, even though it doesn't make the signal more accurate.
+
+**Today's value, both ways**: the backtest tool's own 3-months-ahead-outcome design caps its last fully-scorable month at 2026-06 (needs real future CPI to grade against) — reported both that cutoff AND the literal most-recent data point:
+- At the backtest's cutoff (2026-06-01): PPIACO pp3m = +2.91 (vote +1) vs PPIFIS-spliced pp3m = +1.30 (vote +1 under BOTH the old ±1.0 threshold and the new recalibrated +0.36 threshold) — composite call "up" either way, regime key `null` either way (growth axis in Persistence that month).
+- At the literal latest available month (2026-10-01, computed from the same fixtured series as Step 2): PPIACO pp3m = +4.22 (vote +1) vs PPIFIS-spliced pp3m = +1.68 (vote +1 under both the old and recalibrated thresholds). **Right now, the switch would not change the PPI vote** — both agree "inflationary momentum" — even though historically it would have disagreed ~1 month in 5-6.
+
+### Portfolio impact: the honest finding is that no existing backtest measures this
+
+`run-backtest` — this repo's one portfolio-performance backtest framework (CAGR/Sharpe/max-drawdown/Calmar) — reads `macro_regime_history.forward_key`/`forward_confidence` (confirmed by reading its own query). Those columns are written from the **MEDIUM-TERM** composite (`mediumTerm.forwardKey` in `fetch-macro-data`'s `computeEdgeFwdSignals`), not the near-term one. `MEDTERM_INFL_SIGNALS` has no PPI entry at all (confirmed by grep, already noted in the earlier Task 4 report). **Switching PPIACO→PPIFIS therefore has ZERO effect on `run-backtest`'s reported numbers — that framework never touches PPI.**
+
+The real live mechanism by which the near-term composite's PPI weight reaches actual portfolios is `nearterm_signal_state` → `update-regime-portfolio-targets` (confirmed by grep) — a live confirmation-CLOCK state table (current state only), not a historical series anything in this repo replays for portfolio performance. There is no existing backtest of that pathway's dollarized returns to reuse, and building one would be new parallel infrastructure beyond "reuse the existing backtest" — not built here, flagged instead.
+
+**Best available proxy, given what actually exists**: the call-sequence/regime-key changes reported above (regime-key agreement 80-83%, 29-42 months differing) are exactly the inputs `nearterm_signal_state`'s confirmation clock consumes — so a change there is the real leading indicator of portfolio impact, even without a dollarized Sharpe/CAGR number. If Scott wants an actual dollarized answer, that requires building a new backtest of `update-regime-portfolio-targets`' weight-set logic replayed against a historical near-term-forward-key sequence — a real, scoped follow-up, not attempted here.
+
+### Minor note, not a rule violation
+
+`nearterm-signal-backtest` was redeployed with `--no-verify-jwt` (it had no prior `config.toml` pin — that file's own scope is cron-invoked functions only, and this tool is explicitly "a research tool, not a shipped feature," manually curl'd). Every other manual research/ingest tool in this repo (`ingest-gscpi`, Step 1's `ingest-ppi-final-demand-splice`) is already `verify_jwt=false` by the same convention, so this aligns it rather than silently flipping something load-bearing — flagged here for Scott's awareness since no explicit instruction covered this function's auth setting either way.
+
+## Build status (Steps 1-4 complete, Step 5 NOT started)
+
+All 4 commits in place (`PPI series investigation Step 1/2/3/4`, each separately). Migration applied + RLS confirmed 0 rows. `ppi_final_demand_spliced_history` populated (943 rows). Full suite: 67 files / 1082 tests (unchanged since Step 3 — Step 4 only touched a Deno edge function, no vitest-covered code). `fetch-macro-data`, `get-regime-analysis`, `ingest-ppi-final-demand-splice`, and `nearterm-signal-backtest` all deployed and confirmed running (the latter invoked directly, output inspected above). **Nothing in Steps 1-4 changed any live regime output, portfolio target/tilt, or the war-game's active model version** — confirmed by construction (new additive rows/tables/functions in Steps 1/2/4; Step 3's only live-code change is a proven byte-identical constant extraction). Step 5 (wiring PPIFIS into the live composite, the war-game v3.1-live work) has not been started and awaits Scott's explicit go-ahead on this report.
+
 ## Build status (Step 1 only, so far)
 
 Migration applied directly (`ppi_final_demand_spliced_history`, RLS confirmed 0 rows). `fetch-macro-data` and the new `ingest-ppi-final-demand-splice` function both deployed via the local Supabase CLI (file content never read into the assistant's own context — the 3970-line `fetch-macro-data/index.ts` would have cost ~400K+ tokens to inline; CLI deploy reads straight from the working tree). `ingest-ppi-final-demand-splice` invoked once, populated 943 rows. Nothing in this step touches any existing composite, threshold, or consumer — confirmed by construction (new config rows, new table, new function; zero lines changed in any existing indicator/composite/threshold definition).

@@ -136,6 +136,7 @@ Deno.serve(async (req: Request) => {
       gdpnow, payems, icsa, rsafs, unrate, hyOas,
       cpiRaw, ppiRaw, wtiRaw, copperRaw, dxyRaw, gdpRaw,
       rrsfsRaw, neworderRaw,
+      ppifisRaw, wpsfdRaw,
     ] = await Promise.all([
       // Extended from 2024-06 (growth series only had ~6 quarters, too few
       // for a confidence-bucket analysis — see growthResultsLong) back to
@@ -156,6 +157,18 @@ Deno.serve(async (req: Request) => {
       // growth-inflation-indicator-gaps spec, Phase 4a candidates:
       fredSeries("RRSFS", "2010-01-01"),  // Real Retail Sales (YoY) — near-term growth candidate A
       fredSeries("NEWORDER", "2010-01-01"), // Core Capex Orders 3M-annualized — near-term growth candidate B
+      // PPI series investigation Step 4 (growth-inflation-indicator-gaps-
+      // decisions.md): PPIFIS (real headline Final Demand, SA, starts Nov
+      // 2009) and WPSFD49207 (Final Demand: Finished Goods, SA, real
+      // history back to Apr 1947) — same splice this tool's companion
+      // ingest-ppi-final-demand-splice function already built and
+      // populated into ppi_final_demand_spliced_history; re-fetched fresh
+      // here (not read from that table) so this backtest has zero
+      // dependency on that table ever having been populated or staying
+      // fresh, per this tool's own "real history, no live-table
+      // dependency" convention (see every other fredSeries call above).
+      fredSeries("PPIFIS", "2005-01-01"),
+      fredSeries("WPSFD49207", "1990-01-01"),
     ]);
 
     const { data: ismMfg } = await supabase.from("ism_history").select("period_date, new_orders").order("period_date");
@@ -182,6 +195,16 @@ Deno.serve(async (req: Request) => {
     const cpiYoyMap = yoyMap(cpiRaw), ppiYoyMap = yoyMap(ppiRaw), rsafsYoyMap = yoyMap(rsafs), rrsfsYoyMap = yoyMap(rrsfsRaw);
     const cpiYoyByDate = new Map(cpiRaw.map((o) => [o.date, o.value])); // for change3m_pp we need YoY at obs[3]-months-ago too
     const gdpYoyMap = yoyMap(gdpRaw);
+
+    // PPI series investigation Step 4: PPIFIS-spliced YoY map, exact same
+    // splice point and method as ingest-ppi-final-demand-splice (PPIFIS's
+    // base is Nov 2009 — Nov 2010 is its first point with a real trailing
+    // YoY; WPSFD49207 covers every month before that).
+    const PPI_SPLICE_DATE = "2010-11-01";
+    const ppifisYoyMap = yoyMap(ppifisRaw), wpsfdYoyMap = yoyMap(wpsfdRaw);
+    const ppiSplicedYoyMap = new Map<string, number>();
+    for (const [date, v] of wpsfdYoyMap) if (date < PPI_SPLICE_DATE) ppiSplicedYoyMap.set(date, v);
+    for (const [date, v] of ppifisYoyMap) if (date >= PPI_SPLICE_DATE) ppiSplicedYoyMap.set(date, v);
 
     // change3m_pp for a YoY-rate series (CPI/PPI): today's YoY minus the YoY
     // reading 3 months ago — exact port of yoy_monthly_with_3m.
@@ -360,6 +383,32 @@ Deno.serve(async (req: Request) => {
     // treatment to the baseline, via scoreGroup's own totalW normalize.
     // ISM Prices Paid candidate is NOT built here at all -- see
     // ismPricesPaidAvailability above; zero real data, not backtested.
+
+    // PPI series investigation Step 4 (growth-inflation-indicator-gaps-
+    // decisions.md): two cuts, so the series-swap effect and the threshold-
+    // recalibration effect can be told apart rather than conflated into one
+    // number. SERIES_ONLY keeps today's live ±1.0pp threshold but swaps the
+    // underlying series (isolates what the series change alone does).
+    // RECALIB additionally applies Step 2's percentile-matched new
+    // threshold (-0.47pp / +0.36pp) — this is the actual "new inputs" run
+    // Scott asked for in Step 4.
+    const NEARTERM_I_CAND_PPIFIS_SERIES_ONLY: Sig[] = [
+      { label: "CPI Momentum (3M pp)", w: 0.20, get: (d) => pp3m(cpiYoyMap, d), vote: (v) => v < -0.5 ? -1 : v > 0.5 ? 1 : 0 },
+      { label: "PPI Trend (3M pp, PPIFIS-spliced)", w: 0.20, get: (d) => pp3m(ppiSplicedYoyMap, d), vote: (v) => v < -1.0 ? -1 : v > 1.0 ? 1 : 0 },
+      { label: "WTI 3M", w: 0.10, get: (d) => pct3m(wtiRaw, d), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
+      { label: "Copper 3M", w: 0.10, get: (d) => pct3m(copperRaw, d), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
+      { label: "Dollar (3M, DTWEXBGS proxy)", w: 0.10, get: (d) => pct3m(dxyRaw, d), vote: (v) => v > 5 ? -1 : v < -5 ? 1 : 0 },
+      { label: "Short-Run Infl Expectations", w: 0.10, get: (d) => levelAt(umichObs, d), vote: (v) => v > 4 ? 1 : v >= 2.5 ? 0 : -1 },
+    ];
+    const PPI_RECALIB_DOWN = -0.47, PPI_RECALIB_UP = 0.36; // Step 2's percentile-matched values
+    const NEARTERM_I_CAND_PPIFIS_RECALIB: Sig[] = [
+      { label: "CPI Momentum (3M pp)", w: 0.20, get: (d) => pp3m(cpiYoyMap, d), vote: (v) => v < -0.5 ? -1 : v > 0.5 ? 1 : 0 },
+      { label: "PPI Trend (3M pp, PPIFIS-spliced, recalibrated)", w: 0.20, get: (d) => pp3m(ppiSplicedYoyMap, d), vote: (v) => v < PPI_RECALIB_DOWN ? -1 : v > PPI_RECALIB_UP ? 1 : 0 },
+      { label: "WTI 3M", w: 0.10, get: (d) => pct3m(wtiRaw, d), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
+      { label: "Copper 3M", w: 0.10, get: (d) => pct3m(copperRaw, d), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
+      { label: "Dollar (3M, DTWEXBGS proxy)", w: 0.10, get: (d) => pct3m(dxyRaw, d), vote: (v) => v > 5 ? -1 : v < -5 ? 1 : 0 },
+      { label: "Short-Run Infl Expectations", w: 0.10, get: (d) => levelAt(umichObs, d), vote: (v) => v > 4 ? 1 : v >= 2.5 ? 0 : -1 },
+    ];
 
     function callFor(score: number | null): "up" | "down" | null {
       if (score == null) return null;
@@ -574,10 +623,17 @@ Deno.serve(async (req: Request) => {
           const delta = actualYoy - naive.value;
           actualDirection = delta > CPI_MIN_GAP ? "up" : delta < -CPI_MIN_GAP ? "down" : "flat";
         }
+        // PPI series investigation Step 4: carry the PPI signal's own val/
+        // vote through (whichever label this sigs basket's PPI entry uses —
+        // "PPI Trend (3M pp)" baseline, or one of the PPIFIS-spliced
+        // candidate labels) so a per-month PPI-only diff can be built
+        // without re-running scoreGroup.
+        const ppiDetail = i.detail.find((s) => s.label.startsWith("PPI Trend"));
         out.push({
           issueDate, score: i.score != null ? Math.round(i.score * 1000) / 1000 : null, call, confidence,
           naive: naive?.value ?? null, targetDate, actual: actualYoy, actualDirection,
           hit: call != null && actualDirection != null ? call === actualDirection : null,
+          ppiVal: ppiDetail?.val ?? null, ppiVote: ppiDetail?.vote ?? null,
         });
       }
       return out;
@@ -623,6 +679,140 @@ Deno.serve(async (req: Request) => {
       };
     }
 
+    // ── PPI series investigation Step 4: shadow comparison (growth-inflation-
+    // indicator-gaps-decisions.md) ──────────────────────────────────────────
+    // Two inflation-axis runs over the same long window, same method as
+    // every other candidate above (runInflation, unmodified).
+    const inflCandPPIFIS_SeriesOnly_Long = runInflation(NEARTERM_I_CAND_PPIFIS_SERIES_ONLY, longWindowStart);
+    const inflCandPPIFIS_Recalib_Long = runInflation(NEARTERM_I_CAND_PPIFIS_RECALIB, longWindowStart);
+
+    // Regime-key combination: EXACT port of fetch-macro-data's
+    // computeEdgeForwardPanel's dir()/quadrant logic for the near-term panel
+    // specifically (NEARTERM_THRESH=0.15, confirmed against that function's
+    // own source — NOT the separate backfill-only fwd() helper elsewhere in
+    // that file, which uses a different threshold/sign-fallback and feeds a
+    // different column). Per that function's own "dead-band-persistence"
+    // comment: a neutral score is Persistence (null), never coin-flipped by
+    // sign. callFor() above is already this exact function (same threshold,
+    // same null-on-neutral, no sign-fallback) — reused as-is, not reimplemented.
+    function regimeKeyFor(gCall: "up" | "down" | null, iCall: "up" | "down" | null): string | null {
+      if (gCall === "up" && iCall === "down") return "rg_fi";
+      if (gCall === "up" && iCall === "up") return "rg_ri";
+      if (gCall === "down" && iCall === "up") return "fg_ri";
+      if (gCall === "down" && iCall === "down") return "fg_fi";
+      return null;
+    }
+    // Growth's own composite score, at MONTHLY cadence (not runGrowth's
+    // quarterly issue dates — production computes nearTerm.forwardKey every
+    // month, pairing that month's growth score with that month's inflation
+    // score). Same NEARTERM_G array and scoreGroup/callFor already used by
+    // runGrowth above — just invoked at a different, finer cadence, not a
+    // new composite.
+    function growthCallMonthly(issueDate: string): "up" | "down" | null {
+      return callFor(scoreGroup(NEARTERM_G, issueDate).score);
+    }
+
+    type RegimeRow = { issueDate: string; gCall: "up" | "down" | null; iCall: "up" | "down" | null; regimeKey: string | null };
+    function regimeSeriesFor(inflResults: any[]): RegimeRow[] {
+      return inflResults.map((r) => {
+        const gCall = growthCallMonthly(r.issueDate);
+        const regimeKey = regimeKeyFor(gCall, r.call);
+        return { issueDate: r.issueDate, gCall, iCall: r.call, regimeKey };
+      });
+    }
+    const regimeBaseline = regimeSeriesFor(inflResultsCurrent);
+    const regimeSeriesOnly = regimeSeriesFor(inflCandPPIFIS_SeriesOnly_Long);
+    const regimeRecalib = regimeSeriesFor(inflCandPPIFIS_Recalib_Long);
+
+    function ppiVoteDiffMonths(baseline: any[], candidate: any[]) {
+      const byDate = new Map(candidate.map((r) => [r.issueDate, r]));
+      const diffs: { issueDate: string; ppiValBaseline: number | null; ppiValCandidate: number | null; ppiVoteBaseline: number | null; ppiVoteCandidate: number | null }[] = [];
+      for (const b of baseline) {
+        const c = byDate.get(b.issueDate);
+        if (c && c.ppiVote !== b.ppiVote) {
+          diffs.push({ issueDate: b.issueDate, ppiValBaseline: b.ppiVal, ppiValCandidate: c.ppiVal, ppiVoteBaseline: b.ppiVote, ppiVoteCandidate: c.ppiVote });
+        }
+      }
+      return diffs;
+    }
+    function compositeCallDiffMonths(baseline: any[], candidate: any[]) {
+      const byDate = new Map(candidate.map((r) => [r.issueDate, r]));
+      const diffs: { issueDate: string; callBaseline: string | null; callCandidate: string | null }[] = [];
+      for (const b of baseline) {
+        const c = byDate.get(b.issueDate);
+        if (c && c.call !== b.call) diffs.push({ issueDate: b.issueDate, callBaseline: b.call, callCandidate: c.call });
+      }
+      return diffs;
+    }
+    function regimeKeyDiffMonths(baseline: RegimeRow[], candidate: RegimeRow[]) {
+      const byDate = new Map(candidate.map((r) => [r.issueDate, r]));
+      const diffs: { issueDate: string; regimeKeyBaseline: string | null; regimeKeyCandidate: string | null }[] = [];
+      for (const b of baseline) {
+        const c = byDate.get(b.issueDate);
+        if (c && c.regimeKey !== b.regimeKey) diffs.push({ issueDate: b.issueDate, regimeKeyBaseline: b.regimeKey, regimeKeyCandidate: c.regimeKey });
+      }
+      return diffs;
+    }
+
+    const latestBaseline = inflResultsCurrent[inflResultsCurrent.length - 1];
+    const latestSeriesOnly = inflCandPPIFIS_SeriesOnly_Long[inflCandPPIFIS_SeriesOnly_Long.length - 1];
+    const latestRecalib = inflCandPPIFIS_Recalib_Long[inflCandPPIFIS_Recalib_Long.length - 1];
+    const latestRegimeBaseline = regimeBaseline[regimeBaseline.length - 1];
+    const latestRegimeRecalib = regimeRecalib[regimeRecalib.length - 1];
+
+    const ppiShadowComparison = {
+      note: "Step 4 shadow comparison (growth-inflation-indicator-gaps-decisions.md, 'PPI series switch'). Report only -- nothing here is wired into any live composite, threshold, or portfolio job. Two candidate cuts: seriesOnly swaps PPIACO -> PPIFIS-spliced but keeps today's live ±1.0pp threshold (isolates the series-swap effect); recalib additionally applies Step 2's percentile-matched threshold (-0.47pp/+0.36pp) -- this second cut is the actual 'new inputs' comparison Scott asked for.",
+      window: `${longWindowStart} to ~2026-06`,
+      todayValue: {
+        issueDate: latestBaseline?.issueDate ?? null,
+        baseline_PPIACO_pp3m: latestBaseline?.ppiVal ?? null,
+        baseline_PPIACO_vote: latestBaseline?.ppiVote ?? null,
+        seriesOnly_PPIFISspliced_pp3m: latestSeriesOnly?.ppiVal ?? null,
+        seriesOnly_PPIFISspliced_vote: latestSeriesOnly?.ppiVote ?? null,
+        recalib_PPIFISspliced_pp3m: latestRecalib?.ppiVal ?? null,
+        recalib_PPIFISspliced_vote: latestRecalib?.ppiVote ?? null,
+        baseline_compositeCall: latestBaseline?.call ?? null,
+        recalib_compositeCall: latestRecalib?.call ?? null,
+        baseline_regimeKey: latestRegimeBaseline?.regimeKey ?? null,
+        recalib_regimeKey: latestRegimeRecalib?.regimeKey ?? null,
+      },
+      seriesOnly: {
+        hitRate: summarizeHitRate(inflCandPPIFIS_SeriesOnly_Long),
+        hitRateCI_neweyWestHAC: neweyWestHitRateCI(inflCandPPIFIS_SeriesOnly_Long, 2),
+        regimeAgreementWithBaseline: regimeAgreement(inflResultsCurrent, inflCandPPIFIS_SeriesOnly_Long),
+        flipsPerYear: flipsPerYear(inflCandPPIFIS_SeriesOnly_Long, 12),
+        monthsWherePpiVoteDiffers: ppiVoteDiffMonths(inflResultsCurrent, inflCandPPIFIS_SeriesOnly_Long),
+        monthsWhereCompositeCallDiffers: compositeCallDiffMonths(inflResultsCurrent, inflCandPPIFIS_SeriesOnly_Long),
+        monthsWhereRegimeKeyDiffers: regimeKeyDiffMonths(regimeBaseline, regimeSeriesOnly),
+      },
+      recalib: {
+        thresholds: { down: PPI_RECALIB_DOWN, up: PPI_RECALIB_UP },
+        hitRate: summarizeHitRate(inflCandPPIFIS_Recalib_Long),
+        hitRateCI_neweyWestHAC: neweyWestHitRateCI(inflCandPPIFIS_Recalib_Long, 2),
+        baselineHitRateSameWindow: summarizeHitRate(inflResultsCurrent),
+        regimeAgreementWithBaseline: regimeAgreement(inflResultsCurrent, inflCandPPIFIS_Recalib_Long),
+        flipsPerYear: flipsPerYear(inflCandPPIFIS_Recalib_Long, 12),
+        baselineFlipsPerYearSameWindow: flipsPerYear(inflResultsCurrent, 12),
+        monthsWherePpiVoteDiffers: ppiVoteDiffMonths(inflResultsCurrent, inflCandPPIFIS_Recalib_Long),
+        monthsWhereCompositeCallDiffers: compositeCallDiffMonths(inflResultsCurrent, inflCandPPIFIS_Recalib_Long),
+        monthsWhereRegimeKeyDiffers: regimeKeyDiffMonths(regimeBaseline, regimeRecalib),
+      },
+      portfolioImpact: {
+        note:
+          "No existing backtest in this repo measures portfolio-dollar performance (CAGR/Sharpe/drawdown) for the near-term composite specifically. " +
+          "run-backtest's 'Regime-Driven' portfolio replay (the repo's one portfolio-performance backtest framework) reads macro_regime_history.forward_key/" +
+          "forward_confidence -- confirmed by reading that function's own query -- and those columns are written from the MEDIUM-TERM composite " +
+          "(mediumTerm.forwardKey in fetch-macro-data's computeEdgeFwdSignals), not the near-term one. MEDTERM_INFL_SIGNALS has no PPI entry at all " +
+          "(confirmed by grep) -- so switching PPIACO->PPIFIS has ZERO effect on run-backtest's reported CAGR/Sharpe/max-drawdown/Calmar numbers, because " +
+          "that framework never touches PPI. The actual live mechanism by which the near-term composite's PPI weight affects real portfolios is " +
+          "nearterm_signal_state -> update-regime-portfolio-targets (confirmed by grep) -- a live confirmation-clock STATE table, not a historical series " +
+          "run-backtest (or anything else in this repo) replays for portfolio performance. Building that backtest would be new parallel infrastructure " +
+          "beyond what Step 4 asked for reusing -- not built here. The best available proxy, given what exists: the call-sequence/confidence changes " +
+          "reported above (regimeAgreementWithBaseline, flipsPerYear, monthsWhereCompositeCallDiffers, monthsWhereRegimeKeyDiffers) ARE exactly the inputs " +
+          "nearterm_signal_state's confirmation-clock consumes, so a change there is the real leading indicator of portfolio impact even without a dollarized number.",
+      },
+    };
+
     // ── growth-inflation-indicator-gaps spec, Phase 4a/4b report ───────────
     // hacMaxLag: pass a lag for axes with an overlapping-window design
     // (inflation: monthly issue, 3mo-ahead outcome, lag=2); omit for
@@ -664,6 +854,7 @@ Deno.serve(async (req: Request) => {
       inflation: { summary: summarize(inflResults), results: inflResults },
       inflationCurrentVsReweighted_longWindow: inflCompare,
       phase4CandidatesReport: phase4,
+      ppiShadowComparisonReport: ppiShadowComparison,
       // Answers "what confidence level is the optimal trigger for the
       // near-term signal": bucketed accuracy by confidence band, plus a
       // cumulative threshold sweep, for both axes independently (growth
