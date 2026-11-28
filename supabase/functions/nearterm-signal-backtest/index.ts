@@ -61,6 +61,47 @@ async function fredSeries(seriesId: string, start = "2020-01-01"): Promise<Obs[]
   return obs.map((o) => ({ date: o.date, value: parseFloat(o.value) })).filter((o) => !isNaN(o.value));
 }
 
+// Near-Term Inflation Signal Validation, Step 2 (nearterm-inflation-signal-
+// validation-decisions.md, JC-2): ALFRED's "initial release" vintage mode
+// (output_type=4) -- for each reference-month observation, the date it was
+// ACTUALLY first published (realtime_start), not today's current-vintage
+// value treated as if known on the reference month's own first-of-month
+// date (the JC-1-flagged gap). Confirmed directly against BLS's own public
+// release schedule before trusting it (Oct 2026 CPI: ALFRED says
+// realtime_start 2026-11-10; BLS's own schedule page says Nov. 10, 2026 --
+// exact match). Preferred over a fixed lag for CPI/PPI specifically,
+// per the spec's own "prefer real calendars where gettable" instruction.
+async function fredInitialReleaseMap(seriesId: string): Promise<Map<string, string>> {
+  const url = `${FRED}?series_id=${seriesId}&api_key=${FRED_KEY}&output_type=4&realtime_start=1900-01-01&realtime_end=9999-12-31&file_type=json&sort_order=asc`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`FRED ${seriesId} (initial release): HTTP ${res.status}`);
+  const j = await res.json();
+  const obs = (j.observations ?? []) as { date: string; value: string; realtime_start: string }[];
+  const m = new Map<string, string>();
+  for (const o of obs) if (o.value !== "." && o.value !== "") m.set(o.date, o.realtime_start);
+  return m;
+}
+
+function addDaysToDate(dateStr: string, days: number): string {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// Real-time-honest version of asOf: among obs/yoy entries whose OWN real
+// publication date (via releaseMap) was on or before `queryDate`, return the
+// most recent one. An entry missing from releaseMap (older than ALFRED's own
+// vintage coverage) is conservatively excluded rather than assumed available.
+function realTimeAsOf(entries: Obs[], releaseMap: Map<string, string>, queryDate: string): Obs | null {
+  let best: Obs | null = null;
+  for (const e of entries) {
+    const releaseDate = releaseMap.get(e.date);
+    if (releaseDate == null || releaseDate > queryDate) continue;
+    if (!best || e.date > best.date) best = e;
+  }
+  return best;
+}
+
 // Most recent observation on or before `asOf` — the point-in-time "known as
 // of this date" read, never a future value (no lookahead).
 function asOf(obs: Obs[], date: string): Obs | null {
@@ -171,6 +212,39 @@ Deno.serve(async (req: Request) => {
       fredSeries("WPSFD49207", "1990-01-01"),
     ]);
 
+    // Near-Term Inflation Signal Validation, Step 2: real release-date maps
+    // for the two series with a practically-gettable real calendar (CPI,
+    // PPI). WTI/Copper/Dollar (market series) and UMich (DB-sourced survey,
+    // not a FRED series our pipeline reads directly) use the spec's own
+    // fixed-lag fallback instead -- logged explicitly per series, not
+    // silently defaulted everywhere.
+    const [cpiReleaseMap, ppiReleaseMap, payemsReleaseMap, unrateReleaseMap, rsafsReleaseMap, icsaReleaseMap] = await Promise.all([
+      fredInitialReleaseMap("CPIAUCSL"),
+      fredInitialReleaseMap("PPIACO"),
+      fredInitialReleaseMap("PAYEMS"),
+      fredInitialReleaseMap("UNRATE"),
+      fredInitialReleaseMap("RSAFS"),
+      fredInitialReleaseMap("ICSA"),
+    ]);
+    const RELEASE_LAG_METHOD = {
+      "CPI Momentum (3M pp)": "real calendar (ALFRED output_type=4, CPIAUCSL)",
+      "PPI Trend (3M pp)": "real calendar (ALFRED output_type=4, PPIACO)",
+      "WTI 3M": "fixed lag, +1 day (market series)",
+      "Copper 3M": "fixed lag, +1 day (market series)",
+      "Dollar (3M, DTWEXBGS proxy)": "fixed lag, +1 day (market series)",
+      "Short-Run Infl Expectations": "fixed lag, +15 days (DB-sourced UMich survey table, no real calendar pursued)",
+      // Step 3 (growth-half audit) -- same discipline, extended to NEARTERM_G's
+      // own inputs. Logged per-series since none of these were named in Scott's
+      // two prescribed buckets.
+      "Payrolls (3M Avg)": "real calendar (ALFRED output_type=4, PAYEMS)",
+      "Unemployment Trend": "real calendar (ALFRED output_type=4, UNRATE)",
+      "Retail Sales": "real calendar (ALFRED output_type=4, RSAFS)",
+      "Jobless Claims": "real calendar (ALFRED output_type=4, ICSA)",
+      "GDPNow": "no added lag -- GDPNOW is a continuously-updated nowcast (Atlanta Fed), not a scheduled release; its current value is already a real-time read by construction, so lagging it further would be wrong, not conservative",
+      "HY Spread": "fixed lag, +1 day (daily market-derived index, same treatment as WTI/Copper/Dollar)",
+      "Liquidity": "fixed lag, +7 days (RatioBo's own derived metric from the Fed's weekly H.4.1 balance-sheet release; no practical real calendar for a composite built in-house, 7 days approximates the Fed's own weekly cadence)",
+    };
+
     const { data: ismMfg } = await supabase.from("ism_history").select("period_date, new_orders").order("period_date");
     const { data: ismSvc } = await supabase.from("ism_services_history").select("period_date, new_orders").order("period_date");
     const { data: umich } = await supabase.from("consumer_expectations").select("survey_date, michigan_inf_exp_1yr").not("michigan_inf_exp_1yr", "is", null).order("survey_date");
@@ -210,6 +284,20 @@ Deno.serve(async (req: Request) => {
     // reading 3 months ago — exact port of yoy_monthly_with_3m.
     function pp3m(yoyByDate: Map<string, number>, asOfDate: string): number | null {
       const cur = asOf([...yoyByDate.entries()].map(([date, value]) => ({ date, value })), asOfDate);
+      if (!cur) return null;
+      const threeAgo = dateNPeriodsAhead(cur.date, -3, "month");
+      const prior = yoyByDate.get(threeAgo);
+      return prior != null ? cur.value - prior : null;
+    }
+    // Real-time-honest version of pp3m: the "current" reading must have
+    // actually been PUBLISHED by queryDate (via releaseMap), not just dated
+    // to a reference month on or before it. The "3 months before" comparison
+    // point is still a plain map lookup once the current reference month is
+    // correctly identified -- that comparison is already fully historical
+    // from the perspective of the (now correctly real-time-gated) current point.
+    function pp3mRealTime(yoyByDate: Map<string, number>, releaseMap: Map<string, string>, queryDate: string): number | null {
+      const entries = [...yoyByDate.entries()].map(([date, value]) => ({ date, value }));
+      const cur = realTimeAsOf(entries, releaseMap, queryDate);
       if (!cur) return null;
       const threeAgo = dateNPeriodsAhead(cur.date, -3, "month");
       const prior = yoyByDate.get(threeAgo);
@@ -255,6 +343,37 @@ Deno.serve(async (req: Request) => {
       const cur = asOf(raw, asOfDate);
       return cur ? (m.get(cur.date) ?? null) : null;
     }
+    // Real-time-honest variants of yoyAt/payrolls3mAvg/unemploymentTrend/
+    // joblessClaimsTrend (Step 3, growth-half audit) -- same shape as each
+    // original, swapping the "reference date <= queryDate" filter for
+    // "release date <= queryDate" via the series' own ALFRED release map.
+    function yoyAtRealTime(m: Map<string, number>, raw: Obs[], releaseMap: Map<string, string>, asOfDate: string): number | null {
+      const cur = realTimeAsOf(raw, releaseMap, asOfDate);
+      return cur ? (m.get(cur.date) ?? null) : null;
+    }
+    function payrolls3mAvgRealTime(asOfDate: string): number | null {
+      const upto = payems.filter((o) => { const r = payemsReleaseMap.get(o.date); return r != null && r <= asOfDate; });
+      if (upto.length < 4) return null;
+      const last4 = upto.slice(-4);
+      const changes = [1, 2, 3].map((i) => last4[i].value - last4[i - 1].value);
+      return changes.reduce((a, b) => a + b, 0) / changes.length;
+    }
+    function unemploymentTrendRealTime(asOfDate: string): number | null {
+      const upto = unrate.filter((o) => { const r = unrateReleaseMap.get(o.date); return r != null && r <= asOfDate; });
+      if (upto.length < 7) return null;
+      const cur = upto[upto.length - 1].value;
+      const trail = upto.slice(-7, -1);
+      const trailAvg = trail.reduce((a, b) => a + b.value, 0) / trail.length;
+      return cur - trailAvg;
+    }
+    function joblessClaimsTrendRealTime(asOfDate: string): number | null {
+      const upto = icsa.filter((o) => { const r = icsaReleaseMap.get(o.date); return r != null && r <= asOfDate; });
+      if (upto.length < 8) return null;
+      const last8 = upto.slice(-8);
+      const latest4 = last8.slice(4, 8).reduce((a, b) => a + b.value, 0) / 4;
+      const prior4 = last8.slice(0, 4).reduce((a, b) => a + b.value, 0) / 4;
+      return prior4 > 0 ? (latest4 / prior4 - 1) * 100 : null;
+    }
     function levelAt(raw: Obs[], asOfDate: string): number | null {
       const cur = asOf(raw, asOfDate);
       return cur ? cur.value : null;
@@ -286,6 +405,19 @@ Deno.serve(async (req: Request) => {
       { label: "HY Spread", w: 0.05, get: (d) => levelAt(hyOas, d), vote: (v) => v < 4 ? 1 : v <= 6 ? 0 : -1 },
       { label: "Liquidity", w: 0.05, get: (d) => levelAt(liqObs, d), vote: (v) => v > 0 ? 1 : v > -3 ? 0 : -1 },
     ];
+    // Near-Term Inflation Signal Validation, Step 3 (growth-half audit):
+    // SAME weights/votes as NEARTERM_G, only the `get` functions are
+    // real-time-honest -- see RELEASE_LAG_METHOD above for which method
+    // backs which signal.
+    const NEARTERM_G_REALTIME: Sig[] = [
+      { label: "GDPNow", w: 0.20, get: (d) => levelAt(gdpnow, d), vote: (v) => v > 2.5 ? 1 : v >= 1.0 ? 0 : -1 },
+      { label: "Jobless Claims", w: 0.15, get: joblessClaimsTrendRealTime, vote: (v) => v < 0 ? 1 : v <= 5 ? 0 : -1 },
+      { label: "Payrolls (3M Avg)", w: 0.15, get: payrolls3mAvgRealTime, vote: (v) => v > 100 ? 1 : v >= 0 ? 0 : -1 },
+      { label: "Retail Sales", w: 0.10, get: (d) => yoyAtRealTime(rsafsYoyMap, rsafs, rsafsReleaseMap, d), vote: (v) => v >= 2 ? 1 : v >= 0 ? 0 : -1 },
+      { label: "Unemployment Trend", w: 0.05, get: unemploymentTrendRealTime, vote: (v) => v < -0.05 ? 1 : v <= 0.05 ? 0 : -1 },
+      { label: "HY Spread", w: 0.05, get: (d) => levelAt(hyOas, addDaysToDate(d, -1)), vote: (v) => v < 4 ? 1 : v <= 6 ? 0 : -1 },
+      { label: "Liquidity", w: 0.05, get: (d) => levelAt(liqObs, addDaysToDate(d, -7)), vote: (v) => v > 0 ? 1 : v > -3 ? 0 : -1 },
+    ];
     // Current production weights (WTI Shock and Tariff Impact dropped for
     // the whole tool, per the file-header note — this is what "current" has
     // meant in every prior run of this tool, kept as-is for a like-for-like
@@ -297,6 +429,18 @@ Deno.serve(async (req: Request) => {
       { label: "Copper 3M", w: 0.10, get: (d) => pct3m(copperRaw, d), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
       { label: "Dollar (3M, DTWEXBGS proxy)", w: 0.10, get: (d) => pct3m(dxyRaw, d), vote: (v) => v > 5 ? -1 : v < -5 ? 1 : 0 },
       { label: "Short-Run Infl Expectations", w: 0.10, get: (d) => levelAt(umichObs, d), vote: (v) => v > 4 ? 1 : v >= 2.5 ? 0 : -1 },
+    ];
+    // Near-Term Inflation Signal Validation, Step 2: SAME weights/votes as
+    // NEARTERM_I (byte-for-byte, nothing about the live composite's design
+    // changed), only the `get` functions are real-time-honest -- see
+    // RELEASE_LAG_METHOD above for which method backs which signal.
+    const NEARTERM_I_REALTIME: Sig[] = [
+      { label: "CPI Momentum (3M pp)", w: 0.20, get: (d) => pp3mRealTime(cpiYoyMap, cpiReleaseMap, d), vote: (v) => v < -0.5 ? -1 : v > 0.5 ? 1 : 0 },
+      { label: "PPI Trend (3M pp)", w: 0.20, get: (d) => pp3mRealTime(ppiYoyMap, ppiReleaseMap, d), vote: (v) => v < -1.0 ? -1 : v > 1.0 ? 1 : 0 },
+      { label: "WTI 3M", w: 0.10, get: (d) => pct3m(wtiRaw, addDaysToDate(d, -1)), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
+      { label: "Copper 3M", w: 0.10, get: (d) => pct3m(copperRaw, addDaysToDate(d, -1)), vote: (v) => v > 5 ? 1 : v >= -5 ? 0 : -1 },
+      { label: "Dollar (3M, DTWEXBGS proxy)", w: 0.10, get: (d) => pct3m(dxyRaw, addDaysToDate(d, -1)), vote: (v) => v > 5 ? -1 : v < -5 ? 1 : 0 },
+      { label: "Short-Run Infl Expectations", w: 0.10, get: (d) => levelAt(umichObs, addDaysToDate(d, -15)), vote: (v) => v > 4 ? 1 : v >= 2.5 ? 0 : -1 },
     ];
     // Reweighted per the multiple-regression result from cpi-core-measures-
     // backtest (delta ~ cpi3m + ppi3m + wti3m + copper3m, n=261, standardized
@@ -439,13 +583,16 @@ Deno.serve(async (req: Request) => {
         const actualObs = asOf(gdpRaw, targetDate);
         const actualYoy = actualObs ? gdpYoyMap.get(actualObs.date) : null;
         let actualDirection: "up" | "down" | "flat" | null = null;
+        // Step 3 (growth-half audit): the raw realized delta itself, same
+        // reason/shape as runInflation's own `delta` field added for Phase 0.
+        let delta: number | null = null;
         if (naive != null && actualYoy != null && actualObs?.date === targetDate) {
-          const delta = actualYoy - naive.value;
+          delta = Math.round((actualYoy - naive.value) * 1000) / 1000;
           actualDirection = delta > GROWTH_MIN_GAP ? "up" : delta < -GROWTH_MIN_GAP ? "down" : "flat";
         }
         out.push({
           issueDate, score: g.score != null ? Math.round(g.score * 1000) / 1000 : null, call, confidence,
-          naive: naive?.value ?? null, targetDate, actual: actualYoy, actualDirection,
+          naive: naive?.value ?? null, targetDate, actual: actualYoy, actualDirection, delta,
           hit: call != null && actualDirection != null ? call === actualDirection : null,
           detail: g.detail,
         });
@@ -461,6 +608,8 @@ Deno.serve(async (req: Request) => {
     // threshold-sweep analysis below has a real sample.
     const growthLongStart = url.searchParams.get("growthLongStart") ?? "2012-01-01";
     const growthResultsLong = runGrowth(growthLongStart, "2026-07-01");
+    // Step 3 (growth-half audit): same window, real-time-lag-applied inputs.
+    const growthResultsRealTimeLong = runGrowth(growthLongStart, "2026-07-01", NEARTERM_G_REALTIME);
     // Phase 4a/4b candidates, run over the SAME long window as the
     // baseline for a like-for-like comparison (real sample size, not the
     // short default window).
@@ -652,6 +801,8 @@ Deno.serve(async (req: Request) => {
     const longWindowStart = url.searchParams.get("longStart") ?? "2000-01-01";
     const inflResultsCurrent = runInflation(NEARTERM_I, longWindowStart);
     const inflResultsReweighted = runInflation(NEARTERM_I_REWEIGHTED, longWindowStart);
+    // Step 2 (real-time alignment): same window, real-time-lag-applied inputs.
+    const inflResultsRealTimeLong = runInflation(NEARTERM_I_REALTIME, longWindowStart);
     // Phase 4a/4b: GSCPI candidate, same long window as the baseline for a
     // like-for-like comparison. GSCPI's own real history starts ~1998, so
     // it fully covers longWindowStart (2000-01-01 default) — no truncation.
@@ -873,6 +1024,22 @@ Deno.serve(async (req: Request) => {
         window: `${longWindowStart} to ~2026-06`,
         signalDefinition: "NEARTERM_I (live composite, PPIACO) -- same Sig[] every other field in this response scores against",
         results: inflResultsCurrent,
+      },
+      // Near-Term Inflation Signal Validation, Step 2 (real-time alignment)
+      // and Step 3 (growth-half audit), both pre-registered in
+      // nearterm-inflation-signal-validation-decisions.md JC-2 before this
+      // was run. Raw panels only -- scoring/bootstrap/confidence-bucket
+      // analysis happens downstream (scripts/), not in this response.
+      step2_nearTermInflationRealTimeLongWindow: {
+        window: `${longWindowStart} to ~2026-06`,
+        releaseLagMethodPerSignal: RELEASE_LAG_METHOD,
+        results: inflResultsRealTimeLong,
+      },
+      step3_nearTermGrowthLongWindow: {
+        window: `${growthLongStart} to ~2026-07`,
+        noLagResults: growthResultsLong,
+        realTimeLagResults: growthResultsRealTimeLong,
+        releaseLagMethodPerSignal: RELEASE_LAG_METHOD,
       },
       // Answers "what confidence level is the optimal trigger for the
       // near-term signal": bucketed accuracy by confidence band, plus a
