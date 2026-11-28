@@ -619,8 +619,15 @@ Deno.serve(async (req: Request) => {
         const actualObs = asOf(cpiRaw, targetDate);
         const actualYoy = actualObs ? cpiYoyMap.get(actualObs.date) : null;
         let actualDirection: "up" | "down" | "flat" | null = null;
+        // Near-Term Inflation Signal Validation, Phase 0 (nearterm-inflation-
+        // signal-validation-decisions.md): the realized 3-month delta itself
+        // (not just its up/down/flat label against CPI_MIN_GAP) is needed
+        // for R2/R4's own, independently-chosen thresholds/correlation --
+        // computed once, here, with the exact same no-lookahead guard
+        // actualDirection already uses, not re-derived downstream.
+        let delta: number | null = null;
         if (naive != null && actualYoy != null && actualObs?.date === targetDate) {
-          const delta = actualYoy - naive.value;
+          delta = Math.round((actualYoy - naive.value) * 1000) / 1000;
           actualDirection = delta > CPI_MIN_GAP ? "up" : delta < -CPI_MIN_GAP ? "down" : "flat";
         }
         // PPI series investigation Step 4: carry the PPI signal's own val/
@@ -631,7 +638,7 @@ Deno.serve(async (req: Request) => {
         const ppiDetail = i.detail.find((s) => s.label.startsWith("PPI Trend"));
         out.push({
           issueDate, score: i.score != null ? Math.round(i.score * 1000) / 1000 : null, call, confidence,
-          naive: naive?.value ?? null, targetDate, actual: actualYoy, actualDirection,
+          naive: naive?.value ?? null, targetDate, actual: actualYoy, actualDirection, delta,
           hit: call != null && actualDirection != null ? call === actualDirection : null,
           ppiVal: ppiDetail?.val ?? null, ppiVote: ppiDetail?.vote ?? null,
         });
@@ -855,6 +862,18 @@ Deno.serve(async (req: Request) => {
       inflationCurrentVsReweighted_longWindow: inflCompare,
       phase4CandidatesReport: phase4,
       ppiShadowComparisonReport: ppiShadowComparison,
+      // Near-Term Inflation Signal Validation, Phase 0 (nearterm-inflation-
+      // signal-validation-decisions.md): raw long-window monthly panel for
+      // the live composite (NEARTERM_I, PPIACO) -- same rows inflCompare's
+      // "current" summary is computed from, exposed in full so Phase 0's
+      // R1-R4 scoring/baseline analysis reads real per-month data rather
+      // than re-deriving it. Reuses this function's own existing
+      // inflResultsCurrent, not a parallel computation.
+      phase0_nearTermInflationLongWindow: {
+        window: `${longWindowStart} to ~2026-06`,
+        signalDefinition: "NEARTERM_I (live composite, PPIACO) -- same Sig[] every other field in this response scores against",
+        results: inflResultsCurrent,
+      },
       // Answers "what confidence level is the optimal trigger for the
       // near-term signal": bucketed accuracy by confidence band, plus a
       // cumulative threshold sweep, for both axes independently (growth
