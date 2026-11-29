@@ -610,6 +610,16 @@ Deno.serve(async (req: Request) => {
     const growthResultsLong = runGrowth(growthLongStart, "2026-07-01");
     // Step 3 (growth-half audit): same window, real-time-lag-applied inputs.
     const growthResultsRealTimeLong = runGrowth(growthLongStart, "2026-07-01", NEARTERM_G_REALTIME);
+    // Regime Portfolio Backtest spec, Phase 2 item 2a (2026-11-29): NEW,
+    // additive -- same inputs/sigs/method as growthResultsRealTimeLong, only
+    // the upper bound is today instead of the stale "2026-07-01" hardcode,
+    // so score/confidence/call are computed for every quarter through today
+    // regardless of whether GDP has resolved that far yet (hit/
+    // actualDirection correctly stay null for any unresolved target -- that
+    // part of runGrowth was never the bug, only its callers' hardcoded
+    // bound was). runGrowth already took `toDate` as a real parameter, so
+    // no function signature change was needed, just this one new caller.
+    const growthResultsRealTimeThroughToday = runGrowth(growthLongStart, new Date().toISOString().slice(0, 10), NEARTERM_G_REALTIME);
     // Phase 4a/4b candidates, run over the SAME long window as the
     // baseline for a like-for-like comparison (real sample size, not the
     // short default window).
@@ -756,9 +766,20 @@ Deno.serve(async (req: Request) => {
         };
       });
     }
-    function runInflation(sigs: Sig[], fromMonth: string): any[] {
+    // Regime Portfolio Backtest spec, Phase 2 item 2a (Scott, 2026-11-29):
+    // `toDate` added as an optional param, defaulting to the SAME hardcoded
+    // "2026-06-01" every existing call site below already relies on --
+    // every EXISTING call is therefore byte-identical, unchanged. The one
+    // NEW call this item adds (see inflResultsRealTimeThroughToday below)
+    // passes today's real date instead, to decouple the SCORE/CONFIDENCE
+    // computation (needs only each issue date's own inputs, already
+    // computed regardless of outcome) from OUTCOME SCORING (hit/
+    // actualDirection, which this function already correctly leaves null
+    // when the 3-month-ahead target hasn't resolved -- that part was never
+    // the bug). The bug was purely this loop's hardcoded upper bound.
+    function runInflation(sigs: Sig[], fromMonth: string, toDate: string = "2026-06-01"): any[] {
       const out: any[] = [];
-      for (let d = new Date(fromMonth); d <= new Date("2026-06-01"); d.setUTCMonth(d.getUTCMonth() + 1)) {
+      for (let d = new Date(fromMonth); d <= new Date(toDate); d.setUTCMonth(d.getUTCMonth() + 1)) {
         const issueDate = d.toISOString().slice(0, 10);
         const i = scoreGroup(sigs, issueDate);
         const call = callFor(i.score);
@@ -803,6 +824,13 @@ Deno.serve(async (req: Request) => {
     const inflResultsReweighted = runInflation(NEARTERM_I_REWEIGHTED, longWindowStart);
     // Step 2 (real-time alignment): same window, real-time-lag-applied inputs.
     const inflResultsRealTimeLong = runInflation(NEARTERM_I_REALTIME, longWindowStart);
+    // Regime Portfolio Backtest spec, Phase 2 item 2a (2026-11-29): NEW,
+    // additive -- same as inflResultsRealTimeLong, only the upper bound is
+    // today instead of the stale "2026-06-01" default, so score/confidence/
+    // call are computed through today regardless of whether CPI has
+    // resolved that far yet (hit/actualDirection correctly stay null for
+    // any unresolved target -- never the bug; the hardcoded bound was).
+    const inflResultsRealTimeThroughToday = runInflation(NEARTERM_I_REALTIME, longWindowStart, new Date().toISOString().slice(0, 10));
     // Phase 4a/4b: GSCPI candidate, same long window as the baseline for a
     // like-for-like comparison. GSCPI's own real history starts ~1998, so
     // it fully covers longWindowStart (2000-01-01 default) — no truncation.
@@ -1035,11 +1063,30 @@ Deno.serve(async (req: Request) => {
         releaseLagMethodPerSignal: RELEASE_LAG_METHOD,
         results: inflResultsRealTimeLong,
       },
+      // Regime Portfolio Backtest spec, Phase 2 item 2a (2026-11-29): NEW,
+      // additive field -- byte-identical signal definitions/method to
+      // step2 above, extended through today instead of capped at the
+      // hardcoded "~2026-06" bound. hit/actualDirection are null for any
+      // issue date whose outcome hasn't resolved yet (unchanged, correct
+      // behavior) -- only the reach of the SCORE/CONFIDENCE/CALL fields
+      // changes. step2 itself is untouched so nothing that already cites
+      // its numbers (hit rates, confidence buckets) shifts.
+      step2b_nearTermInflationRealTimeThroughToday: {
+        window: `${longWindowStart} to today`,
+        releaseLagMethodPerSignal: RELEASE_LAG_METHOD,
+        results: inflResultsRealTimeThroughToday,
+      },
       step3_nearTermGrowthLongWindow: {
         window: `${growthLongStart} to ~2026-07`,
         noLagResults: growthResultsLong,
         realTimeLagResults: growthResultsRealTimeLong,
         releaseLagMethodPerSignal: RELEASE_LAG_METHOD,
+      },
+      // Same additive convention as step2b above, for the growth axis.
+      step3b_nearTermGrowthRealTimeThroughToday: {
+        window: `${growthLongStart} to today`,
+        releaseLagMethodPerSignal: RELEASE_LAG_METHOD,
+        results: growthResultsRealTimeThroughToday,
       },
       // Answers "what confidence level is the optimal trigger for the
       // near-term signal": bucketed accuracy by confidence band, plus a

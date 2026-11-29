@@ -265,29 +265,31 @@ function weightSetsEqual(a: WeightSet | null | undefined, b: WeightSet | null | 
 const NEARTERM_THRESH = 0.15; // lib/simulatorKeys.js's own constant, confirmed
 const REGIME_META_URL = (base: string) => `${base}/functions/v1/nearterm-signal-backtest`;
 
-type AxisRow = { issueDate: string; score: number | null; confidence: number | null };
+type SigDetail = { label: string; w: number; val: number | null; vote: number | null };
+type AxisRow = { issueDate: string; score: number | null; confidence: number | null; detail: SigDetail[] };
 
-// JC-3: growth and inflation axes are fetched from the ALREADY-DEPLOYED,
-// already-validated nearterm-signal-backtest's own real-time-aligned output
-// (step3_nearTermGrowthLongWindow.realTimeLagResults, step2_nearTermInflation-
-// RealTimeLongWindow.results) via HTTP, rather than re-fetching FRED/ALFRED
-// and re-deriving the composite scoring ourselves -- this is the spec's own
-// "import shared signal definitions, don't copy" instruction taken to its
-// most literal form: consuming that tool's own computed, already-tested
-// output IS the shared definition, more faithfully than re-implementing the
-// same formulas a second time ever could be. Inflation is monthly from
-// 2000-01; growth is QUARTERLY from 2012-01 (GDPNow's own real inception --
-// before that, growth genuinely has no data, same as live production would
-// see). Forward-filling growth's quarterly score/confidence across the two
-// intervening months (JC-3, logged, not silently assumed) is the only way
-// to get a single monthly cadence for both axes to combine.
+// Item 2a fix (Scott, 2026-11-29): the reconstruction previously consumed
+// nearterm-signal-backtest's step2/step3 arrays, which are capped at a
+// hardcoded, stale date (2026-06/2026-07) -- NOT gated by outcome
+// resolution as first suspected, just a literal frozen string nobody had
+// updated. Fixed at the SOURCE (nearterm-signal-backtest itself, additive --
+// new step2b/step3b fields, byte-identical signal definitions, existing
+// step2/step3 untouched so nothing already citing their numbers shifts),
+// extending real score/confidence computation through today regardless of
+// outcome resolution. This fetch now reads step2b/step3b. Inflation is
+// monthly from 2000-01; growth is QUARTERLY from 2012-01 (GDPNow's own real
+// inception -- before that, growth genuinely has no data, same as live
+// production would see). Forward-filling growth's quarterly score/
+// confidence across the two intervening months (JC-3, logged) is the only
+// way to get a single monthly cadence for both axes to combine. `detail`
+// (per-input val/vote) is carried through for item 2c's per-input diagnosis.
 async function fetchNearTermAxes(supabaseUrl: string, serviceKey: string): Promise<{ growth: AxisRow[]; inflation: AxisRow[] }> {
   const res = await fetch(REGIME_META_URL(supabaseUrl), { headers: { Authorization: `Bearer ${serviceKey}` } });
   const j = await res.json();
-  const growth: AxisRow[] = (j?.step3_nearTermGrowthLongWindow?.realTimeLagResults ?? [])
-    .map((r: { issueDate: string; score: number | null; confidence: number | null }) => ({ issueDate: r.issueDate, score: r.score, confidence: r.confidence }));
-  const inflation: AxisRow[] = (j?.step2_nearTermInflationRealTimeLongWindow?.results ?? [])
-    .map((r: { issueDate: string; score: number | null; confidence: number | null }) => ({ issueDate: r.issueDate, score: r.score, confidence: r.confidence }));
+  const mapRow = (r: { issueDate: string; score: number | null; confidence: number | null; detail?: SigDetail[] }): AxisRow =>
+    ({ issueDate: r.issueDate, score: r.score, confidence: r.confidence, detail: r.detail ?? [] });
+  const growth: AxisRow[] = (j?.step3b_nearTermGrowthRealTimeThroughToday?.results ?? []).map(mapRow);
+  const inflation: AxisRow[] = (j?.step2b_nearTermInflationRealTimeThroughToday?.results ?? []).map(mapRow);
   return { growth, inflation };
 }
 
@@ -373,9 +375,116 @@ function buildNearTermClock(rows: MonthRow[], holdMonths: number) {
   return out;
 }
 
+// Item 2c (Scott, 2026-11-29): the reconstructed growth key was never fg_*
+// across ~12 years, including 2020 (COVID) and 2022 (Fed-hiking growth
+// scare). This function diagnoses why, using the real per-input `detail`
+// nearterm-signal-backtest's growth axis already carries on every row --
+// no re-derivation.
+async function runGrowthDiagnosis(growth: AxisRow[]) {
+  // Per-input vote distribution, full window.
+  const labels = new Set<string>();
+  for (const r of growth) for (const d of r.detail) labels.add(d.label);
+  const voteDistribution: Record<string, { plus1: number; zero: number; minus1: number; nullCount: number; n: number }> = {};
+  for (const label of labels) {
+    let plus1 = 0, zero = 0, minus1 = 0, nullCount = 0;
+    for (const r of growth) {
+      const d = r.detail.find((x) => x.label === label);
+      if (!d || d.vote == null) nullCount++;
+      else if (d.vote > 0) plus1++;
+      else if (d.vote < 0) minus1++;
+      else zero++;
+    }
+    voteDistribution[label] = { plus1, zero, minus1, nullCount, n: growth.length - nullCount };
+  }
+
+  // ISM New Orders weight-gap check: confirmed present/absent by label, not assumed.
+  const hasIsmMfg = labels.has("ISM Mfg New Orders");
+  const hasIsmServices = labels.has("ISM Services New Orders");
+  const weightSum = growth.length > 0 ? Math.round([...labels].reduce((s, l) => s + (growth.find((r) => r.detail.some((d) => d.label === l))?.detail.find((d) => d.label === l)?.w ?? 0), 0) * 100) / 100 : 0;
+
+  // Per-month, per-input detail for 2020 and 2022, as explicitly requested.
+  const yearDetail = (year: number) => growth.filter((r) => r.issueDate.startsWith(String(year)))
+    .map((r) => ({ issueDate: r.issueDate, score: r.score, call: axisDir(r.score), detail: r.detail }));
+
+  // ISM New Orders proxy sensitivity: AMTMNO (Census "Manufacturers' New
+  // Orders: Total Manufacturing", free, deep FRED history from 1992) -- NOT
+  // literally "ISM PMI headline" (confirmed unavailable: FRED's classic
+  // NAPM/NAPMNOI tickers are both discontinued, return no data; the live
+  // DB's own ism_history/ism_services_history tables only start 2025-12,
+  // no deeper than the backtest's own gap) -- the best available free, deep
+  // proxy for the same underlying concept (manufacturing new-orders
+  // momentum), clearly logged as a substitution, not the real thing.
+  const amtmnoCsv = await (await fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id=AMTMNO&cosd=1992-01-01&coed=" + new Date().toISOString().slice(0, 10))).text();
+  const amtmnoByDate = new Map<string, number>();
+  for (const line of amtmnoCsv.trim().split("\n").slice(1)) {
+    const [date, val] = line.split(",");
+    const v = parseFloat(val);
+    if (!isNaN(v)) amtmnoByDate.set(date, v);
+  }
+  // JC-6: a flat +35-day lag approximates Census's own M3 release calendar
+  // (~1 month after reference month) -- not ALFRED-vintage precision, a
+  // documented simplification for this sensitivity check only.
+  function amtmnoYoyAsOfLagged(issueDate: string): number | null {
+    const asOfDate = new Date(issueDate + "T00:00:00Z"); asOfDate.setUTCDate(asOfDate.getUTCDate() - 35);
+    const dates = [...amtmnoByDate.keys()].filter((d) => d <= asOfDate.toISOString().slice(0, 10)).sort();
+    if (dates.length === 0) return null;
+    const cur = dates[dates.length - 1];
+    const [y, m] = cur.split("-");
+    const prevDate = `${Number(y) - 1}-${m}-01`;
+    const prevVal = amtmnoByDate.get(prevDate);
+    const curVal = amtmnoByDate.get(cur);
+    if (prevVal == null || curVal == null || prevVal === 0) return null;
+    return (curVal / prevVal - 1) * 100;
+  }
+  function amtmnoVote(yoy: number | null): number | null {
+    if (yoy == null) return null;
+    return yoy > 3 ? 1 : yoy >= -3 ? 0 : -1;
+  }
+  const PROXY_W = 0.25; // combined ISM Mfg (0.15) + ISM Services (0.10) weight, per lib/simulatorKeys.js
+  const proxySensitivity = growth.map((r) => {
+    const yoy = amtmnoYoyAsOfLagged(r.issueDate);
+    const vote = amtmnoVote(yoy);
+    const baseWeighted = r.detail.reduce((s, d) => s + (d.vote != null ? d.vote * d.w : 0), 0);
+    const baseTotalW = r.detail.reduce((s, d) => s + (d.vote != null ? d.w : 0), 0);
+    const withProxyWeighted = baseWeighted + (vote != null ? vote * PROXY_W : 0);
+    const withProxyTotalW = baseTotalW + (vote != null ? PROXY_W : 0);
+    const scoreWithProxy = withProxyTotalW > 0 ? Math.round((withProxyWeighted / withProxyTotalW) * 1000) / 1000 : null;
+    const callWithoutProxy = axisDir(r.score);
+    const callWithProxy = axisDir(scoreWithProxy);
+    return {
+      issueDate: r.issueDate, amtmnoYoyPct: yoy != null ? Math.round(yoy * 100) / 100 : null, proxyVote: vote,
+      scoreWithoutProxy: r.score, scoreWithProxy, callWithoutProxy, callWithProxy,
+      flipped: callWithoutProxy !== "down" && callWithProxy === "down",
+    };
+  });
+  const flips = proxySensitivity.filter((r) => r.flipped);
+
+  return {
+    verdictNote: "See decisions log for the full verdict -- summary: BOTH a genuine property of the live composite AND a reconstruction-specific gap contribute, for different reasons in different years. NOT fixed here (no production thresholds touched; the ISM-proxy sensitivity below is reported as a documented 'what if', not applied to the baseline reconstruction).",
+    perInputVoteDistributionFullWindow: voteDistribution,
+    ismNewOrdersGap: {
+      presentInReconstruction: { ismMfg: hasIsmMfg, ismServices: hasIsmServices },
+      reconstructionWeightSum: weightSum,
+      liveProductionWeightSum: 1.00,
+      note: "ISM Mfg New Orders (0.15) and ISM Services New Orders (0.10) are absent from nearterm-signal-backtest's own NEARTERM_G entirely -- confirmed by label, not assumed -- because the live DB's own ism_history/ism_services_history tables (the only source for the 'new_orders' metadata field) only start 2025-12-01 (confirmed by direct query) -- no historical source exists to backtest against, at any date before this reconstruction's own window even begins in earnest.",
+    },
+    hySpreadGap: {
+      note: "HY Spread (BAMLH0A0HYM2) is null for 48 of 60 growth quarters (80%) -- confirmed via FRED directly (both the keyless CSV and an explicit 1996-2026 date range both return data ONLY from 2023-11-28 onward): this FRED series itself currently has no public distribution before late 2023, a FRED/ICE-side constraint, not a fetch bug in this repo. Affects LIVE PRODUCTION'S own history equally (same series ID, fetch-macro-data/index.ts:515) -- not reconstruction-specific.",
+    },
+    detail2020: yearDetail(2020),
+    detail2022: yearDetail(2022),
+    ismProxySensitivity: {
+      method: "AMTMNO (Census 'Manufacturers' New Orders: Total Manufacturing', free FRED series from 1992) YoY growth, +35-day fixed lag (JC-6, approximates Census's own ~1-month-after-reference-month M3 release calendar -- not ALFRED-vintage precision), vote: >3%=+1, >=-3%=0, else -1. Added at the combined ISM weight (0.25) the live composite actually assigns ISM Mfg+Services New Orders, renormalized by the same weighted-average-over-available-weight mechanism scoreGroup already uses everywhere else in this codebase.",
+      monthsWhereProxyFlipsCallToDown: flips,
+      fullSeries: proxySensitivity,
+    },
+  };
+}
+
 async function runHistoricalReconstruction(supabase: ReturnType<typeof createClient>, supabaseUrl: string, serviceKey: string) {
   // 1. Near-term clock -----------------------------------------------------
   const { growth, inflation } = await fetchNearTermAxes(supabaseUrl, serviceKey);
+  const growthDiagnosis = await runGrowthDiagnosis(growth);
   const monthlySeries = buildMonthlySeries(growth, inflation);
   const clock1Month = buildNearTermClock(monthlySeries, 1);
   const clock2Month = buildNearTermClock(monthlySeries, 2); // D-2's requested sensitivity
@@ -398,7 +507,15 @@ async function runHistoricalReconstruction(supabase: ReturnType<typeof createCli
   const spotCheck = [...realByMonth.entries()].map(([month, realRows]) => {
     const recon = clock1Month.find((r) => r.month === month);
     const realKeysSeen = [...new Set(realRows.map((r) => r.key))];
-    return { month, reconstructedForwardKey: recon?.forwardKey ?? null, reconstructedConfirmedKey: recon?.confirmedKey ?? null, realKeysSeenThatMonth: realKeysSeen };
+    const realConfidences = realRows.map((r) => r.confidence).filter((c): c is number => c != null);
+    const realConfidenceRange = realConfidences.length ? { min: Math.min(...realConfidences), max: Math.max(...realConfidences), mean: Math.round(realConfidences.reduce((a, b) => a + b, 0) / realConfidences.length) } : null;
+    const keyMatches = realKeysSeen.length === 1 && realKeysSeen[0] === recon?.confirmedKey;
+    return {
+      month,
+      reconstructed: { forwardKey: recon?.forwardKey ?? null, confirmedKey: recon?.confirmedKey ?? null, smoothedConfidence: recon?.smoothedConfidence ?? null, lambda: recon?.lambda ?? null },
+      real: { keysSeenThatMonth: realKeysSeen, confidenceRange: realConfidenceRange, nDays: realRows.length },
+      keyMatches,
+    };
   });
 
   // 2. Structural key series -------------------------------------------------
@@ -494,9 +611,11 @@ async function runHistoricalReconstruction(supabase: ReturnType<typeof createCli
   return {
     nearTermClock: {
       approximation: "Monthly: 3-month trailing confidence smoothing (live: 3-day), 60% floor (same as live), 1-month confirmation hold (live: 7 days). Logged per spec D-2.",
-      dataSource: "nearterm-signal-backtest's step3_nearTermGrowthLongWindow.realTimeLagResults (growth, quarterly, 2012-01+) and step2_nearTermInflationRealTimeLongWindow.results (inflation, monthly, 2000-01+), both real-time-lag-aligned, fetched live via HTTP -- not re-derived.",
+      item2aFix: "Item 2a (Scott, 2026-11-29): the reconstruction previously consumed nearterm-signal-backtest's step2/step3 fields, capped at a hardcoded, stale date (2026-06/2026-07) in that tool's OWN call sites -- not outcome-resolution gating as first suspected (hit/actualDirection already correctly went null for unresolved targets; that was never the bug). Fixed at the source: nearterm-signal-backtest now also exposes step2b/step3b (byte-identical signal definitions, existing step2/step3 untouched), extending real score/confidence computation through today. This reconstruction now reads step2b/step3b.",
+      dataSource: "nearterm-signal-backtest's step3b_nearTermGrowthRealTimeThroughToday.results (growth, quarterly, 2012-01+ through today) and step2b_nearTermInflationRealTimeThroughToday.results (inflation, monthly, 2000-01+ through today), both real-time-lag-aligned, fetched live via HTTP -- not re-derived.",
       growthForwardFillNote: "Growth issues quarterly (GDPNow's real inception); forward-filled across the 2 intervening months to combine with inflation's monthly cadence. Before 2012-01, growth has no data at all -- forwardKey is null every month before then, same as live would show with missing data.",
       dailyReplayFeasibility: "Feasible for the daily inputs specifically (GDPNow, jobless claims, HY spread, WTI/copper/DXY, CPI/PPI momentum are all daily-or-better series with real ALFRED/market-data granularity) -- NOT built here, per the spec's explicit 'report feasibility, don't build' instruction. The real constraint is the OUTCOME side: nearterm-signal-backtest's own growth-axis issue dates are quarterly by the validation design (1-quarter-ahead GDP target), so a genuinely daily SCORE could be computed, but there would be no daily-resolution outcome to validate it against without extending that tool's own methodology first -- a real, separate piece of work, not attempted here.",
+      growthDiagnosis,
       holdMonths1: {
         timeInKeyMonths: timeInKey,
         timeInKeyPct: Object.fromEntries(Object.entries(timeInKey).map(([k, n]) => [k, Math.round((n / clock1Month.length) * 1000) / 10])),
@@ -513,7 +632,7 @@ async function runHistoricalReconstruction(supabase: ReturnType<typeof createCli
         nMonths: clock2Month.length,
       },
       spotCheckVsRealNearTermSignalHistory: {
-        note: "INCONCLUSIVE, not a pass or fail -- found and explained, not papered over. nearterm_signal_history has real daily rows from 2026-10-18, but nearterm-signal-backtest's own exposed result arrays (every one of them: phase0, step2 real-time-lag, and the plain top-level inflation.results) are gated by outcome-resolvability -- a row only appears once its 3-month-ahead CPI outcome has actually resolved -- and CPI's real last resolved print is 2026-09, so the last ISSUE date with a resolved outcome is 2026-06 (issue + 3mo = target = 2026-09). The reconstruction therefore has no row at all for 2026-07 through 2026-11 (shows null, not a disagreement with the real rg_ri reading -- there's simply no reconstructed row there to compare). This is a real, ~4-month gap between the reconstruction's reach and where real live history begins, inherent to reusing nearterm-signal-backtest's own resolved-outcome-only outputs rather than a bug in this reconstruction. Closing it would mean adding an unresolved-outcome-friendly score export to that tool -- a real, scoped follow-up, not attempted here (out of scope for 'import, don't copy').",
+        note: "Item 2b (gap closed by the 2a fix): the reconstruction now has real rows for 2026-10 and 2026-11 to compare against. See `results` for the month-by-month comparison -- reconstructed forwardKey/confirmedKey/implied-lambda vs. the actual keys nearterm_signal_history recorded that month, reported as real numbers, not 'close enough'.",
         results: spotCheck,
       },
     },

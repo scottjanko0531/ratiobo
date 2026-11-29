@@ -208,6 +208,59 @@ Matches Phase 0/1's finding that λ is at its 0.5 cap TODAY (smoothed confidence
 
 **Standing checks**: full suite 1125/1125 (unchanged — no test files added/removed this phase, only fixtures and the deployed function). `check-rls.sql`: 0 rows. Forbidden-list diff: clean.
 
+## Item 2 — Near-term reconstruction fix (2026-11-29, gates Phase 3)
+
+### 2a. Decoupled reconstruction from outcome resolution
+
+**Root cause, found by reading the actual code, not assumed:** the reconstruction never depended on outcome resolution in the sense suspected — `nearterm-signal-backtest`'s `runInflation`/`runGrowth` already correctly leave `hit`/`actualDirection` null when a target hasn't resolved (that part was always right). The real bug: `runInflation`'s own loop had a **hardcoded** upper bound, `new Date("2026-06-01")`, baked directly into the function body (`nearterm-signal-backtest/index.ts`, now shifted ~11 lines by this fix's own comment) — not computed dynamically, not a parameter with a stale default, a literal frozen string. Every growth call site (`runGrowth(growthLongStart, "2026-07-01", ...)`) had the same pattern, one quarter ahead of inflation's bound, equally hardcoded.
+
+**Fix, additive and risk-free to every already-published number:** `runInflation` gained an optional `toDate` parameter defaulting to the exact same `"2026-06-01"` string — every EXISTING call site is byte-identical, unchanged. One new call (`inflResultsRealTimeThroughToday`, exposed as new field `step2b_nearTermInflationRealTimeThroughToday`) passes today's real date. Same pattern for growth (`growthResultsRealTimeThroughToday` / `step3b_nearTermGrowthRealTimeThroughToday`) — `runGrowth` already took `toDate` as a real parameter, so only a new caller was needed, no signature change. Verified the existing `step2`/`step3` fields are **completely unchanged** (same row counts, same last dates) after this edit — confirmed directly, not assumed, since several already-published reports this session cite their exact hit-rate/confidence-bucket numbers. Those numbers are additionally safe because `summarizeHitRate`/`summarize`/confidence-bucket functions all filter to `hit !== null` already — extending the raw array only adds unresolved tail rows those aggregates were already excluding.
+
+New fields now reach **2026-11-01** (inflation, monthly) and **2026-10-01** (growth, quarterly) — both with `hit: null` for the genuinely-unresolved tail months, exactly as intended. `regime-portfolio-backtest`'s `fetchNearTermAxes` now reads the new `step2b`/`step3b` fields.
+
+### 2b. Spot check vs. real `nearterm_signal_history` — PASSES, numbers side by side
+
+| Month | Reconstructed confirmedKey | Real key(s) seen | Match | Reconstructed smoothed confidence | Real confidence range (mean) |
+|---|---|---|---|---|---|
+| 2026-10 | `rg_ri` | `rg_ri` | ✅ | 65 | 52–65 (mean 60) |
+| 2026-11 | `rg_ri` | `rg_ri` | ✅ | 72 | 62–86 (mean 73) |
+
+Both months match exactly on key, and the reconstructed smoothed confidence lands inside (Oct) or almost exactly on (Nov: 72 vs. real mean 73) the real recorded range — a genuinely strong validation of the monthly approximation, not just a key match. (Reconstructed `forwardKey` for Oct shows `rg_fi` — the RAW, unsmoothed monthly reading that month, distinct from `confirmedKey`, which correctly stayed `rg_ri` since the floor/hold state machine hadn't flipped — this is the state machine working as designed, not a discrepancy.)
+
+### 2c. Growth-half diagnosis — the determination Scott asked for, with evidence
+
+**Per-input vote distribution, full window (60 quarters, 2012-2026):**
+
+| Input | +1 | 0 | −1 | null | Weight |
+|---|---|---|---|---|---|
+| Payrolls (3M Avg) | 52 (86.7%) | 4 | 4 (6.7%) | 0 | 0.15 |
+| Retail Sales | 48 (80.0%) | 10 | 2 (3.3%) | 0 | 0.10 |
+| Unemployment Trend | 38 (63.3%) | 10 | 12 (20.0%) | 0 | 0.05 |
+| Jobless Claims | 33 (55.0%) | 18 | 9 (15.0%) | 0 | 0.15 |
+| GDPNow | 29 (48.3%) | 19 | 12 (20.0%) | 0 | 0.20 |
+| Liquidity | 25 (71.4% of n) | 5 | 5 | 25 | 0.05 |
+| HY Spread | 12 (100% of n) | 0 | 0 | 48 | 0.05 |
+
+**Two confirmed, separate data gaps (not assumed — checked directly):**
+- **ISM Mfg/Services New Orders (combined weight 0.25 in live production) are absent from the reconstruction's `NEARTERM_G` entirely** — confirmed by label (neither appears at all), and the reconstruction's own weight sum is 0.75, not 1.00. Root cause: the live DB's `ism_history`/`ism_services_history` tables (the only source for the `new_orders` metadata field) only start **2025-12-01** (confirmed by direct query) — there is no historical source to backtest against, full stop, not a reconstruction oversight.
+- **HY Spread (`BAMLH0A0HYM2`) is null for 48 of 60 quarters (80%)** — confirmed directly against FRED (both the keyless CSV and an explicit `1996-01-01` to today request both return data only from **2023-11-28** onward): this FRED series currently has no public distribution before late 2023, a FRED/ICE-side constraint. This affects **live production's own history equally** (`fetch-macro-data/index.ts:515` uses the identical series ID) — not reconstruction-specific, and too small a weight (0.05) to matter much either way.
+
+**ISM New Orders proxy sensitivity** (since real New Orders history doesn't exist, and ISM's own headline PMI has no free FRED source either — confirmed: the classic `NAPM`/`NAPMNOI` FRED tickers are both discontinued, return no data): used `AMTMNO` (Census Bureau's "Manufacturers' New Orders: Total Manufacturing," free, deep FRED history since 1992) as a documented hard-data proxy for the same underlying concept, YoY growth, +35-day fixed lag (JC-6), added at the real combined ISM weight (0.25), renormalized the same way `scoreGroup` already does everywhere else. Result, computed via the actual engine, not hand arithmetic: **adding the proxy flips exactly 3 quarters to a "down" call across the entire 2012-2026 window: 2016-01, 2020-01, and 2020-07. None in 2022** — every 2022 quarter stays "up" with the proxy added (AMTMNO's own YoY was +10% to +20% throughout 2022, consistent with nominal-dollar growth driven by inflation, not real volume growth).
+
+**The determination, as asked for explicitly:**
+
+**"Never calls falling growth" is primarily a genuine property of the live composite's own calibration — confirmed present in `lib/simulatorKeys.js`'s identical vote thresholds, not introduced by this reconstruction — with one real, reconstruction-specific gap that explains part of 2020 specifically, and does NOT explain 2022 at all:**
+
+1. **The structural property (2022's real explanation):** the two highest-weighted "confirmation" inputs — Payrolls (3M Avg, 0.15) and Retail Sales (0.10) — vote `+1` 80-87% of the time because their thresholds require an outright contraction (negative 3-month payroll average) or outright negative YoY (retail sales) to vote `-1`. Both are rare in **nominal-dollar** terms, especially during an inflationary stretch, since inflation itself keeps nominal dollar figures growing even when real activity cools. This is exactly 2022's story: a Fed-hiking growth scare that played out mostly as a **real-growth** deceleration amid **high nominal inflation** — nominal payrolls and retail sales kept printing positive throughout 2022 (confirmed in the detail dump), so the composite's heavy reliance on nominal thresholds structurally cannot catch this specific kind of growth scare. This is the live composite's actual design, not a reconstruction artifact — nothing to fix here without Scott deciding to recalibrate production thresholds, which is out of scope for this diagnostic.
+2. **The reconstruction-specific gap (part of 2020's explanation, not 2022's):** the missing ISM New Orders inputs would plausibly have flagged 2020-01 and 2020-07 as "down" (confirmed via the AMTMNO proxy sensitivity above) — a genuine, reconstruction-specific understatement of "down" calls around COVID specifically, traced to a real, unavoidable data-availability gap (no historical ISM New Orders source exists), not a bug to fix in this reconstruction's own logic.
+3. **Not fixed, per the instruction:** no production thresholds were touched (that's not this diagnostic's call to make), and the ISM proxy sensitivity is reported as a documented "what if," not folded into the baseline reconstruction (which still uses the real, unmodified `NEARTERM_G`, 0.75 weight sum, exactly as `nearterm-signal-backtest` computes it).
+
+**Standing checks**: full suite 1125/1125 (unchanged — this item touched two Deno functions, no vitest-covered code). `check-rls.sql`: 0 rows. Forbidden-list diff: clean (`nearterm-signal-backtest` and `regime-portfolio-backtest` are neither of the two forbidden files).
+
+## Item 4 — flagged now for Phase 3 (not acted on yet)
+
+**Every lane in Phase 3's results that uses the structural key must carry the label "structural key: revised-data proxy (real-time rebuild not yet built)"** — Phase 2 documented the real-time rebuild plan (GDPC1/CPIAUCSL via ALFRED, JC-4) but did not build it; `macro_regime_history` (revised, quarterly) is the only structural-key series this work has actually produced. Logged here so Phase 3 doesn't silently present structural-key-dependent lanes as real-time when they aren't.
+
 ## Judgment calls
 
 - **JC-1 (this spec's own numbering, pre-registered before computing anything live-faithful was needed):** the regime-phase3-weights=true path (`getWeightSet`/`resolveWeightsFor`/`applyNbInterimTreatment`) is NOT exercised by this phase's live-parity check — all three real portfolios have `regime_phase3_weights=false` today, so there is no live state to parity-check that path against. It's already covered independently by `tests/shadowLanes.test.ts`. Logged so this isn't mistaken for an oversight later.
@@ -215,3 +268,4 @@ Matches Phase 0/1's finding that λ is at its 0.5 cap TODAY (smoothed confidence
 - **JC-3:** growth's quarterly reading is forward-filled across its own 2 intervening months to build one monthly cadence combined with inflation. An alternative (holding the PRIOR quarter's confidence flat without re-asserting it as "new" information) was considered and rejected — forward-filling the actual value, not a decayed/held version of it, mirrors how a real daily clock would see the same GDPNow-based score as still current until the next real print changes it.
 - **JC-4:** the real-time structural-key rebuild (GDPC1/CPIAUCSL via ALFRED `output_type=4`) applies the JC-2 lag CONVENTION to two series JC-2 itself didn't cover — logged as a new, explicit judgment call extending that convention, not silently assumed to already be scoped by JC-2.
 - **JC-5:** the near-term clock's monthly state machine replicates one real subtlety in the live daily code exactly rather than "fixing" it: `smoothedConfidence` is always computed for the CURRENT month's own raw reading, even in a month where a different key is still the currently-confirmed one (not re-smoothed for whichever key happens to be confirmed). Faithful replication of live behavior, not a design choice made fresh here.
+- **JC-6:** the ISM New Orders proxy sensitivity (item 2c) uses a flat +35-day lag for AMTMNO, approximating Census's own M3 release calendar (~1 month after reference month) — not ALFRED-vintage precision. Logged since this is a documented simplification specific to a one-off sensitivity check, not a precedent for how real-time lag is handled elsewhere in this spec.
