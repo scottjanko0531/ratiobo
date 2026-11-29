@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { capexMultipliersBySymbol, mergeExposureMultipliers, describeCapexCuts } from "../lib/capexOverlay";
+import { capexMultipliersBySymbol, mergeExposureMultipliers, describeCapexCuts, resolveCapexOverlayStatus } from "../lib/capexOverlay";
 import { computeAllocationDeltas } from "../lib/simulatorKeys";
 
 const rows = (shadow: boolean) => [
@@ -22,6 +22,34 @@ describe("capexMultipliersBySymbol", () => {
   });
   it("handles empty/missing input", () => {
     expect(capexMultipliersBySymbol(undefined)).toEqual({ applied: false, bySymbol: {} });
+  });
+});
+
+describe("resolveCapexOverlayStatus (Fix A, regime-portfolio-backtest D-7)", () => {
+  it("shadow_mode=true: multipliers computed, but not applied, even with the portfolio flag on", () => {
+    const capexOverlay = capexMultipliersBySymbol(rows(true));
+    expect(Object.keys(capexOverlay.bySymbol).length).toBeGreaterThan(0); // multipliers ARE computed
+    const { applied, shadowBlocked } = resolveCapexOverlayStatus(true, capexOverlay);
+    expect(applied).toBe(false);
+    expect(shadowBlocked).toBe(true);
+  });
+  it("shadow_mode=false + portfolio flag true: applied", () => {
+    const capexOverlay = capexMultipliersBySymbol(rows(false));
+    const { applied, shadowBlocked } = resolveCapexOverlayStatus(true, capexOverlay);
+    expect(applied).toBe(true);
+    expect(shadowBlocked).toBe(false);
+  });
+  it("shadow_mode=false but portfolio flag off: not applied, not shadow-blocked (never opted in)", () => {
+    const capexOverlay = capexMultipliersBySymbol(rows(false));
+    const { applied, shadowBlocked } = resolveCapexOverlayStatus(false, capexOverlay);
+    expect(applied).toBe(false);
+    expect(shadowBlocked).toBe(false);
+  });
+  it("no multiplier rows at all: not applied, not shadow-blocked, even opted in", () => {
+    const capexOverlay = capexMultipliersBySymbol([]);
+    const { applied, shadowBlocked } = resolveCapexOverlayStatus(true, capexOverlay);
+    expect(applied).toBe(false);
+    expect(shadowBlocked).toBe(false);
   });
 });
 

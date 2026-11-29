@@ -7,7 +7,7 @@ import {
 import Shell from "../../components/Shell";
 import { supabase } from "../../lib/supabase";
 import { SIMULATOR_KEYS, resolveSimulatorKey, REGIME_META, ILLIQUID_KEYS, EQUITY_KEYS, computeAllocationDeltas } from "../../lib/simulatorKeys";
-import { capexMultipliersBySymbol, mergeExposureMultipliers, CAPEX_REGIME_META } from "../../lib/capexOverlay";
+import { capexMultipliersBySymbol, mergeExposureMultipliers, resolveCapexOverlayStatus, CAPEX_REGIME_META } from "../../lib/capexOverlay";
 import { marketOverlayMultipliersBySymbol, combineAllOverlays, applyOverlayToTargets, shouldProposeRebalance } from "../../lib/marketOverlayPortfolio";
 import { computeBondLensSectorTargets, classifyBondSleeve, DEFAULT_ELIGIBLE_INSTRUMENTS } from "../../lib/bondLensPortfolio";
 import { TIER_META } from "../../lib/marketConditionsMeta";
@@ -545,13 +545,15 @@ export default function PortfoliosPage() {
       .then(({ data }) => setCapexRows(data ?? []), () => setCapexRows([]));
   }, [viewingPortfolio?.id, viewingPortfolio?.strategy_framework, viewingPortfolio?.use_capex_overlay]);
   const capexOverlay = useMemo(() => capexMultipliersBySymbol(capexRows), [capexRows]);
-  // Whether capex ACTUALLY affects this portfolio's own numbers: gated on this
-  // portfolio's own use_capex_overlay toggle, not the global capex_model_config
-  // shadow-mode kill switch — a portfolio that opts in gets capex applied to its
-  // own Portfolio Actions / Market Conditions Overlay math regardless of the
-  // system-wide setting, same independent-per-portfolio-control precedent as
-  // use_market_overlay.
-  const capexOverlayApplied = Boolean(viewingPortfolio?.use_capex_overlay) && Object.keys(capexOverlay.bySymbol).length > 0;
+  // Fix A (regime-portfolio-backtest spec, D-7, 2026-11-29): this used to ignore
+  // capexOverlay.applied entirely and only check the portfolio's own
+  // use_capex_overlay toggle -- meaning a portfolio that opted in got capex
+  // applied regardless of capex_model_config.shadow_mode, contradicting both
+  // shadow mode's own documented meaning ("computed and logged, never applied")
+  // and /ai-capex's own status line, which DOES gate on shadow_mode. Gating
+  // logic extracted to lib/capexOverlay.js's resolveCapexOverlayStatus so it's
+  // unit-testable (this page can't be imported into vitest).
+  const { applied: capexOverlayApplied, shadowBlocked: capexShadowBlocked } = resolveCapexOverlayStatus(viewingPortfolio?.use_capex_overlay, capexOverlay);
   const exposureMultipliers = useMemo(
     () => (capexOverlayApplied ? mergeExposureMultipliers(resizeExposureMultipliers, capexOverlay.bySymbol) : resizeExposureMultipliers),
     [resizeExposureMultipliers, capexOverlay, capexOverlayApplied]
@@ -1263,9 +1265,23 @@ export default function PortfoliosPage() {
 
                 {/* Regime-driven status */}
                 {pf.strategy_framework === "regime_driven" && (() => {
-                  const horizon = pf.regime_signal_horizon === "near_term" ? "near_term" : "medium_term";
-                  const confirmDays = horizon === "near_term" ? 7 : 30;
-                  const horizonLabel = horizon === "near_term" ? "Near-Term Forward Signal (2-3mo)" : "Medium-Term Forward Signal (6-18mo)";
+                  // Fix B (regime-portfolio-backtest spec, Phase 0 finding, 2026-11-29):
+                  // this used to branch on pf.regime_signal_horizon ("near_term" vs
+                  // "medium_term") to pick both the label and confirmDays (7 vs 30).
+                  // Phase 0 confirmed regime_signal_horizon is read NOWHERE in the
+                  // actual target-setting pipeline (update-regime-portfolio-targets,
+                  // update-regime-shadow-targets, get-regime-analysis, _shared/*) --
+                  // every regime-driven portfolio, Dalio All Weather included, gets
+                  // the identical structural-base + near-term-blend mechanism with
+                  // the same real NEARTERM_CONFIRMATION_DAYS=7 window
+                  // (update-regime-portfolio-targets/index.ts:74), confirmed by their
+                  // byte-identical regime_blend objects. regime_signal_horizon is
+                  // DEPRECATED -- kept on the portfolios table (not removed, this is
+                  // a display-only fix) but no longer read here; this label now
+                  // always describes the real, single mechanism instead of a
+                  // per-portfolio field that never actually changed it.
+                  const confirmDays = 7;
+                  const horizonLabel = "Near-Term Forward Signal (2-3mo)";
                   const toggleAutoShift = async () => {
                     const next = !pf.regime_auto_shift;
                     const { error } = await supabase.from("portfolios").update({ regime_auto_shift: next }).eq("id", pf.id);
@@ -1965,7 +1981,11 @@ export default function PortfoliosPage() {
                           <p className="text-[11px] text-paper-dim mb-3 leading-relaxed">
                             <a href="/ai-capex" className="text-brass-soft hover:text-brass">AI Capex overlay</a>
                             {" · "}<span className={meta.tone}>{meta.label}</span> (CCSI {Number(r0.ccsi).toFixed(2)})
-                            {" · "}{capexOverlayApplied ? "applied" : <span className="text-brass-soft">off for this portfolio</span>}
+                            {" · "}{capexOverlayApplied
+                              ? "applied"
+                              : capexShadowBlocked
+                                ? <span className="text-brass-soft">Shadow — not applied</span>
+                                : <span className="text-brass-soft">off for this portfolio</span>}
                             {" · "}{cuts.length === 0
                               ? "no cuts to this portfolio's holdings"
                               : `${capexOverlayApplied ? "cutting" : "would cut"} ${cuts.map((c) => `${c.symbol} ×${Number(c.exposure_multiplier).toFixed(2)}`).join(", ")}`}
