@@ -1777,13 +1777,31 @@ function isNearThreshold(s) {
 // They are independently scored and never averaged or reconciled into one
 // number (see the forward-signal two-horizon spec); each gets its own
 // "Current → [panel]" transition since the two can legitimately disagree.
-function ForwardSignalPanel({ title, horizonLabel, panel, currentRegime, currentGrowthLevel, currentInflLevel, signalState }) {
+function ForwardSignalPanel({ title, horizonLabel, panel, currentRegime, currentGrowthLevel, currentInflLevel, signalState, unvalidated }) {
   return (
     <div>
       <p className="label mb-3">
         {title}
         <span className="text-paper-dim font-normal ml-2 text-[10px] normal-case tracking-normal">{horizonLabel}</span>
       </p>
+      {/* Medium-term negative-IC diagnosis banner (non-dismissible by design,
+          same pattern as the War Game's Phase 7 calibration-failure banner) --
+          display-only warning, does not change panel/forwardKey/any computed
+          value here or anywhere else. */}
+      {unvalidated && (
+        <div className="px-3 py-2 mb-3 rounded-lg bg-loss/10 border border-loss/30 text-loss text-[11px]">
+          Unvalidated: inflation half is wrong-signed in backtests (see{" "}
+          <a
+            href="https://github.com/scottjanko0531/ratiobo/blob/main/docs/specs/nearterm-inflation-signal-validation-decisions.md#medium-term-composite-negative-ic-diagnosis-scott-2026-11-29--report-only-no-logic-changes"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline hover:text-loss/80"
+          >
+            medium-term diagnosis
+          </a>
+          ); growth half never backtested.
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 mb-3">
         {[
           // dir uses the RAW pre-fallback direction (rawGDir/rawIDir), not
@@ -2646,7 +2664,7 @@ function QuadrantCard({ indicators, holdings, assetData, bigCycleArmedCount }) {
               into one number; they can legitimately disagree. */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <ForwardSignalPanel title="Near-Term Signal" horizonLabel="2-3 Month Outlook" panel={fwd.nearTerm} currentRegime={regime} currentGrowthLevel={gdpFastVal} currentInflLevel={cpiFastVal} signalState={nearTermSignalState} />
-            <ForwardSignalPanel title="Medium-Term Signal" horizonLabel="6-18 Month Outlook" panel={fwd.mediumTerm} currentRegime={regime} currentGrowthLevel={gdpFastVal} currentInflLevel={cpiFastVal} />
+            <ForwardSignalPanel title="Medium-Term Signal" horizonLabel="6-18 Month Outlook" panel={fwd.mediumTerm} currentRegime={regime} currentGrowthLevel={gdpFastVal} currentInflLevel={cpiFastVal} unvalidated />
           </div>
 
           {/* Allocation bars */}

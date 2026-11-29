@@ -268,6 +268,14 @@ function RegimeDrivenCard({ history }) {
         confirmation window) against actual historical Forward Signal history — shifts only at the dates that
         logic would really have confirmed a new regime, not a fixed annual reclassification. See Methodology below.
       </p>
+      {/* Medium-term negative-IC diagnosis banner (non-dismissible by design,
+          same pattern as the War Game's Phase 7 calibration-failure banner) --
+          display-only warning, does not change run-backtest's computation or
+          any reported number on this card. */}
+      <div className="px-3 py-2 mb-3 rounded-lg bg-loss/10 border border-loss/30 text-loss text-[11px]">
+        Driven by the medium-term composite, which failed validation. These results do not measure whether regime
+        tilting adds value.
+      </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {(history ?? []).map((r) => (
           <div key={r.since_date}>
