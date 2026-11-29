@@ -48,3 +48,81 @@ Tracks every **D-n** decision from `nearterm-inflation-signal-validation.md` §6
 **Scope for Step 3 (growth-half audit)**: R2's move threshold is 0.10pp on GDP YoY (same numeric threshold as inflation's R2, applied to the growth target, per Scott's instruction), scored on `runGrowth`'s existing quarterly-issue/1-quarter-ahead design (unchanged — Scott's instruction confirms GDP stays quarterly, not re-gridded to monthly). The dead-band-share finding uses the real `GROWTH_MIN_GAP` constant already in this file (confirmed: `0.80`, not guessed or re-derived) as the growth-side equivalent of Phase 0's 75.7%-flat finding.
 
 **Bootstrap baselines, as constructed** (block bootstrap, block size = 3 months, on the DIFFERENCE between lag-applied R2 accuracy and each named baseline): "base rate" is read as the majority-class constant guesser (whichever of up/down is more frequent in the R2-eligible sample) rather than the literal up-rate number, since a baseline needs a definite per-month prediction to pair against the composite's own per-month hit for a valid block-bootstrap difference — the up-rate itself is still reported as its own number, same as Phase 0. "Persistence" and "random" (held at the random model's per-month EXPECTED hit probability, not a fresh random draw per bootstrap iteration, to avoid compounding two independent sources of randomness) are both constructed the same paired, per-month way.
+
+## Medium-term composite negative-IC diagnosis (Scott, 2026-11-29) — report only, no logic changes
+
+Follow-up to the `/macro/grid` Scorecard review round, which surfaced a statistically-significant NEGATIVE IC for the medium-term composite (MEDTERM_I) in both the real-time and revised cuts. Pure diagnosis per Scott's explicit instruction — nothing in `mediumterm-signal-backtest`, `lib/gridScoring.js`, or `app/macro/grid/page.jsx` was touched this round. All numbers below are reproducible from the already-deployed `mediumterm-signal-backtest` endpoint plus FRED's own public data; the analysis script itself lived in the scratchpad only, not committed.
+
+### JC-3: sign-sanity test construction
+
+Built a 100-point synthetic series where `score = +1` whenever a hand-constructed `delta` series (`sin(i*0.3)*2` plus an occasional spike) is `> 0.3`, `-1` when `< -0.3`, `0` otherwise — i.e. a "perfect" composite that always calls the correct sign of its own target. Ran this through the real, unmodified `spearmanIC` from `lib/gridScoring.js` (same function the Scorecard calls). Result: `rho=+0.8975, t=41.05` — large and positive, as it must be. This rules out a sign-flip bug in the IC math itself (score/target swapped, rank direction reversed, etc.) as the explanation for the medium-term composite's negative reading.
+
+**Target/horizon confirmed by reading the code, not assumed**: `mediumterm-signal-backtest` scores `MEDTERM_I` alone against 12-month-ahead CPI YoY (`HORIZON_MONTHS` default 12, `TARGET` default "headline" — both query-params, already a logged judgment call in that file's own header from when it was built). `MEDTERM_I` is explicitly the repo's MEDIUM-TERM INFLATION axis (`lib/simulatorKeys.js`'s `MEDTERM_INFL_SIGNALS`, `fetch-macro-data`'s `MEDTERM_I`) — there is a separate `MEDTERM_G` (growth axis) array that this backtest tool explicitly does NOT test (its own header: "MEDTERM_G (growth side) is NOT built here"). So inflation-composite-vs-CPI-YoY is the right axis/target pairing for what's actually being scored — wrong-target is ruled out for MEDTERM_I specifically.
+
+**Important pre-existing scope gap surfaced by this check (not new, not a bug introduced by anything this session touched)**: in production, `MEDTERM_I` is never used alone — `fetch-macro-data`'s `computeEdgeForwardPanel(rows, MEDTERM_G, MEDTERM_I, MEDTERM_THRESH)` combines it with `MEDTERM_G` into one joint regime-quadrant `forward_key` (needs both axes' direction to agree on a quadrant). Only the inflation half has ever been backtested; the growth half and the joint quadrant signal have not. So `MEDTERM_I`'s own IC tells us about the inflation axis specifically, not about the accuracy of the combined `forward_key` that's actually stored and (per the consumer inventory below) replayed by `run-backtest`.
+
+### JC-4: per-input and level-vs-change diagnostics use REVISED FRED data, not real ALFRED vintage
+
+Per-input IC (2b) and the level-vs-change test (2d) need raw time series for all 5 `MEDTERM_I` inputs (T10Y­IE, EXPINF10YR, ULCNFB, M2SL, TCU). The deployed backtest's real-time cut uses actual ALFRED `output_type=4` vintage maps per series (needs `FRED_API_KEY`, a Supabase secret not available in this local environment, and pulling it or deploying a new function was out of scope for a report-only task). Pulled REVISED (latest-vintage) observations instead via FRED's public, keyless `fredgraph.csv` CSV download (no API key, no deploy) — same series IDs, same `asOf`/`yoyMap` logic as the real tool (ported read-only, not imported, to avoid any chance of touching the live file). This means the per-input numbers below are "no-lag" only, not real-time-lag-applied. Justified as an honest proxy, not a silent assumption: the already-deployed COMPOSITE-level real-time vs. revised cut differs only marginally (`rho -0.371` real-time vs. `-0.346` revised, both deployed, both reproduced below) — there's no evidence lag timing is what's driving this result at the aggregate level, so there's no strong reason to expect it would flip any individual input's sign either, though that's an inference, not something directly tested per-input here.
+
+### JC-5: sub-sample partition key
+
+Pre-2020 / 2020+ / ex-COVID (excl. 2021-01 through 2023-12) cuts partition on each row's own `issueDate` (when the call was made), not the resolved `targetDate` (12 months later) — matches how a real-time decision-maker would bucket "when was this signal read," not when its outcome happened to land.
+
+### JC-6: "future level" target for the level-vs-change test
+
+2d's "future LEVEL of the target" uses the backend's own `actual` field directly (realized CPI YoY 12 months after `issueDate`) — the same resolved value already used to build `delta`, just not differenced against the naive/persistence baseline first.
+
+### Findings
+
+**2b — per-input IC, revised/no-lag, all-time (n≈305-306, maxLag=11):**
+
+| Input | Weight | rho | HAC t |
+|---|---|---|---|
+| 10Y Breakeven Inflation (level) | 0.26 | -0.350 | -3.17 |
+| 10-Year Expected Inflation (level) | 0.16 | -0.255 | -1.79 |
+| Unit Labor Costs (YoY, as voted) | 0.21 | -0.220 | -2.02 |
+| Unit Labor Costs (level, not how it's voted) | — | -0.061 | -0.44 |
+| M2 Growth (YoY, as voted) | 0.10 | +0.199 | 1.39 |
+| M2 (level, not how it's voted) | — | -0.023 | -0.15 |
+| Capacity Utilization (level) | 0.16 | -0.379 | -3.31 |
+
+Three of the five inputs AS ACTUALLY VOTED (10Y Breakeven, ULC-YoY, Capacity Utilization — 63% of the composite's weight) are individually negative and statistically significant, in the SAME direction as the blended composite. **The negative IC is not a blending/aggregation artifact — it's inherited directly from the three largest-weighted individual inputs.** Only M2-YoY points the expected way, and not significantly (t=1.39).
+
+**2c — sub-samples (composite-level, maxLag=11):**
+
+| Cut | revised rho (t) | real-time rho (t) |
+|---|---|---|
+| Pre-2020 | -0.319 (-2.40) | -0.344 (-2.58) |
+| 2020+ | -0.506 (-2.55) | -0.510 (-2.37) |
+| Ex-COVID (excl. 2021-01→2023-12) | -0.340 (-2.87) | -0.377 (-3.08) |
+
+Negative and significant in every cut, in both the real-time and revised versions. Excluding the COVID-inflation-shock window barely moves the number (-0.346 all-time → -0.340 ex-COVID, revised). **The COVID period is not what's driving this — ruled out.**
+
+Per-input sub-samples surface one real nuance: M2-YoY's weak positive all-time IC is ENTIRELY a 2020+ phenomenon (rho=+0.65, t=4.06 in 2020+; rho=-0.05, ns pre-2020) and vanishes once 2021-2023 is excluded (rho=+0.06, ns) — i.e. M2's "right-direction" read is just the well-known 2020-22 QE/inflation episode, not a durable relationship. The three contrarian inputs (Breakeven, ULC, CapUtil), by contrast, stay negative in every sub-sample including ex-COVID — their contrarian behavior is NOT a COVID-era artifact.
+
+**2d — level-vs-change (all-time, revised):**
+
+| Input | IC vs. future Δ (what's actually scored) | IC vs. future LEVEL |
+|---|---|---|
+| 10Y Breakeven Inflation | rho=-0.350, t=-3.17 | rho=+0.260, t=1.99 |
+| Unit Labor Costs (YoY) | rho=-0.220, t=-2.02 | rho=+0.259, t=2.42 |
+| Capacity Utilization | rho=-0.379, t=-3.31 | rho=+0.060, t=0.44 |
+
+For 10Y Breakeven and ULC specifically, the sign FLIPS to positive and becomes significant (ULC) or near-significant (Breakeven) once scored against the future LEVEL instead of the future CHANGE. Economically this is the expected "persistence" story — a high reading is genuinely informative that CPI YoY will SETTLE high, just not that it will rise FURTHER from an already-high base (which is closer to mean-reversion). Scoring these two inputs only against Δ, as the composite currently does, likely misdiagnoses them as actively contrarian when they're better read as "informative about the level, not the next move." Capacity Utilization does NOT show this pattern — its IC stays small/insignificant against the level too (rho=0.060, t=0.44), so its negative delta-IC looks like a genuinely contrarian (mean-reverting) relationship, not a framing artifact.
+
+### Item 3 — full consumer inventory for `macro_regime_history.forward_key`/`forward_confidence` (the medium-term composite's combined output)
+
+Grepped every reference repo-wide, not assumed:
+
+- **`fetch-macro-data`** (writer): `computeEdgeForwardPanel(rows, MEDTERM_G, MEDTERM_I, MEDTERM_THRESH)` → `mediumTerm.forwardKey`/`.confidence`, written to `macro_regime_history.forward_key`/`forward_confidence` every run.
+- **`get-regime-analysis`**: computes its OWN live copy of the same quadrant (`computeLiveRegimeKeys`, same quadruplicated-logic convention as the structural/market classifiers — manually kept in sync with `fetch-macro-data`, confirmed by comment, not a shared import) and returns it as `forward_key`/`forward_confidence` alongside `nearterm_forward_key`/`nearterm_forward_confidence`. This is what the Macro page's live Forward Signal tile and Clio's narrative read — display, not a write-path into any target/tilt table.
+- **`app/macro/page.jsx`**: selects `forward_key`/`forward_confidence` from `macro_regime_history` for `regimeHistory` state — display only (a history table/chart).
+- **`/macro/grid`**: the Scorecard section built this round reads `mediumterm-signal-backtest`'s raw panel directly — informational, explicitly commented "doesn't change what drives any live number elsewhere on this page or in the app."
+- **`run-backtest`**: `fetchRegimeSegments()` reads `macro_regime_history.forward_key`/`forward_confidence` (confirmed by reading the query directly, line 208) and replays the SAME pending/confirm 60%-confidence-floor state machine shape as the live near-term mechanism, producing a `regime_driven` lane ("Regime-Driven (real Forward Signal history)") with its own CAGR/Sharpe/drawdown numbers. **This is a historical backtest/comparison display (presumably `/backtesting`), not a live money-moving path** — it answers "what would a medium-term-regime-driven portfolio have returned historically," not "what does a live portfolio hold today."
+- **`analyze-portfolio-health`**: selects `forward_key`/`forward_confidence` into `macroCtx.mediumTermForwardKey`/`.mediumTermForwardConfidence`, which flow into `generatePortfolioAnalysis`'s prompt purely as narrative context (`"Medium-Term Forward Signal"` line in Clio's prompt) and into `portfolio_daily_analysis.forward_confidence` for audit — confirmed by reading `generatePortfolioAnalysis` in full: `mediumTermForwardKey`/`mediumTermForwardConfidence` are never used in any rebalance-band, drift, or trade-size computation, only interpolated into text. The function's OWN comment (line 398-400, 458-461) says Near-Term "actually informed this review's tactical tilt recommendations," Medium-Term is "kept only as context."
+- **`daily-brief`**, **`financial-plan`**: both select `forward_key`/`forward_confidence` for display text only (a labeled line in a brief/report) — confirmed by reading both call sites, no computation downstream.
+
+**The big question, answered plainly**: **No live code path that sets real portfolio weights or tilts reads `macro_regime_history.forward_key`/`forward_confidence` (the medium-term MEDTERM_I/MEDTERM_G composite's output) at all.** Grepped and read in full: `update-regime-portfolio-targets` and `update-regime-shadow-targets` — the only two functions that write real `target_allocations` for the three regime-driven portfolios — select `structural_key`/`structural_key_source` (from `dalio_regime_analysis`, a DIFFERENT table, computed by `detectRegimeKey`'s GDP/CPI fast/slow crossover classifier — NOT the MEDTERM_I/MEDTERM_G FwdSig composite) plus `nearterm_forward_key`/`nearterm_forward_confidence` (the near-term composite, already known to drive these three portfolios at λ≤0.5 via the confirmed confirmation-clock mechanism, per `update-regime-portfolio-targets`'s own header comment: "A regime-driven portfolio's allocation is driven by the active STRUCTURAL regime by default... The Near-Term (2-3mo) Forward Signal can OVERRIDE structural"). Neither function selects `forward_key`/`forward_confidence` from `macro_regime_history` anywhere — confirmed, not inferred, by reading both files' full query lists.
+
+**Worth flagging on its own, found while tracing this**: `analyze-portfolio-health`'s `REGIME_DRIVEN_TEXT` prompt string (fed live to Clio for every regime-driven portfolio's daily narrative) currently describes the mechanism as "a daily job that tracks the Forward Signal (the app's 6-18 month leading-indicator composite, not the structural or market-implied regime)." That description does not match `update-regime-portfolio-targets`'s actual code, which is structural-regime-by-default with a near-term (2-3mo) override — the medium-term composite is not read there at all. This is a real, pre-existing documentation/code mismatch inside a live LLM prompt, not something today's work changed — flagged here, not fixed (report only, per the standing instruction).
