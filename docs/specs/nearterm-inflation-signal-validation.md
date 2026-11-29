@@ -183,6 +183,26 @@ Among the eligible candidates, prefer the simplest: C4 over C5, and fewer inputs
 
 ---
 
+### Phase 2b — Medium-term composite follow-up (added 2026-11-29, from the negative-IC diagnosis)
+
+**Pre-register before running.** This phase exists because `/macro/grid`'s Scorecard surfaced a statistically significant NEGATIVE information coefficient for the medium-term inflation composite (`MEDTERM_I`), diagnosed in `nearterm-inflation-signal-validation-decisions.md`'s "Medium-term composite negative-IC diagnosis" section. That diagnosis found: the IC math itself is sound (sign-sanity test passes); three of five inputs, 63% of the composite's weight (10Y Breakeven, Unit Labor Costs YoY, Capacity Utilization), are each individually negative and significant; the result holds pre-2020, post-2020, and ex-COVID; and Breakeven/ULC both flip to *positive* when scored against the future CPI *level* rather than its *change*, suggesting a mean-reversion relationship that direction-of-change scoring miscasts as contrarian. Confirmed separately: no live portfolio-target code path reads the medium-term composite's `forward_key`/`forward_confidence` today — this phase is pure signal validation, not an urgent live-risk fix.
+
+**2b-i. Medium-term inflation inputs, scored against the future LEVEL.** For each of the 5 `MEDTERM_I` inputs (10Y Breakeven, 10-Year Expected Inflation, Unit Labor Costs, M2, Capacity Utilization): test against the future CPI YoY *level* (not its change), with a **no-change level forecast** (today's CPI YoY, carried forward) as the baseline. Report **skill = MAE(no-change baseline) − MAE(model)** — positive skill means the input beats the honest zero-information level forecast. Real-time where possible: pull real ALFRED vintages via an actual **edge-function run using the `FRED_API_KEY` Supabase secret** (not a local keyless `fredgraph.csv` proxy, which is what the prior diagnosis had to fall back to for lack of local secret access — this phase should do it properly).
+
+**2b-ii. Candidates**, same eligibility rules as Phase 2:
+| Candidate | Definition |
+|---|---|
+| M0 | Current medium-term composite, as-is. |
+| M1 | M0 with Capacity Utilization's sign flipped (per the diagnosis's finding that it's genuinely contrarian on direction-of-change, not just mean-reverting). |
+| M2 | Level-target reframing: only the inputs that individually beat the no-change level baseline (2b-i), recombined for a level target instead of a change target. |
+| B | Persistence / no-change level forecast (2b-i's own baseline). |
+
+**2b-iii. MEDTERM_G (growth axis) audit.** The growth half of the medium-term composite has never been backtested at all (confirmed in the diagnosis). Run a Phase-0-style audit: R1-R4 scoring, real-time (release-lag applied, same JC-2 convention), against proper baselines (base rate, persistence, call-frequency-matched random). This is the first time this axis has been looked at — treat it with the same "don't assume it's fine" rigor Phase 0 applied to the near-term composite.
+
+**No changes to live targets, tilts, or the medium-term composite itself** — same standing rule as everywhere else in this spec. This phase runs in the normal phase sequence (after Phase 1/2's near-term work, unless Scott reprioritizes it).
+
+---
+
 ### Phase 3 — What the result means for the live signal (report only)
 
 1. **Today's reading** under C0 and each eligible candidate: score, call and confidence.
