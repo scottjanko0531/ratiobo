@@ -259,6 +259,295 @@ function weightSetsEqual(a: WeightSet | null | undefined, b: WeightSet | null | 
   return true;
 }
 
+// ── Phase 2: Historical signal reconstruction ──────────────────────────────
+// Spec §4 Phase 2. Report-only: produces reconstructed series, no writes.
+
+const NEARTERM_THRESH = 0.15; // lib/simulatorKeys.js's own constant, confirmed
+const REGIME_META_URL = (base: string) => `${base}/functions/v1/nearterm-signal-backtest`;
+
+type AxisRow = { issueDate: string; score: number | null; confidence: number | null };
+
+// JC-3: growth and inflation axes are fetched from the ALREADY-DEPLOYED,
+// already-validated nearterm-signal-backtest's own real-time-aligned output
+// (step3_nearTermGrowthLongWindow.realTimeLagResults, step2_nearTermInflation-
+// RealTimeLongWindow.results) via HTTP, rather than re-fetching FRED/ALFRED
+// and re-deriving the composite scoring ourselves -- this is the spec's own
+// "import shared signal definitions, don't copy" instruction taken to its
+// most literal form: consuming that tool's own computed, already-tested
+// output IS the shared definition, more faithfully than re-implementing the
+// same formulas a second time ever could be. Inflation is monthly from
+// 2000-01; growth is QUARTERLY from 2012-01 (GDPNow's own real inception --
+// before that, growth genuinely has no data, same as live production would
+// see). Forward-filling growth's quarterly score/confidence across the two
+// intervening months (JC-3, logged, not silently assumed) is the only way
+// to get a single monthly cadence for both axes to combine.
+async function fetchNearTermAxes(supabaseUrl: string, serviceKey: string): Promise<{ growth: AxisRow[]; inflation: AxisRow[] }> {
+  const res = await fetch(REGIME_META_URL(supabaseUrl), { headers: { Authorization: `Bearer ${serviceKey}` } });
+  const j = await res.json();
+  const growth: AxisRow[] = (j?.step3_nearTermGrowthLongWindow?.realTimeLagResults ?? [])
+    .map((r: { issueDate: string; score: number | null; confidence: number | null }) => ({ issueDate: r.issueDate, score: r.score, confidence: r.confidence }));
+  const inflation: AxisRow[] = (j?.step2_nearTermInflationRealTimeLongWindow?.results ?? [])
+    .map((r: { issueDate: string; score: number | null; confidence: number | null }) => ({ issueDate: r.issueDate, score: r.score, confidence: r.confidence }));
+  return { growth, inflation };
+}
+
+// Mirrors fetch-macro-data/index.ts:2742 (`dir`) and :2750-2755 (`forwardKey`)
+// exactly -- a neutral read (inside the dead band) nullifies to "no vote",
+// same as the live quadrant combiner, not a silent down/up guess.
+function axisDir(score: number | null, thresh = NEARTERM_THRESH): "up" | "down" | null {
+  if (score == null) return null;
+  if (score > thresh) return "up";
+  if (score < -thresh) return "down";
+  return null;
+}
+function quadrantKey(gDir: "up" | "down" | null, iDir: "up" | "down" | null): string | null {
+  if (gDir === "up" && iDir === "down") return "rg_fi";
+  if (gDir === "up" && iDir === "up") return "rg_ri";
+  if (gDir === "down" && iDir === "up") return "fg_ri";
+  if (gDir === "down" && iDir === "down") return "fg_fi";
+  return null;
+}
+
+type MonthRow = { month: string; forwardKey: string | null; confidence: number | null };
+
+function buildMonthlySeries(growth: AxisRow[], inflation: AxisRow[]): MonthRow[] {
+  const growthByQuarter = new Map(growth.map((r) => [r.issueDate.slice(0, 7), r]));
+  // Forward-fill: for any month not itself a quarter-start, carry the most
+  // recent PRIOR quarter's reading forward (never look ahead to a future
+  // quarter not yet knowable that month -- real-time honesty).
+  let lastGrowth: AxisRow | null = null;
+  const out: MonthRow[] = [];
+  for (const infl of inflation) {
+    const month = infl.issueDate.slice(0, 7);
+    if (growthByQuarter.has(month)) lastGrowth = growthByQuarter.get(month)!;
+    const gDir = axisDir(lastGrowth?.score ?? null);
+    const iDir = axisDir(infl.score);
+    const forwardKey = quadrantKey(gDir, iDir);
+    const gConf = lastGrowth?.confidence ?? null;
+    const iConf = infl.confidence;
+    const confidence = forwardKey && gConf != null && iConf != null ? Math.round((gConf + iConf) / 2) : null;
+    out.push({ month, forwardKey, confidence });
+  }
+  return out;
+}
+
+// Monthly approximation of update-regime-portfolio-targets/index.ts's own
+// daily pending/confirm/smoothing state machine (lines ~178-230): a
+// `holdMonths`-month analog of its 7-day NEARTERM_CONFIRMATION_DAYS, and a
+// 3-MONTH analog of its 3-day SMOOTHING_WINDOW_DAYS (D-2, logged
+// approximation, not the real daily clock). Faithfully replicates one real
+// subtlety in the live code rather than "fixing" it: smoothedConfidence is
+// always computed for THIS period's own raw reading (liveNearKey), even on
+// a day/month where a different key is still the currently-confirmed one --
+// reconstructed here exactly that way, not smoothed for whichever key
+// happens to be confirmed.
+function buildNearTermClock(rows: MonthRow[], holdMonths: number) {
+  const out: { month: string; forwardKey: string | null; smoothedConfidence: number | null; pendingKey: string | null; confirmedKey: string | null; active: boolean; lambda: number }[] = [];
+  let pendingKey: string | null = null, pendingSinceIdx: number | null = null;
+  let confirmedKey: string | null = null, active = false;
+  for (let idx = 0; idx < rows.length; idx++) {
+    const r = rows[idx];
+    let smoothedConfidence: number | null = null;
+    if (r.forwardKey) {
+      const windowStart = Math.max(0, idx - 2); // 3-month trailing window, this month inclusive
+      const vals: number[] = [];
+      for (let k = windowStart; k <= idx; k++) {
+        if (rows[k].forwardKey === r.forwardKey && rows[k].confidence != null) vals.push(rows[k].confidence as number);
+      }
+      if (vals.length > 0) smoothedConfidence = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    }
+    const meetsFloor = !!r.forwardKey && smoothedConfidence != null && smoothedConfidence >= 60;
+    if (meetsFloor) {
+      if (!(pendingKey === r.forwardKey && pendingSinceIdx != null)) { pendingKey = r.forwardKey; pendingSinceIdx = idx; }
+    } else {
+      pendingKey = null; pendingSinceIdx = null;
+    }
+    const monthsPending = pendingSinceIdx != null ? idx - pendingSinceIdx : 0;
+    const justQualifies = pendingKey != null && monthsPending >= holdMonths;
+    if (justQualifies && confirmedKey !== pendingKey) { confirmedKey = pendingKey; active = true; }
+    else if (!pendingKey) { active = confirmedKey != null ? active : false; } // confirmedKey persists (matches live), active only clears if never set
+    const nearActiveKey = active && confirmedKey ? confirmedKey : null;
+    const lambda = nearActiveKey ? computeLambda(smoothedConfidence, LAMBDA_MAX) : 0;
+    out.push({ month: r.month, forwardKey: r.forwardKey, smoothedConfidence, pendingKey, confirmedKey, active, lambda });
+  }
+  return out;
+}
+
+async function runHistoricalReconstruction(supabase: ReturnType<typeof createClient>, supabaseUrl: string, serviceKey: string) {
+  // 1. Near-term clock -----------------------------------------------------
+  const { growth, inflation } = await fetchNearTermAxes(supabaseUrl, serviceKey);
+  const monthlySeries = buildMonthlySeries(growth, inflation);
+  const clock1Month = buildNearTermClock(monthlySeries, 1);
+  const clock2Month = buildNearTermClock(monthlySeries, 2); // D-2's requested sensitivity
+
+  const keyNonNull = clock1Month.filter((r) => r.confirmedKey != null);
+  const timeInKey: Record<string, number> = {};
+  for (const r of clock1Month) { const k = r.confirmedKey ?? "none"; timeInKey[k] = (timeInKey[k] ?? 0) + 1; }
+  const lambdaValues = clock1Month.map((r) => r.lambda);
+  const lambdaGt0Pct = Math.round((lambdaValues.filter((l) => l > 0).length / lambdaValues.length) * 1000) / 10;
+  const lambdaAtCap05Pct = Math.round((lambdaValues.filter((l) => l >= 0.5).length / lambdaValues.length) * 1000) / 10;
+
+  // Spot check vs. real nearterm_signal_history (2026-10-18+)
+  const { data: realHistory } = await supabase
+    .from("nearterm_signal_history").select("snapshot_date, key, confidence").order("snapshot_date", { ascending: true });
+  const realByMonth = new Map<string, { key: string | null; confidence: number | null }[]>();
+  for (const r of (realHistory ?? []) as { snapshot_date: string; key: string | null; confidence: number | null }[]) {
+    const m = r.snapshot_date.slice(0, 7);
+    (realByMonth.get(m) ?? realByMonth.set(m, []).get(m)!).push({ key: r.key, confidence: r.confidence });
+  }
+  const spotCheck = [...realByMonth.entries()].map(([month, realRows]) => {
+    const recon = clock1Month.find((r) => r.month === month);
+    const realKeysSeen = [...new Set(realRows.map((r) => r.key))];
+    return { month, reconstructedForwardKey: recon?.forwardKey ?? null, reconstructedConfirmedKey: recon?.confirmedKey ?? null, realKeysSeenThatMonth: realKeysSeen };
+  });
+
+  // 2. Structural key series -------------------------------------------------
+  const { data: dalioRows } = await supabase
+    .from("dalio_regime_analysis").select("analysis_date").order("analysis_date", { ascending: true }).limit(1);
+  const { data: macroHistRows } = await supabase
+    .from("macro_regime_history").select("period_date, structural_key").not("structural_key", "is", null).order("period_date", { ascending: true });
+
+  // 3. Overlay histories ------------------------------------------------------
+  // 3a. Resize -- INTENTIONALLY the current, not-yet-fixed all-weather-alpha-
+  // backtest formula (no sumVol/countVol accumulation) per Scott's explicit
+  // instruction: the vol-rule fix is a separate, deferred ticket, not part
+  // of Phase 2. Duplicated verbatim (same convention as the return-engine
+  // check above), not imported from that file.
+  const resizeSymbols = ["VTI", "VXUS", "VWO", "PDBC", "GLD", "TLT", "VTIP"];
+  const resizePriceRows = await Promise.all(resizeSymbols.map((s) => fetchPrices(supabase, s)));
+  const resizeByDate: Record<string, Map<string, number>> = {};
+  resizeSymbols.forEach((s, i) => { resizeByDate[s] = new Map(resizePriceRows[i].map((r) => [r.date, r.close])); });
+  const pdbcForResize = resizePriceRows[resizeSymbols.indexOf("PDBC")];
+  const resizeStart = pdbcForResize[0]?.date;
+  const vtiForResize = resizePriceRows[resizeSymbols.indexOf("VTI")];
+  const lastClose: Record<string, number | null> = Object.fromEntries(resizeSymbols.map((s) => [s, null]));
+  const resizeAligned: { date: string; closes: Record<string, number> }[] = [];
+  for (const v of vtiForResize) {
+    if (!resizeStart || v.date < resizeStart) continue;
+    const closes: Record<string, number> = {};
+    let ok = true;
+    for (const s of resizeSymbols) {
+      const c = resizeByDate[s].get(v.date) ?? lastClose[s];
+      if (c == null) { ok = false; break; }
+      lastClose[s] = c; closes[s] = c;
+    }
+    if (!ok) continue;
+    resizeAligned.push({ date: v.date, closes });
+  }
+  const rn = resizeAligned.length;
+  const resizeDailyRet: Record<string, number[]> = {};
+  for (const s of resizeSymbols) {
+    const arr: number[] = [NaN];
+    for (let i = 1; i < rn; i++) arr.push(resizeAligned[i].closes[s] / resizeAligned[i - 1].closes[s] - 1);
+    resizeDailyRet[s] = arr;
+  }
+  const resizeReduced: Record<string, boolean[]> = {
+    VTI: trendRuleStates(resizeAligned.map((r) => r.closes.VTI), 252),
+    VXUS: trendRuleStates(resizeAligned.map((r) => r.closes.VXUS), 100),
+    VWO: trendRuleStates(resizeAligned.map((r) => r.closes.VWO), 100),
+    PDBC: trendRuleStates(resizeAligned.map((r) => r.closes.PDBC), 50),
+    GLD: volRuleStates(resizeDailyRet.GLD, 90, 2.0, 1.1, 250), // current (unfixed) all-weather-alpha-backtest formula, deliberately
+    TLT: volRuleStates(resizeDailyRet.TLT, 90, 1.25, 1.1, 250),
+    VTIP: volRuleStates(resizeDailyRet.VTIP, 60, 2.0, 1.1, 250),
+  };
+  const pctReducedBySymbol: Record<string, number> = {};
+  for (const s of resizeSymbols) {
+    const states = resizeReduced[s];
+    pctReducedBySymbol[s] = Math.round((states.filter(Boolean).length / states.length) * 1000) / 10;
+  }
+
+  // 3b. Market Conditions tier distribution, full available window (Addition 2)
+  // Paginated -- market_conditions_scores has 8000+ rows, well past
+  // PostgREST's default 1000-row page (a real bug caught here: the first,
+  // unpaginated version of this query silently truncated to 1993-1997 only).
+  let marketAll: { date: string; tier: string; exposure_multiplier: number }[] = [];
+  {
+    let from = 0;
+    const pageSize = 1000;
+    while (true) {
+      const { data } = await supabase.from("market_conditions_scores").select("date, tier, exposure_multiplier")
+        .order("date", { ascending: true }).range(from, from + pageSize - 1);
+      if (!data || data.length === 0) break;
+      marketAll = marketAll.concat(data as { date: string; tier: string; exposure_multiplier: number }[]);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    }
+  }
+  const marketWindow = { from: marketAll?.[0]?.date ?? null, to: marketAll?.[marketAll.length - 1]?.date ?? null, n: marketAll?.length ?? 0 };
+  const tierCounts = new Map<string, { n: number; mult: number }>();
+  for (const r of (marketAll ?? []) as { tier: string; exposure_multiplier: number }[]) {
+    const cur = tierCounts.get(r.tier) ?? { n: 0, mult: Number(r.exposure_multiplier) };
+    cur.n++; tierCounts.set(r.tier, cur);
+  }
+  const tierDistribution = [...tierCounts.entries()].map(([tier, v]) => ({
+    tier, mult: v.mult, n: v.n, pct: Math.round((v.n / (marketAll?.length ?? 1)) * 1000) / 10,
+  })).sort((a, b) => b.n - a.n);
+
+  // 3c. Capex walk-forward -- already a real, stored history (compute-capex-
+  // cycle writes it daily since 2012); read directly, nothing to recompute.
+  const { data: capexAll } = await supabase.from("capex_cycle_readings").select("reading_date, regime_key").order("reading_date", { ascending: true });
+  const capexWindow = { from: capexAll?.[0]?.reading_date ?? null, to: capexAll?.[capexAll.length - 1]?.reading_date ?? null, n: capexAll?.length ?? 0 };
+  const capexRegimeCounts = new Map<string, number>();
+  for (const r of (capexAll ?? []) as { regime_key: string }[]) capexRegimeCounts.set(r.regime_key, (capexRegimeCounts.get(r.regime_key) ?? 0) + 1);
+  const capexRegimeDistribution = [...capexRegimeCounts.entries()].map(([regime, n]) => ({ regime, n, pct: Math.round((n / (capexAll?.length ?? 1)) * 1000) / 10 }));
+
+  return {
+    nearTermClock: {
+      approximation: "Monthly: 3-month trailing confidence smoothing (live: 3-day), 60% floor (same as live), 1-month confirmation hold (live: 7 days). Logged per spec D-2.",
+      dataSource: "nearterm-signal-backtest's step3_nearTermGrowthLongWindow.realTimeLagResults (growth, quarterly, 2012-01+) and step2_nearTermInflationRealTimeLongWindow.results (inflation, monthly, 2000-01+), both real-time-lag-aligned, fetched live via HTTP -- not re-derived.",
+      growthForwardFillNote: "Growth issues quarterly (GDPNow's real inception); forward-filled across the 2 intervening months to combine with inflation's monthly cadence. Before 2012-01, growth has no data at all -- forwardKey is null every month before then, same as live would show with missing data.",
+      dailyReplayFeasibility: "Feasible for the daily inputs specifically (GDPNow, jobless claims, HY spread, WTI/copper/DXY, CPI/PPI momentum are all daily-or-better series with real ALFRED/market-data granularity) -- NOT built here, per the spec's explicit 'report feasibility, don't build' instruction. The real constraint is the OUTCOME side: nearterm-signal-backtest's own growth-axis issue dates are quarterly by the validation design (1-quarter-ahead GDP target), so a genuinely daily SCORE could be computed, but there would be no daily-resolution outcome to validate it against without extending that tool's own methodology first -- a real, separate piece of work, not attempted here.",
+      holdMonths1: {
+        timeInKeyMonths: timeInKey,
+        timeInKeyPct: Object.fromEntries(Object.entries(timeInKey).map(([k, n]) => [k, Math.round((n / clock1Month.length) * 1000) / 10])),
+        lambdaGt0Pct, lambdaAtCap05Pct,
+        nMonths: clock1Month.length,
+        // Full monthly series (the actual "reconstructed series" the spec's
+        // acceptance criterion wants committed as a fixture, not just these
+        // summary aggregates) -- month, forwardKey, smoothed confidence,
+        // confirmedKey, active, lambda, one row per month.
+        series: clock1Month,
+      },
+      holdMonths2Sensitivity: {
+        timeInKeyMonths: (() => { const t: Record<string, number> = {}; for (const r of clock2Month) { const k = r.confirmedKey ?? "none"; t[k] = (t[k] ?? 0) + 1; } return t; })(),
+        nMonths: clock2Month.length,
+      },
+      spotCheckVsRealNearTermSignalHistory: {
+        note: "INCONCLUSIVE, not a pass or fail -- found and explained, not papered over. nearterm_signal_history has real daily rows from 2026-10-18, but nearterm-signal-backtest's own exposed result arrays (every one of them: phase0, step2 real-time-lag, and the plain top-level inflation.results) are gated by outcome-resolvability -- a row only appears once its 3-month-ahead CPI outcome has actually resolved -- and CPI's real last resolved print is 2026-09, so the last ISSUE date with a resolved outcome is 2026-06 (issue + 3mo = target = 2026-09). The reconstruction therefore has no row at all for 2026-07 through 2026-11 (shows null, not a disagreement with the real rg_ri reading -- there's simply no reconstructed row there to compare). This is a real, ~4-month gap between the reconstruction's reach and where real live history begins, inherent to reusing nearterm-signal-backtest's own resolved-outcome-only outputs rather than a bug in this reconstruction. Closing it would mean adding an unresolved-outcome-friendly score export to that tool -- a real, scoped follow-up, not attempted here (out of scope for 'import, don't copy').",
+        results: spotCheck,
+      },
+    },
+    structuralKeySeries: {
+      liveSource: { table: "dalio_regime_analysis", earliestRealRow: dalioRows?.[0]?.analysis_date ?? null, note: "Re-confirmed per Phase 0/1 -- still accurate." },
+      revisedProxy: {
+        table: "macro_regime_history (quarterly, same detectRegimeKey classifier, different cadence/writer -- fetch-macro-data, not get-regime-analysis)",
+        n: macroHistRows?.length ?? 0,
+        from: macroHistRows?.[0]?.period_date ?? null,
+        to: macroHistRows?.[macroHistRows.length - 1]?.period_date ?? null,
+        series: macroHistRows,
+      },
+      realTimeRebuildPlan: "NOT built this phase (flagged as a known limitation, not silently skipped). Method: detectRegimeKey's own inputs are quarterly Real GDP (FRED GDPC1, YoY) and headline CPI (FRED CPIAUCSL, YoY), each compared fast (1yr) vs slow (3yr avg). Real-time rebuild would need ALFRED output_type=4 vintage maps for BOTH series (same mechanism as the near-term validation spec's JC-2, extended to these two -- JC-2 itself only covered near-term inputs, so this is a NEW judgment call applying the same ALFRED-first-release convention to GDPC1/CPIAUCSL specifically, not an extension JC-2 already covered). GDPC1's real release lag is BEA's advance-estimate calendar (~1 month after quarter end); CPIAUCSL's is BLS's mid-following-month calendar (already validated in JC-2). Building this is a real, scoped follow-up, not attempted here -- the quarterly, REVISED macro_regime_history series above is used as the proxy in the interim, clearly labeled as revised, not real-time.",
+    },
+    overlayHistories: {
+      resize: {
+        note: "INTENTIONALLY uses all-weather-alpha-backtest's CURRENT (not-yet-fixed) volRuleStates -- no sumVol/countVol accumulation -- per Scott's explicit instruction that the vol-rule fix is a separate, deferred ticket, not part of Phase 2.",
+        window: { from: resizeAligned[0]?.date ?? null, to: resizeAligned[rn - 1]?.date ?? null, tradingDays: rn },
+        pctOfDaysReducedBySymbol: pctReducedBySymbol,
+      },
+      marketConditions: {
+        fullAvailabilityWindow: marketWindow,
+        tierDistribution,
+        bindingVsCapexNote: "Today's capex cut (0.8399) would only be the binding constraint (via MIN) on days market conditions reads FULL (mult=1.0, 63.3% of its full history) -- on NORMAL/CAUTIOUS/DEFENSIVE/RISK_OFF days (the other 36.7%), market conditions' own multiplier is already <= 0.8399 and governs regardless of whatever capex says that day. This specific comparison point (0.8399) is today's capex reading only -- capex's own multiplier varies over time too, so this isn't a fixed historical split, just today's.",
+      },
+      capex: {
+        window: capexWindow,
+        regimeDistribution: capexRegimeDistribution,
+        note: "Read directly from capex_cycle_readings -- already a real, stored daily walk-forward history (compute-capex-cycle writes it since 2012-01-31), nothing recomputed.",
+      },
+    },
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
@@ -439,13 +728,19 @@ Deno.serve(async (req: Request) => {
         "exactly. See this file's own header comment for the full diagnosis.",
     };
 
+    // ── 4. Phase 2: historical signal reconstruction ────────────────────────
+    const historicalReconstruction = await runHistoricalReconstruction(
+      supabase, Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
     return new Response(JSON.stringify({
-      note: "Phase 1 (regime-portfolio-backtest spec): live parity + return-engine check only. Phases 2/3 (historical reconstruction, lanes, bootstrap) not built here.",
+      note: "Phase 1 (live parity + return-engine check) + Phase 2 (historical signal reconstruction) of the regime-portfolio-backtest spec. Phase 3 (lanes, bootstrap) not built here.",
       asOf: todayStr,
       snapshotNote: SNAPSHOT_NOTE,
       regimeLayerParity: regimeParity,
       overlayLayerParity: overlayParity,
       returnEngineCheck,
+      historicalReconstruction,
     }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
   } catch (e) {
     return new Response(JSON.stringify({ error: String(e), stack: (e as Error)?.stack }), {

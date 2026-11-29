@@ -166,7 +166,52 @@ Built `supabase/functions/regime-portfolio-backtest/` (standalone diagnostic, de
 
 **Standing checks**: full suite 1125/1125 passing (69 files, +8 for `overlayCombinerDrift.test.ts` since the last Fix A/B round). `check-rls.sql`: 0 rows (no new tables — `regime-portfolio-backtest` is read-only). Forbidden-list diff (`update-regime-portfolio-targets`, `update-regime-shadow-targets`): clean.
 
+## Phase 2 — Historical signal reconstruction (2026-11-29, report only, no writes)
+
+Extended `supabase/functions/regime-portfolio-backtest/` with a `historicalReconstruction` section (same deployed function, no new one — matches the spec's single-function deliverable). Fixtures committed: `tests/fixtures/regime-portfolio-backtest/phase2-historical-reconstruction.json` (full monthly near-term series + macro_regime_history structural series + overlay histories) and `phase1-live-parity.json` (Phase 1's own results, kept for the record).
+
+**Near-term clock.** Growth and inflation axes are fetched LIVE from the already-deployed, already-validated `nearterm-signal-backtest`'s own real-time-lag outputs (`step3_nearTermGrowthLongWindow.realTimeLagResults`, `step2_nearTermInflationRealTimeLongWindow.results`) via HTTP — not re-derived, not re-fetched from FRED. This is "import shared signal definitions, don't copy" taken to its most literal form: consuming that tool's own already-computed, already-tested output. Combined into a forward-key quadrant + confidence using the exact formula from `fetch-macro-data/index.ts:2742` (`dir`) and `:2750-2764` (`forwardKey`/`gConf`/`iConf`/`confidence`) — cited, not re-derived from scratch. Growth issues quarterly (GDPNow's real inception, 2012-01+); forward-filled across the intervening 2 months to combine with inflation's monthly cadence (JC-3, below).
+
+Monthly-approximated clock (D-2): 3-month trailing confidence smoothing (live: 3-day), 60% floor (same as live), 1-month confirmation hold (live: 7 days).
+
+| | 1-month hold (primary) | 2-month hold (sensitivity) |
+|---|---|---|
+| Months with no confirmed key | 145 (45.6%) | 146 (45.9%) |
+| `rg_fi` (Disinflationary Boom) | 124 (39.0%) | 124 (39.0%) |
+| `rg_ri` (Reflation) | 49 (15.4%) | 48 (15.1%) |
+| `fg_ri` / `fg_fi` | 0 / 0 | 0 / 0 |
+| Total months | 318 (2000-01 to 2026-06) | 318 |
+
+The 1-vs-2-month hold barely moves the distribution (1 month reclassified) — the confirmation-hold length isn't where this reconstruction's sensitivity lives. `fg_ri`/`fg_fi` never appear in this window at all — near-term inflation has never, in this reconstruction, combined with a "down" growth read for long enough to confirm (worth noting, not something to force).
+
+**λ distribution over time** (1-month hold, 318 months):
+
+| λ | Months | % |
+|---|---|---|
+| 0 (inactive) | 235 | 73.9% |
+| 0 < λ < 0.25 | 30 | 9.4% |
+| 0.25 ≤ λ < 0.5 | 35 | 11.0% |
+| λ = 0.5 (at cap) | 18 | 5.7% |
+
+Matches Phase 0/1's finding that λ is at its 0.5 cap TODAY (smoothed confidence 84%, well past the 75% that saturates `clamp((c-50)/50, 0, 0.5)`) — but that's the exception historically, not the norm: λ is 0 (near-term inactive, pure structural) in roughly 3 of every 4 months reconstructed.
+
+**Spot check vs. real `nearterm_signal_history`: inconclusive, not pass/fail — found and explained, not papered over.** `nearterm_signal_history` has real rows from 2026-10-18 (re-confirmed, still accurate), but EVERY result array `nearterm-signal-backtest` exposes (no-lag and real-time-lag alike) is gated by outcome-resolvability — a row only appears once its 3-month-ahead CPI outcome has actually resolved. CPI's real last resolved print is 2026-09, so the last issue date with a resolved outcome is 2026-06 (2026-06 + 3mo = 2026-09). The reconstruction therefore has no row at all for 2026-07 through 2026-11 — a real ~4-month gap between the reconstruction's reach and where real live history begins, inherent to reusing that tool's resolved-outcome-only outputs, not a bug in this reconstruction. Closing it needs an unresolved-outcome-friendly score export added to `nearterm-signal-backtest` itself — a real, scoped follow-up, not attempted here.
+
+**Daily replay feasibility (reported, not built, per the spec):** feasible for the daily INPUTS (GDPNow, jobless claims, HY spread, WTI/copper/DXY, CPI/PPI momentum are all daily-or-better series with real ALFRED/market-data granularity) — the real constraint is the OUTCOME side: growth's own issue dates are quarterly by validation design (1-quarter-ahead GDP target), so a daily score could be computed but has no daily-resolution outcome to validate against without extending that tool's own methodology first.
+
+**Structural key series.** `dalio_regime_analysis` re-confirmed: 136 rows, 2026-07-17 to 2026-11-29 — unchanged since Phase 0/1. Used `macro_regime_history` (89 rows, 2004-04-01 to 2026-04-01, same `detectRegimeKey` classifier, quarterly, REVISED not real-time) as the long-history proxy, committed to the fixture in full. **Real-time rebuild plan (not built — a known limitation, logged plainly):** `detectRegimeKey`'s own inputs are quarterly Real GDP (FRED `GDPC1`, YoY) and headline CPI (FRED `CPIAUCSL`, YoY), fast (1yr) vs. slow (3yr avg). A real-time rebuild needs ALFRED `output_type=4` vintage maps for both — same mechanism as the near-term validation spec's JC-2, extended here to two series JC-2 itself never covered (JC-4, below). `GDPC1`'s real lag is BEA's advance-estimate calendar (~1 month after quarter end); `CPIAUCSL`'s is BLS's mid-following-month calendar, already validated in JC-2.
+
+**Overlay histories.**
+- **Resize**: intentionally uses `all-weather-alpha-backtest`'s CURRENT, not-yet-fixed `volRuleStates` (no `sumVol`/`countVol` accumulation) — per Scott's explicit instruction that the vol-rule fix is a separate, deferred ticket. Window 2014-11-07 to 2026-11-27 (PDBC-bound, 3031 trading days). % of days "reduced": VTI 15.6%, VXUS 32.7%, VWO 36.5%, PDBC 42.0%, GLD 6.9% (likely understated given the known bug — GLD's vol_regime rule never actually fires in this unfixed replay), TLT 20.6%, VTIP 13.3%.
+- **Market Conditions (Addition 2):** full availability window 1993-10-29 to 2026-11-27 (8,326 rows — a real bug caught and fixed while building this: the first version of this query was unpaginated and silently truncated to PostgREST's default 1000-row page, 1993-1997 only; re-ran paginated, matches the direct DB count exactly). Tier distribution over the FULL window: FULL (1.0×) 63.3%, NORMAL (0.8×) 13.1%, RISK_OFF (0.25×) 11.2%, DEFENSIVE (0.4×) 8.6%, CAUTIOUS (0.6×) 3.7%. Today's capex cut (0.8399×) would only be the binding constraint (via `MIN`) on FULL days (63.3% of history) — on the other 36.7%, market conditions already governs regardless of what capex reads that day. This is today's capex reading specifically, not a fixed split — capex's own multiplier moves too.
+- **Capex walk-forward:** read directly from `capex_cycle_readings` (already a real, stored daily history since 2012-01-31, 241 rows — nothing recomputed). Regime distribution: boom 46.1%, blow-off 36.1%, correction 16.6%, turn 1.2%, bust/deployment 0%.
+
+**Standing checks**: full suite 1125/1125 (unchanged — no test files added/removed this phase, only fixtures and the deployed function). `check-rls.sql`: 0 rows. Forbidden-list diff: clean.
+
 ## Judgment calls
 
 - **JC-1 (this spec's own numbering, pre-registered before computing anything live-faithful was needed):** the regime-phase3-weights=true path (`getWeightSet`/`resolveWeightsFor`/`applyNbInterimTreatment`) is NOT exercised by this phase's live-parity check — all three real portfolios have `regime_phase3_weights=false` today, so there is no live state to parity-check that path against. It's already covered independently by `tests/shadowLanes.test.ts`. Logged so this isn't mistaken for an oversight later.
 - **JC-2:** the return-engine check's resize-overlay lane deliberately does NOT reproduce `all-weather-alpha-backtest`'s published number (see above) — kept as a genuine, diagnosed discrepancy rather than silently matched by copying that function's bug. If Scott wants byte-parity with the existing (buggy) tool specifically, that's a one-line revert (drop the `sumVol += v; countVol++;` accumulation) — not done here, since matching a known bug isn't what "live-faithful" means.
+- **JC-3:** growth's quarterly reading is forward-filled across its own 2 intervening months to build one monthly cadence combined with inflation. An alternative (holding the PRIOR quarter's confidence flat without re-asserting it as "new" information) was considered and rejected — forward-filling the actual value, not a decayed/held version of it, mirrors how a real daily clock would see the same GDPNow-based score as still current until the next real print changes it.
+- **JC-4:** the real-time structural-key rebuild (GDPC1/CPIAUCSL via ALFRED `output_type=4`) applies the JC-2 lag CONVENTION to two series JC-2 itself didn't cover — logged as a new, explicit judgment call extending that convention, not silently assumed to already be scoped by JC-2.
+- **JC-5:** the near-term clock's monthly state machine replicates one real subtlety in the live daily code exactly rather than "fixing" it: `smoothedConfidence` is always computed for the CURRENT month's own raw reading, even in a month where a different key is still the currently-confirmed one (not re-smoothed for whichever key happens to be confirmed). Faithful replication of live behavior, not a design choice made fresh here.

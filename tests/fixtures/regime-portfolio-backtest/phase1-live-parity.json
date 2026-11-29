@@ -1,0 +1,267 @@
+{
+  "asOf": "2026-11-29",
+  "regimeLayerParity": [
+    {
+      "portfolio": "Dalio All Weather",
+      "liveTargetAllocations": {
+        "em": 10,
+        "eq": 13,
+        "nb": 0,
+        "com": 25,
+        "gld": 20,
+        "tip": 18,
+        "cash": 6,
+        "intl": 8,
+        "alt_pp": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_other": 0,
+        "alt_crypto": 0
+      },
+      "recomputedTargetAllocations": {
+        "eq": 13,
+        "intl": 8,
+        "em": 10,
+        "nb": 0,
+        "tip": 18,
+        "com": 25,
+        "gld": 20,
+        "cash": 6,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "matches": true,
+      "inputs": {
+        "structuralKey": "fg_ri",
+        "structuralKeySource": "carry",
+        "finalBaseKey": "fg_ri",
+        "finalNearKey": "rg_ri",
+        "lambda": 0.5,
+        "smoothedConfidence": 84
+      }
+    },
+    {
+      "portfolio": "All Weather Alpha",
+      "liveTargetAllocations": {
+        "em": 10,
+        "eq": 13,
+        "nb": 0,
+        "com": 25,
+        "gld": 20,
+        "tip": 18,
+        "cash": 6,
+        "intl": 8,
+        "alt_pp": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_other": 0,
+        "alt_crypto": 0
+      },
+      "recomputedTargetAllocations": {
+        "eq": 13,
+        "intl": 8,
+        "em": 10,
+        "nb": 0,
+        "tip": 18,
+        "com": 25,
+        "gld": 20,
+        "cash": 6,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "matches": true,
+      "inputs": {
+        "structuralKey": "fg_ri",
+        "structuralKeySource": "carry",
+        "finalBaseKey": "fg_ri",
+        "finalNearKey": "rg_ri",
+        "lambda": 0.5,
+        "smoothedConfidence": 84
+      }
+    },
+    {
+      "portfolio": "All Weather With Equity Tilting",
+      "liveTargetAllocations": {
+        "em": 10,
+        "eq": 13,
+        "nb": 0,
+        "com": 25,
+        "gld": 20,
+        "tip": 18,
+        "cash": 6,
+        "intl": 8,
+        "alt_pp": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_other": 0,
+        "alt_crypto": 0
+      },
+      "recomputedTargetAllocations": {
+        "eq": 13,
+        "intl": 8,
+        "em": 10,
+        "nb": 0,
+        "tip": 18,
+        "com": 25,
+        "gld": 20,
+        "cash": 6,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "matches": true,
+      "inputs": {
+        "structuralKey": "fg_ri",
+        "structuralKeySource": "carry",
+        "finalBaseKey": "fg_ri",
+        "finalNearKey": "rg_ri",
+        "lambda": 0.5,
+        "smoothedConfidence": 84
+      }
+    }
+  ],
+  "overlayLayerParity": [
+    {
+      "portfolio": "Dalio All Weather",
+      "capexAppliedTodayPreFixA": true,
+      "overlayAdjustedWeightsTodayPreFixA": {
+        "eq": 5.2,
+        "intl": 0,
+        "em": 0,
+        "nb": 0,
+        "tip": 18,
+        "com": 0,
+        "gld": 0,
+        "cash": 76.8,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "overlayAdjustedWeightsPostFixA": {
+        "eq": 5.2,
+        "intl": 0,
+        "em": 0,
+        "nb": 0,
+        "tip": 18,
+        "com": 0,
+        "gld": 0,
+        "cash": 76.8,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "changedByFixA": false
+    },
+    {
+      "portfolio": "All Weather Alpha",
+      "capexAppliedTodayPreFixA": true,
+      "overlayAdjustedWeightsTodayPreFixA": {
+        "eq": 5.2,
+        "intl": 0,
+        "em": 0,
+        "nb": 0,
+        "tip": 18,
+        "com": 0,
+        "gld": 0,
+        "cash": 76.8,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "overlayAdjustedWeightsPostFixA": {
+        "eq": 5.2,
+        "intl": 0,
+        "em": 0,
+        "nb": 0,
+        "tip": 18,
+        "com": 0,
+        "gld": 0,
+        "cash": 76.8,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "changedByFixA": false
+    },
+    {
+      "portfolio": "All Weather With Equity Tilting",
+      "capexAppliedTodayPreFixA": true,
+      "overlayAdjustedWeightsTodayPreFixA": {
+        "eq": 5.2,
+        "intl": 0,
+        "em": 0,
+        "nb": 0,
+        "tip": 18,
+        "com": 0,
+        "gld": 0,
+        "cash": 76.8,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "overlayAdjustedWeightsPostFixA": {
+        "eq": 5.2,
+        "intl": 0,
+        "em": 0,
+        "nb": 0,
+        "tip": 18,
+        "com": 0,
+        "gld": 0,
+        "cash": 76.8,
+        "alt_crypto": 0,
+        "alt_re": 0,
+        "alt_loan": 0,
+        "alt_pp": 0,
+        "alt_other": 0
+      },
+      "changedByFixA": false
+    }
+  ],
+  "returnEngineCheck": {
+    "reference": {
+      "source": "all-weather-alpha-backtest (live-fetched 2026-11-29)",
+      "staticRebalancedMonthlyCagrPct": 5.99,
+      "overlayRebalancedMonthlyCagrPct": 5.13
+    },
+    "computed": {
+      "window": {
+        "from": "2014-11-07",
+        "to": "2026-11-27",
+        "tradingDays": 3031
+      },
+      "staticRebalancedMonthly": {
+        "cagrPct": 5.99,
+        "volPct": 7.75,
+        "maxDrawdownPct": -16.26,
+        "sharpe": 0.77
+      },
+      "overlayRebalancedMonthly": {
+        "cagrPct": 5.75,
+        "volPct": 5.67,
+        "maxDrawdownPct": -9.97,
+        "sharpe": 1.01
+      }
+    },
+    "staticWithinTolerance": true,
+    "overlayWithinTolerance": false,
+    "overlayMismatchExplained": "NOT a defect in this engine -- all-weather-alpha-backtest's own volRuleStates never accumulates sumVol/countVol, so its GLD/TLT/VTIP vol_regime rule never fires anywhere in its history; this engine's volRuleStates is the correct, accumulating version (matching live compute-asset-resize-signals exactly). Verified: removing the accumulation here reproduces all-weather-alpha-backtest's 5.13%/6.17%/-12.19%/0.83 exactly. See this file's own header comment for the full diagnosis."
+  }
+}
