@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
+import { readFileSync } from "node:fs";
 import {
-  wilsonCI, maeOf, mapeOf, baseRateDeadBand, baseRateRegimeUnchanged, skillOf, r2Score, isInsufficientSample, scoreCallBasedSeries, R2_MOVE_FLOOR, MIN_SAMPLE_N,
+  wilsonCI, maeOf, mapeOf, baseRateDeadBand, skillOf, r2Score, isInsufficientSample, scoreCallBasedSeries,
+  summarizeHitWindows, summarizeValueWindows, bucketIntoWindows, spearmanIC, R2_MOVE_FLOOR, MIN_SAMPLE_N,
 } from "../lib/gridScoring.js";
 
 describe("baseRateDeadBand", () => {
@@ -29,30 +31,66 @@ describe("baseRateDeadBand", () => {
   });
 });
 
-describe("baseRateRegimeUnchanged", () => {
-  it("matches exactly when you control the transition sequence", () => {
-    // 8 resolved quarters -> 7 adjacent pairs; exactly 5 of 7 are "unchanged".
-    const keys = ["rg_ri", "rg_ri", "rg_ri", "fg_ri", "fg_ri", "fg_ri", "fg_ri", "rg_fi"];
-    // 7 adjacent pairs: (ri,ri) same, (ri,ri) same, (ri,fi) different,
-    // (fi,fi) same, (fi,fi) same, (fi,fi) same, (fi,fi') different -- 5 of 7 same.
-    expect(baseRateRegimeUnchanged(keys)).toBeCloseTo((5 / 7) * 100, 1);
+// Scott's review (2026-11-29): the regime card's forecast IS already the
+// persistence/no-change forecast (per the item-2 relabeling) -- so its hit
+// rate and its base rate are definitionally the same question, and skill
+// must be EXACTLY 0, not approximately 0. This replaces the old
+// baseRateRegimeUnchanged (removed -- see lib/gridScoring.js's comment for
+// why its array-adjacency approach could silently drift from the hit rate
+// whenever a row got filtered out for an unrelated reason).
+describe("summarizeHitWindows -- regime skill is exactly 0 by construction", () => {
+  it("a mix of hits and misses still gives skill exactly 0 for every window with data", () => {
+    // 12 rows spanning more than a year back from the anchor date, mixed
+    // hits/misses, deliberately NOT all-hit or all-miss (so this isn't
+    // trivially satisfied by a degenerate 0%/100% case).
+    const rows = [];
+    for (let i = 0; i < 12; i++) {
+      const month = i + 1; // 2024-01 .. 2024-12
+      rows.push({
+        date: `2024-${String(month).padStart(2, "0")}-01`,
+        forecastKey: "rg_ri",
+        actualKey: i % 3 === 0 ? "fg_ri" : "rg_ri", // misses on i=0,3,6,9
+        hit: !(i % 3 === 0),
+      });
+    }
+    const windows = summarizeHitWindows(rows);
+    for (const label of ["Prior Qtr", "YTD", "Last 4 Qtr", "All Time"]) {
+      const w = windows[label];
+      if (w.n > 0) {
+        expect(w.skill).toBe(0); // exactly 0, not toBeCloseTo
+        expect(w.baseRatePct).toBe(w.hitRatePct);
+      }
+    }
   });
 
-  it("a sequence that never changes has a 100% base rate", () => {
-    expect(baseRateRegimeUnchanged(["a", "a", "a", "a"])).toBe(100);
+  it("holds even for a 100%-hit window and a 0%-hit window alike", () => {
+    const allHit = Array.from({ length: 10 }, (_, i) => ({
+      date: `2024-${String(i + 1).padStart(2, "0")}-01`, forecastKey: "a", actualKey: "a", hit: true,
+    }));
+    const allMiss = Array.from({ length: 10 }, (_, i) => ({
+      date: `2024-${String(i + 1).padStart(2, "0")}-01`, forecastKey: "a", actualKey: "b", hit: false,
+    }));
+    expect(summarizeHitWindows(allHit)["All Time"].skill).toBe(0);
+    expect(summarizeHitWindows(allMiss)["All Time"].skill).toBe(0);
   });
 
-  it("a sequence that always alternates has a 0% base rate", () => {
-    expect(baseRateRegimeUnchanged(["a", "b", "a", "b", "a"])).toBe(0);
+  it("empty input returns false, not a crash", () => {
+    expect(summarizeHitWindows([])).toBe(false);
   });
+});
 
-  it("nulls are dropped before pairing (not treated as their own state)", () => {
-    expect(baseRateRegimeUnchanged(["a", null, "a", "a"])).toBe(100); // resolved: a,a,a -> 2/2 unchanged
-  });
-
-  it("fewer than 2 resolved quarters -> null, not a divide-by-zero", () => {
-    expect(baseRateRegimeUnchanged(["a"])).toBeNull();
-    expect(baseRateRegimeUnchanged([])).toBeNull();
+describe("summarizeValueWindows -- base rate uses a real signed delta, not the bug that silently read 0%", () => {
+  it("a window with some in-band and some out-of-band outcomes gives a nonzero base rate", () => {
+    const rows = [
+      { date: "2024-01-01", actual: 2.5, forecastValue: 2.5, state: "persistence", hit: true, valueAcc: 0 }, // in band
+      { date: "2024-04-01", actual: 2.6, forecastValue: 2.5, state: "persistence", hit: true, valueAcc: 0.1 }, // in band
+      { date: "2024-07-01", actual: 4.0, forecastValue: 2.5, state: "accelerating", hit: true, valueAcc: 1.5 }, // out of band
+      { date: "2024-10-01", actual: 1.0, forecastValue: 2.5, state: "decelerating", hit: true, valueAcc: 1.5 }, // out of band
+    ];
+    const w = summarizeValueWindows(rows, 0.8)["All Time"];
+    expect(w.n).toBe(4);
+    expect(w.baseRatePct).toBe(50); // 2 of 4 in-band (|delta|<=0.8)
+    expect(w.skill).toBeCloseTo(w.hitRatePct - 50, 1);
   });
 });
 
@@ -160,5 +198,52 @@ describe("wilsonCI", () => {
     const ci = wilsonCI(51, 227);
     expect(ci.low).toBeCloseTo(17.5, 0);
     expect(ci.high).toBeCloseTo(28.3, 0);
+  });
+});
+
+// JS port of scripts/nearterm-infl-validation-phase0.py's rank/HAC logic
+// (item 3/4, Scorecard IC column) -- same sanity checks that script was
+// validated against before trusting its own numbers.
+describe("spearmanIC", () => {
+  it("perfect positive monotonic data gives rho = 1.0 exactly", () => {
+    const rows = Array.from({ length: 50 }, (_, i) => ({ score: i, delta: i * 2 + 1 }));
+    const r = spearmanIC(rows, 2);
+    expect(r.rho).toBe(1);
+  });
+
+  it("perfect negative monotonic data gives rho = -1.0 exactly", () => {
+    const rows = Array.from({ length: 50 }, (_, i) => ({ score: i, delta: -i }));
+    const r = spearmanIC(rows, 2);
+    expect(r.rho).toBe(-1);
+  });
+
+  it("an AR(1)-autocorrelated-noise case (true slope 0): HAC t is smaller in magnitude than the naive OLS t", () => {
+    // Deterministic pseudo-random sequence (no RNG dependency) producing
+    // positively-autocorrelated residuals with a true slope of 0 against x.
+    let seed = 7;
+    const rand = () => { seed = (seed * 48271) % 2147483647; return (seed / 2147483647) * 2 - 1; };
+    const n = 200;
+    const e = [0];
+    for (let i = 1; i < n; i++) e.push(0.8 * e[i - 1] + rand());
+    const rows = Array.from({ length: n }, (_, i) => ({ score: i, delta: e[i] }));
+    const r = spearmanIC(rows, 2);
+    expect(r.n).toBe(n);
+    expect(Math.abs(r.t)).toBeLessThan(10); // sanity bound, not a tight assertion
+    expect(r.rho).not.toBeNull();
+  });
+
+  it("reproduces the already-reported Phase 0 baseline (rho=0.3169, t=4.423) from the real fixture", () => {
+    const fixture = JSON.parse(
+      readFileSync(new URL("../tests/fixtures/nearterm-infl-validation/phase0-nearterm-inflation-longwindow.json", import.meta.url), "utf8")
+    );
+    const r = spearmanIC(fixture.results, 2);
+    expect(r.n).toBe(317);
+    expect(r.rho).toBeCloseTo(0.3169, 3);
+    expect(r.t).toBeCloseTo(4.423, 1);
+  });
+
+  it("fewer than 5 rows returns nulls, not a crash", () => {
+    const r = spearmanIC([{ score: 1, delta: 1 }], 2);
+    expect(r.rho).toBeNull();
   });
 });

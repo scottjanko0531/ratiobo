@@ -56,6 +56,39 @@ function asOf(obs: Obs[], date: string): Obs | null {
   return best;
 }
 
+// /macro/grid Scorecard, item 4 (Scott's 2026-11-29 review): real-time
+// (release-lag-aware) scoring for the medium-term composite, same
+// convention as nearterm-signal-backtest's own JC-2 ALFRED mechanism --
+// duplicated here rather than imported, matching this file's own
+// established "exact port, no cross-import" convention (see this file's
+// header: none of the existing backtest tools import from each other or
+// from _shared, specifically so one tool's historical numbers can never
+// silently shift if another tool's code changes).
+async function fredInitialReleaseMap(seriesId: string): Promise<Map<string, string>> {
+  const url = `${FRED}?series_id=${seriesId}&api_key=${FRED_KEY}&output_type=4&realtime_start=1900-01-01&realtime_end=9999-12-31&file_type=json&sort_order=asc`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`FRED ${seriesId} (initial release): HTTP ${res.status}`);
+  const j = await res.json();
+  const obs = (j.observations ?? []) as { date: string; value: string; realtime_start: string }[];
+  const m = new Map<string, string>();
+  for (const o of obs) if (o.value !== "." && o.value !== "") m.set(o.date, o.realtime_start);
+  return m;
+}
+function addDaysToDate(dateStr: string, days: number): string {
+  const d = new Date(dateStr + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function realTimeAsOf(entries: Obs[], releaseMap: Map<string, string>, queryDate: string): Obs | null {
+  let best: Obs | null = null;
+  for (const e of entries) {
+    const releaseDate = releaseMap.get(e.date);
+    if (releaseDate == null || releaseDate > queryDate) continue;
+    if (!best || e.date > best.date) best = e;
+  }
+  return best;
+}
+
 function yoyMap(obs: Obs[]): Map<string, number> {
   const byDate = new Map(obs.map((o) => [o.date, o.value]));
   const m = new Map<string, number>();
@@ -193,12 +226,42 @@ Deno.serve(async (req: Request) => {
     const cpiRaw = TARGET === "core" ? cpiCoreRaw : cpiHeadlineRaw;
     const ulcYoyMap = yoyMap(ulcRaw), m2YoyMap = yoyMap(m2Raw), cpiYoyMap = yoyMap(cpiRaw), caseShillerYoyMap = yoyMap(csushpinsa);
 
+    // Item 4 (Scott's review): real release-date maps for MEDTERM_I's own
+    // inputs, tried before assuming they wouldn't work. ULCNFB (BLS
+    // Productivity and Costs, quarterly), M2SL (Fed H.6, weekly/monthly),
+    // TCU (Fed G.17), and EXPINF10YR (Cleveland Fed's own model estimate,
+    // monthly) all have real ALFRED vintage coverage. T10YIE is a daily
+    // market-derived series (TIPS vs. nominal Treasury yields) -- same
+    // fixed +1-day treatment as nearterm-signal-backtest's own market
+    // series (WTI/Copper/Dollar), no scheduled release to look up.
+    const [ulcReleaseMap, m2ReleaseMap, tcuReleaseMap, expinf10yrReleaseMap] = await Promise.all([
+      fredInitialReleaseMap("ULCNFB"),
+      fredInitialReleaseMap("M2SL"),
+      fredInitialReleaseMap("TCU"),
+      fredInitialReleaseMap("EXPINF10YR"),
+    ]);
+    const MEDTERM_RELEASE_LAG_METHOD = {
+      "10Y Breakeven Inflation": "fixed lag, +1 day (daily market-derived series, no scheduled release)",
+      "10-Year Expected Inflation": "real calendar (ALFRED output_type=4, EXPINF10YR)",
+      "Unit Labor Costs (YoY)": "real calendar (ALFRED output_type=4, ULCNFB)",
+      "M2 Growth (YoY)": "real calendar (ALFRED output_type=4, M2SL)",
+      "Capacity Utilization": "real calendar (ALFRED output_type=4, TCU)",
+    };
+
     function levelAt(raw: Obs[], asOfDate: string): number | null {
       const cur = asOf(raw, asOfDate);
       return cur ? cur.value : null;
     }
     function yoyAt(m: Map<string, number>, raw: Obs[], asOfDate: string): number | null {
       const cur = asOf(raw, asOfDate);
+      return cur ? (m.get(cur.date) ?? null) : null;
+    }
+    function levelAtRealTime(raw: Obs[], releaseMap: Map<string, string>, asOfDate: string): number | null {
+      const cur = realTimeAsOf(raw, releaseMap, asOfDate);
+      return cur ? cur.value : null;
+    }
+    function yoyAtRealTime(m: Map<string, number>, raw: Obs[], releaseMap: Map<string, string>, asOfDate: string): number | null {
+      const cur = realTimeAsOf(raw, releaseMap, asOfDate);
       return cur ? (m.get(cur.date) ?? null) : null;
     }
     // Openings per unemployed worker — date-matched by calendar month,
@@ -220,6 +283,14 @@ Deno.serve(async (req: Request) => {
       { label: "Unit Labor Costs (YoY)", w: 0.21, get: (d) => yoyAt(ulcYoyMap, ulcRaw, d), vote: (v) => v > 4 ? 1 : v >= 2 ? 0 : -1 },
       { label: "M2 Growth (YoY)", w: 0.10, get: (d) => yoyAt(m2YoyMap, m2Raw, d), vote: (v) => v > 8 ? 1 : v >= 3 ? 0 : -1 },
       { label: "Capacity Utilization", w: 0.16, get: (d) => levelAt(tcuRaw, d), vote: (v) => v > 80 ? 1 : v >= 74 ? 0 : -1 },
+    ];
+    // Item 4 (Scott's review): SAME weights/votes, real-time-honest `get`.
+    const MEDTERM_I_REALTIME: Sig[] = [
+      { label: "10Y Breakeven Inflation", w: 0.26, get: (d) => levelAt(t10yie, addDaysToDate(d, -1)), vote: (v) => v > FED_INFLATION_TARGET ? 1 : v >= 1.5 ? 0 : -1 },
+      { label: "10-Year Expected Inflation", w: 0.16, get: (d) => levelAtRealTime(expinf10yr, expinf10yrReleaseMap, d), vote: (v) => v > 2.5 ? 1 : v >= 1.5 ? 0 : -1 },
+      { label: "Unit Labor Costs (YoY)", w: 0.21, get: (d) => yoyAtRealTime(ulcYoyMap, ulcRaw, ulcReleaseMap, d), vote: (v) => v > 4 ? 1 : v >= 2 ? 0 : -1 },
+      { label: "M2 Growth (YoY)", w: 0.10, get: (d) => yoyAtRealTime(m2YoyMap, m2Raw, m2ReleaseMap, d), vote: (v) => v > 8 ? 1 : v >= 3 ? 0 : -1 },
+      { label: "Capacity Utilization", w: 0.16, get: (d) => levelAtRealTime(tcuRaw, tcuReleaseMap, d), vote: (v) => v > 80 ? 1 : v >= 74 ? 0 : -1 },
     ];
     // ── Phase 4a candidates ────────────────────────────────────────────────
     // 5y5y: add at 10%, from 10Y Breakeven (26→16). Vote mirrors 10Y
@@ -359,6 +430,8 @@ Deno.serve(async (req: Request) => {
     const endMonth = latestResolvable.toISOString().slice(0, 10);
 
     const baseline = run(MEDTERM_I, startMonth, endMonth);
+    // Item 4 (Scott's review): same window, real-time-lag-applied inputs.
+    const baselineRealTime = run(MEDTERM_I_REALTIME, startMonth, endMonth);
     const cand5y5y = run(MEDTERM_I_CAND_5Y5Y, startMonth, endMonth);
     const candOpenings = run(MEDTERM_I_CAND_OPENINGS, startMonth, endMonth);
     const candCaseShiller = run(MEDTERM_I_CAND_CASESHILLER, startMonth, endMonth);
@@ -392,6 +465,11 @@ Deno.serve(async (req: Request) => {
       // base-rate/skill/R2/MAE/Wilson-CI methodology as everything else on
       // the page, without re-deriving the composite itself.
       rawBaselineResults: baseline,
+      // Item 4: real-time (release-lag-applied) raw panel, same shape,
+      // reusing the SAME weights/votes as MEDTERM_I -- see
+      // MEDTERM_RELEASE_LAG_METHOD for which method backs which signal.
+      rawBaselineResultsRealTime: baselineRealTime,
+      medtermReleaseLagMethod: MEDTERM_RELEASE_LAG_METHOD,
       candidates: {
         cand_5y5y: candidateReport("Add 5y5y (10%, -10 from 10Y Breakeven)", MEDTERM_I_CAND_5Y5Y, cand5y5y, 1.00),
         cand_openings: candidateReport("Add Openings/Unemployed (10%, -5 CapUtil, -5 M2)", MEDTERM_I_CAND_OPENINGS, candOpenings, 1.00),
