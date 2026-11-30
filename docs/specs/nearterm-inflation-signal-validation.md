@@ -183,6 +183,22 @@ Among the eligible candidates, prefer the simplest: C4 over C5, and fewer inputs
 
 ---
 
+### Phase 2c — Near-term GROWTH composite candidates (added 2026-11-30, from the regime-portfolio-backtest Phase 2 growth diagnosis)
+
+**Finding this responds to:** the live near-term growth composite structurally cannot call falling growth — Payrolls (3M avg) and Retail Sales vote on nominal-dollar thresholds that rarely flip negative short of an outright contraction, so the reconstructed key was never `fg_*` across ~12 years, including 2022 (a real growth scare under persistent inflation) and 2020-Q2. Confirmed as a property of production's own calibration (`lib/simulatorKeys.js`), not a reconstruction artifact — full evidence in `docs/specs/regime-portfolio-backtest-decisions.md`'s Phase 2 item-2c write-up.
+
+**Pre-register before running** (same discipline as Phase 2's inflation candidates).
+
+| Candidate | Definition |
+|---|---|
+| G1 | Payrolls and Retail Sales re-expressed in REAL terms (CPI-deflated), or measured against their own trailing trend, with symmetric ± thresholds — not nominal-dollar, not asymmetric. |
+| G2 | G1 plus ISM PMI headline as the New Orders proxy (New Orders itself has no historical source before 2025-12). |
+| B | Persistence baseline, same convention as every other phase in this spec. |
+
+**Pass test includes**: the reconstructed key must actually read `fg_*` during 2022 and 2020-Q2 — these are the two real growth-scare windows the current composite misses entirely. A candidate that still can't see them doesn't pass, regardless of its other statistics. Otherwise, score and select per the same out-of-sample / bootstrap-CI discipline as Phase 2.
+
+---
+
 ### Phase 2b — Medium-term composite follow-up (added 2026-11-29, from the negative-IC diagnosis)
 
 **Pre-register before running.** This phase exists because `/macro/grid`'s Scorecard surfaced a statistically significant NEGATIVE information coefficient for the medium-term inflation composite (`MEDTERM_I`), diagnosed in `nearterm-inflation-signal-validation-decisions.md`'s "Medium-term composite negative-IC diagnosis" section. That diagnosis found: the IC math itself is sound (sign-sanity test passes); three of five inputs, 63% of the composite's weight (10Y Breakeven, Unit Labor Costs YoY, Capacity Utilization), are each individually negative and significant; the result holds pre-2020, post-2020, and ex-COVID; and Breakeven/ULC both flip to *positive* when scored against the future CPI *level* rather than its *change*, suggesting a mean-reversion relationship that direction-of-change scoring miscasts as contrarian. Confirmed separately: no live portfolio-target code path reads the medium-term composite's `forward_key`/`forward_confidence` today — this phase is pure signal validation, not an urgent live-risk fix.
