@@ -201,15 +201,21 @@ Report the 90% and 95% CIs. **To be finalized in Phase 3's own pre-registration*
 
 ## 5. Pre-registered decision criteria (commit before Phase 3)
 
+**Updated 2026-11-30, before Phase 3 ran, per the L5/L5' split added after Phase 1** (Fix A found the live capex overlay was actually applying despite `shadow_mode=true`; Fix A has since shipped). L5 = structural + near-term + live overlays, capex treated exactly as it ACTUALLY ran historically; L5' = the same, capex shadow-respected ("as intended"). **L5' is the primary comparator for every criterion below** — it reflects the system now that Fix A is live, which is what any forward-looking conclusion should be judged against. L5 is still reported alongside everywhere, for the historical record of what the bug-era system actually did. Where the two don't differ (see Phase 3's own finding on whether a historical capex multiplier series exists to replay at all), this distinction is moot and both are identical by construction, not a result.
+
 Each conclusion rests on the real-time variant at 5bp costs, over the full window:
 
 | Conclusion | Supported only if |
 |---|---|
-| "Near-term tilt adds value" | The Sharpe difference L5 − L3 **and** L4 − L2 is > 0, with the 90% bootstrap CI excluding 0 for at least one and the point estimate positive for both. Plus: no sub-period with Sharpe difference < −0.15. |
-| "Near-term tilt hurts" | Sharpe difference L5 − L3 < 0, with the 90% CI excluding 0. |
+| "Near-term tilt adds value" | The Sharpe difference L5′ − L3 **and** L4 − L2 is > 0, with the 90% bootstrap CI excluding 0 for at least one and the point estimate positive for both. Plus: no sub-period with Sharpe difference < −0.15. (L5 − L3 reported alongside, not substituted.) |
+| "Near-term tilt hurts" | Sharpe difference L5′ − L3 < 0, with the 90% CI excluding 0. |
 | "Regime switching adds value" | L2 − L0 Sharpe difference > 0, with the 90% CI excluding 0. |
 | "Overlays add value" | L3 − L2 (or L1 − L0) Sharpe difference > 0, with the 90% CI excluding 0, **or** max drawdown improved by ≥ 3pp with Sharpe not worse by more than 0.05. |
 | Anything else | "Not distinguishable from zero over this window." Say so plainly. |
+
+**Structural-key labeling requirement (item 4, Phase 0/2):** every lane below that uses the structural key (L0 excluded — it's static; L2/L3/L4/L5/L5′/L5a/L5b all use it) must carry the label **"structural key: revised-data proxy (real-time rebuild not yet built)"** in the results table — Phase 2 documented but did not build the real-time rebuild (GDPC1/CPIAUCSL via ALFRED), so every structural-key-driven lane here uses `macro_regime_history`'s revised, quarterly series, not a real-time one.
+
+**New diagnostic (this round's addition): L4/L5 tilt-direction-over-time.** A table showing which regime weights L4 and L5′ actually carried, and when, across the backtest window — so the signal-level finding that the near-term growth composite never calls falling growth (§ the near-term reconstruction's own decisions log) is visible directly in portfolio-level results, not just asserted from the signal diagnosis. Reported alongside the lane results, not as a disconnected appendix.
 
 **Expected power, stated honestly:** about 12 years of monthly data (native instruments) gives wide intervals. A Sharpe difference under about 0.3 is unlikely to be distinguishable. A "not distinguishable" result is still useful: it means the evidence doesn't support taking the extra complexity and risk of the layer.
 

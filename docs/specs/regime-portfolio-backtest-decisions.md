@@ -287,6 +287,20 @@ Both months match exactly on key, and the reconstructed smoothed confidence land
 
 **Every lane in Phase 3's results that uses the structural key must carry the label "structural key: revised-data proxy (real-time rebuild not yet built)"** — Phase 2 documented the real-time rebuild plan (GDPC1/CPIAUCSL via ALFRED, JC-4) but did not build it; `macro_regime_history` (revised, quarterly) is the only structural-key series this work has actually produced. Logged here so Phase 3 doesn't silently present structural-key-dependent lanes as real-time when they aren't.
 
+## Item 2 (RF/window reconciliation) and Phase 3 pre-registration (2026-11-30)
+
+**RF/window reconciliation (report only — nothing in these two files was touched):**
+
+| Tool | Risk-free rate | Window |
+|---|---|---|
+| `all-weather-alpha-backtest` | **None applied at all** — `sharpe = cagr / vol` directly (`index.ts`, `computeStats`), RF implicitly 0%. | 2014-11-07 (PDBC's real inception, the binding constraint) to today. |
+| `kiss-portfolio-backtest` | **None applied at all** — identical `sharpe = cagr / vol` formula, RF implicitly 0%. | 2018-06-26 (GLDM's real inception, the binding constraint) to today. |
+| `run-backtest` (`/backtesting`'s function) | **Flat 4% annual** (`RF_ANN = 0.04`, `index.ts:15`), converted to monthly for Sharpe (`rfM = (1+RF_ANN)^(1/12)-1`) and used directly (annual) for Sortino. | **2002-08-01 to 2026-11-01** (confirmed by direct invocation, `window_start`/`window_end` fields) — computed dynamically as the date-intersection of 8 proxy-spliced symbols (`VTI,IJS,GLD,TLT,SHY,DBC,DBMF,VXUS,VWO,SCHP`), a different mechanism from either of the above, and a materially wider window than either. |
+
+**None of the three existing tools uses the realized 3-month T-bill (FRED `DTB3`)** — confirming this is a genuinely new requirement for Phase 3/4, not something already half-built somewhere. Phase 3 (below) is the first of these tools to use it.
+
+**Phase 3 pre-registration**, per spec §5 (updated in `regime-portfolio-backtest.md` itself, this same commit): L5/L5′ split applied to every criterion (L5′ primary, L5 reported alongside for the record); structural-key revised-data-proxy label required on every structural-key-driven lane; new L4/L5′ tilt-direction-over-time diagnostic added. Committed before any lane was run, per the standing rule.
+
 ## Judgment calls
 
 - **JC-1 (this spec's own numbering, pre-registered before computing anything live-faithful was needed):** the regime-phase3-weights=true path (`getWeightSet`/`resolveWeightsFor`/`applyNbInterimTreatment`) is NOT exercised by this phase's live-parity check — all three real portfolios have `regime_phase3_weights=false` today, so there is no live state to parity-check that path against. It's already covered independently by `tests/shadowLanes.test.ts`. Logged so this isn't mistaken for an oversight later.
