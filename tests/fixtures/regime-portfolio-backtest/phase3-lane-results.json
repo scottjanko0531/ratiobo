@@ -1,0 +1,2085 @@
+{
+  "note": "Phase 3 only (?phase=3).",
+  "asOf": "2026-11-30",
+  "phase3": {
+    "laneResults": {
+      "L0": {
+        "lane": "L0 Static All Weather (no overlay)",
+        "primary": {
+          "cagrPct": 5.96,
+          "volPct": 7.62,
+          "sharpe": 0.53,
+          "sortino": 0.81,
+          "maxDrawdownPct": -15.02,
+          "maxDrawdownDurationMonths": 26,
+          "calmar": 0.4,
+          "n": 145
+        },
+        "worstYearPct": -11.11,
+        "avgAnnualTurnoverPts": 0,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": -11.11,
+            "volPct": 11.35,
+            "sharpe": -1.14,
+            "sortino": -1.3,
+            "maxDrawdownPct": -15.02,
+            "maxDrawdownDurationMonths": 12,
+            "calmar": -0.74,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 5.96,
+            "volPct": 7.62,
+            "sharpe": 0.53,
+            "sortino": 0.81,
+            "maxDrawdownPct": -15.02,
+            "maxDrawdownDurationMonths": 26,
+            "calmar": 0.4,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 4.51,
+            "volPct": 5.52,
+            "sharpe": 0.65,
+            "sortino": 1.09,
+            "maxDrawdownPct": -8.37,
+            "maxDrawdownDurationMonths": 15,
+            "calmar": 0.54,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 7.05,
+            "volPct": 8.89,
+            "sharpe": 0.5,
+            "sortino": 0.74,
+            "maxDrawdownPct": -15.02,
+            "maxDrawdownDurationMonths": 26,
+            "calmar": 0.47,
+            "n": 83
+          }
+        }
+      },
+      "L1": {
+        "lane": "L1 Static + live overlays",
+        "primary": {
+          "cagrPct": 5.37,
+          "volPct": 4.89,
+          "sharpe": 0.68,
+          "sortino": 1.11,
+          "maxDrawdownPct": -5.7,
+          "maxDrawdownDurationMonths": 19,
+          "calmar": 0.94,
+          "n": 145
+        },
+        "worstYearPct": -2.5,
+        "avgAnnualTurnoverPts": 129.2,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": -2.23,
+            "volPct": 3.03,
+            "sharpe": -1.32,
+            "sortino": -1.53,
+            "maxDrawdownPct": -3.48,
+            "maxDrawdownDurationMonths": 12,
+            "calmar": -0.64,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 5.37,
+            "volPct": 4.89,
+            "sharpe": 0.68,
+            "sortino": 1.11,
+            "maxDrawdownPct": -5.7,
+            "maxDrawdownDurationMonths": 19,
+            "calmar": 0.94,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 3.93,
+            "volPct": 4.27,
+            "sharpe": 0.69,
+            "sortino": 1.11,
+            "maxDrawdownPct": -4.46,
+            "maxDrawdownDurationMonths": 18,
+            "calmar": 0.88,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 6.46,
+            "volPct": 5.31,
+            "sharpe": 0.68,
+            "sortino": 1.13,
+            "maxDrawdownPct": -5.7,
+            "maxDrawdownDurationMonths": 19,
+            "calmar": 1.13,
+            "n": 83
+          }
+        }
+      },
+      "L2": {
+        "lane": "L2 Structural only (lambda=0), no overlay",
+        "structuralKeyLabel": "structural key: revised-data proxy (real-time rebuild not yet built)",
+        "primary": {
+          "cagrPct": 2.78,
+          "volPct": 9.05,
+          "sharpe": 0.12,
+          "sortino": 0.18,
+          "maxDrawdownPct": -19.2,
+          "maxDrawdownDurationMonths": 68,
+          "calmar": 0.14,
+          "n": 145
+        },
+        "worstYearPct": -7.96,
+        "avgAnnualTurnoverPts": 37.2,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": -1.78,
+            "volPct": 8.27,
+            "sharpe": -0.39,
+            "sortino": -0.5,
+            "maxDrawdownPct": -10.37,
+            "maxDrawdownDurationMonths": 7,
+            "calmar": -0.17,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 2.78,
+            "volPct": 9.05,
+            "sharpe": 0.12,
+            "sortino": 0.18,
+            "maxDrawdownPct": -19.2,
+            "maxDrawdownDurationMonths": 68,
+            "calmar": 0.14,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 6.23,
+            "volPct": 7.55,
+            "sharpe": 0.71,
+            "sortino": 1.24,
+            "maxDrawdownPct": -11.5,
+            "maxDrawdownDurationMonths": 22,
+            "calmar": 0.54,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 0.27,
+            "volPct": 10.01,
+            "sharpe": -0.2,
+            "sortino": -0.27,
+            "maxDrawdownPct": -19.2,
+            "maxDrawdownDurationMonths": 68,
+            "calmar": 0.01,
+            "n": 83
+          }
+        }
+      },
+      "L3": {
+        "lane": "L3 Structural only + live overlays",
+        "structuralKeyLabel": "structural key: revised-data proxy (real-time rebuild not yet built)",
+        "primary": {
+          "cagrPct": 2.92,
+          "volPct": 6.9,
+          "sharpe": 0.16,
+          "sortino": 0.22,
+          "maxDrawdownPct": -12.91,
+          "maxDrawdownDurationMonths": 78,
+          "calmar": 0.23,
+          "n": 145
+        },
+        "worstYearPct": -3.94,
+        "avgAnnualTurnoverPts": 146.3,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": 1.72,
+            "volPct": 4.91,
+            "sharpe": 0.01,
+            "sortino": 0.01,
+            "maxDrawdownPct": -5.08,
+            "maxDrawdownDurationMonths": 7,
+            "calmar": 0.34,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 2.92,
+            "volPct": 6.9,
+            "sharpe": 0.16,
+            "sortino": 0.22,
+            "maxDrawdownPct": -12.91,
+            "maxDrawdownDurationMonths": 78,
+            "calmar": 0.23,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 4.62,
+            "volPct": 6.19,
+            "sharpe": 0.6,
+            "sortino": 1.05,
+            "maxDrawdownPct": -6.36,
+            "maxDrawdownDurationMonths": 23,
+            "calmar": 0.73,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 1.67,
+            "volPct": 7.4,
+            "sharpe": -0.12,
+            "sortino": -0.15,
+            "maxDrawdownPct": -12.26,
+            "maxDrawdownDurationMonths": 47,
+            "calmar": 0.14,
+            "n": 83
+          }
+        }
+      },
+      "L4": {
+        "lane": "L4 Structural + near-term blend, no overlay",
+        "structuralKeyLabel": "structural key: revised-data proxy (real-time rebuild not yet built)",
+        "primary": {
+          "cagrPct": 3.88,
+          "volPct": 9.15,
+          "sharpe": 0.24,
+          "sortino": 0.35,
+          "maxDrawdownPct": -13.33,
+          "maxDrawdownDurationMonths": 25,
+          "calmar": 0.29,
+          "n": 145
+        },
+        "worstYearPct": -7.92,
+        "avgAnnualTurnoverPts": 83.3,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": -3.19,
+            "volPct": 10.06,
+            "sharpe": -0.45,
+            "sortino": -0.59,
+            "maxDrawdownPct": -11.04,
+            "maxDrawdownDurationMonths": 7,
+            "calmar": -0.29,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 3.88,
+            "volPct": 9.15,
+            "sharpe": 0.24,
+            "sortino": 0.35,
+            "maxDrawdownPct": -13.33,
+            "maxDrawdownDurationMonths": 25,
+            "calmar": 0.29,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 6.44,
+            "volPct": 7.55,
+            "sharpe": 0.73,
+            "sortino": 1.29,
+            "maxDrawdownPct": -11.5,
+            "maxDrawdownDurationMonths": 21,
+            "calmar": 0.56,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 2.01,
+            "volPct": 10.2,
+            "sharpe": -0.03,
+            "sortino": -0.04,
+            "maxDrawdownPct": -13.33,
+            "maxDrawdownDurationMonths": 25,
+            "calmar": 0.15,
+            "n": 83
+          }
+        }
+      },
+      "L5": {
+        "lane": "L5 = L5' Structural + near-term blend + live overlays (capex excluded -- no historical series to replay, see note)",
+        "structuralKeyLabel": "structural key: revised-data proxy (real-time rebuild not yet built)",
+        "primary": {
+          "cagrPct": 3.8,
+          "volPct": 6.62,
+          "sharpe": 0.29,
+          "sortino": 0.42,
+          "maxDrawdownPct": -9.88,
+          "maxDrawdownDurationMonths": 34,
+          "calmar": 0.39,
+          "n": 145
+        },
+        "worstYearPct": -2.46,
+        "avgAnnualTurnoverPts": 185.7,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": 1.24,
+            "volPct": 4.13,
+            "sharpe": -0.11,
+            "sortino": -0.16,
+            "maxDrawdownPct": -4.13,
+            "maxDrawdownDurationMonths": 7,
+            "calmar": 0.3,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 3.8,
+            "volPct": 6.62,
+            "sharpe": 0.29,
+            "sortino": 0.42,
+            "maxDrawdownPct": -9.88,
+            "maxDrawdownDurationMonths": 34,
+            "calmar": 0.39,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 4.7,
+            "volPct": 6.18,
+            "sharpe": 0.61,
+            "sortino": 1.08,
+            "maxDrawdownPct": -6.21,
+            "maxDrawdownDurationMonths": 23,
+            "calmar": 0.76,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 3.14,
+            "volPct": 6.97,
+            "sharpe": 0.08,
+            "sortino": 0.1,
+            "maxDrawdownPct": -9.88,
+            "maxDrawdownDurationMonths": 11,
+            "calmar": 0.32,
+            "n": 83
+          }
+        }
+      },
+      "L5a": {
+        "lane": "L5a = L5 with lambda cap 0.25",
+        "structuralKeyLabel": "structural key: revised-data proxy (real-time rebuild not yet built)",
+        "primary": {
+          "cagrPct": 3.48,
+          "volPct": 6.68,
+          "sharpe": 0.24,
+          "sortino": 0.35,
+          "maxDrawdownPct": -9.88,
+          "maxDrawdownDurationMonths": 44,
+          "calmar": 0.35,
+          "n": 145
+        },
+        "worstYearPct": -2.45,
+        "avgAnnualTurnoverPts": 173.2,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": 1.44,
+            "volPct": 4.44,
+            "sharpe": -0.06,
+            "sortino": -0.08,
+            "maxDrawdownPct": -4.52,
+            "maxDrawdownDurationMonths": 7,
+            "calmar": 0.32,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 3.48,
+            "volPct": 6.68,
+            "sharpe": 0.24,
+            "sortino": 0.35,
+            "maxDrawdownPct": -9.88,
+            "maxDrawdownDurationMonths": 44,
+            "calmar": 0.35,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 4.7,
+            "volPct": 6.18,
+            "sharpe": 0.61,
+            "sortino": 1.08,
+            "maxDrawdownPct": -6.23,
+            "maxDrawdownDurationMonths": 23,
+            "calmar": 0.76,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 2.57,
+            "volPct": 7.05,
+            "sharpe": 0,
+            "sortino": 0,
+            "maxDrawdownPct": -9.88,
+            "maxDrawdownDurationMonths": 13,
+            "calmar": 0.26,
+            "n": 83
+          }
+        }
+      },
+      "L6": {
+        "lane": "L6 Medium-term forward_key continuity (no blend, no overlay)",
+        "structuralKeyLabel": "structural key: revised-data proxy (real-time rebuild not yet built)",
+        "primary": {
+          "cagrPct": 7.38,
+          "volPct": 9.28,
+          "sharpe": 0.6,
+          "sortino": 0.94,
+          "maxDrawdownPct": -16.56,
+          "maxDrawdownDurationMonths": 29,
+          "calmar": 0.45,
+          "n": 145
+        },
+        "worstYearPct": -6.28,
+        "avgAnnualTurnoverPts": 27.3,
+        "subPeriods": {
+          "2022": {
+            "cagrPct": -6.28,
+            "volPct": 9.23,
+            "sharpe": -0.85,
+            "sortino": -1,
+            "maxDrawdownPct": -13.23,
+            "maxDrawdownDurationMonths": 9,
+            "calmar": -0.47,
+            "n": 12
+          },
+          "full": {
+            "cagrPct": 7.38,
+            "volPct": 9.28,
+            "sharpe": 0.6,
+            "sortino": 0.94,
+            "maxDrawdownPct": -16.56,
+            "maxDrawdownDurationMonths": 29,
+            "calmar": 0.45,
+            "n": 145
+          },
+          "2010s": {
+            "cagrPct": 6.61,
+            "volPct": 7.26,
+            "sharpe": 0.78,
+            "sortino": 1.25,
+            "maxDrawdownPct": -9.38,
+            "maxDrawdownDurationMonths": 14,
+            "calmar": 0.71,
+            "n": 62
+          },
+          "2020+": {
+            "cagrPct": 7.95,
+            "volPct": 10.58,
+            "sharpe": 0.51,
+            "sortino": 0.8,
+            "maxDrawdownPct": -16.56,
+            "maxDrawdownDurationMonths": 29,
+            "calmar": 0.48,
+            "n": 83
+          }
+        }
+      }
+    },
+    "l5bNote": "L5b (capex intentionally ON) CANNOT be historically replayed -- confirmed, not assumed: capex_overlay_symbol_multipliers only ever holds today's live snapshot (no historical table exists). The only capex-on-vs-off comparison that exists is Phase 1's live snapshot (today, 2026-11-29/30), already reported there -- not a historical lane with its own CAGR/Sharpe here.",
+    "l5PrimeNote": "L5 and L5' (capex shadow-respected) are IDENTICAL in every historical lane above, by construction -- the same reason L5b can't be built: there's no historical capex multiplier series to apply OR shadow in the first place. The L5/L5' distinction only has real content in Phase 1's live, today-only snapshot.",
+    "costSensitivity": {
+      "L2": {
+        "cost0bp": {
+          "cagrPct": 2.82,
+          "volPct": 9.06,
+          "sharpe": 0.13,
+          "sortino": 0.18,
+          "maxDrawdownPct": -18.97,
+          "maxDrawdownDurationMonths": 67,
+          "calmar": 0.15,
+          "n": 145
+        },
+        "cost5bp": {
+          "cagrPct": 2.78,
+          "volPct": 9.05,
+          "sharpe": 0.12,
+          "sortino": 0.18,
+          "maxDrawdownPct": -19.2,
+          "maxDrawdownDurationMonths": 68,
+          "calmar": 0.14,
+          "n": 145
+        },
+        "cost15bp": {
+          "cagrPct": 2.7,
+          "volPct": 9.03,
+          "sharpe": 0.12,
+          "sortino": 0.16,
+          "maxDrawdownPct": -19.65,
+          "maxDrawdownDurationMonths": 68,
+          "calmar": 0.14,
+          "n": 145
+        }
+      },
+      "L3": {
+        "cost0bp": {
+          "cagrPct": 3.07,
+          "volPct": 6.91,
+          "sharpe": 0.18,
+          "sortino": 0.25,
+          "maxDrawdownPct": -12.25,
+          "maxDrawdownDurationMonths": 65,
+          "calmar": 0.25,
+          "n": 145
+        },
+        "cost5bp": {
+          "cagrPct": 2.92,
+          "volPct": 6.9,
+          "sharpe": 0.16,
+          "sortino": 0.22,
+          "maxDrawdownPct": -12.91,
+          "maxDrawdownDurationMonths": 78,
+          "calmar": 0.23,
+          "n": 145
+        },
+        "cost15bp": {
+          "cagrPct": 2.62,
+          "volPct": 6.88,
+          "sharpe": 0.12,
+          "sortino": 0.16,
+          "maxDrawdownPct": -14.21,
+          "maxDrawdownDurationMonths": 79,
+          "calmar": 0.18,
+          "n": 145
+        }
+      },
+      "L4": {
+        "cost0bp": {
+          "cagrPct": 3.97,
+          "volPct": 9.15,
+          "sharpe": 0.25,
+          "sortino": 0.37,
+          "maxDrawdownPct": -13.18,
+          "maxDrawdownDurationMonths": 25,
+          "calmar": 0.3,
+          "n": 145
+        },
+        "cost5bp": {
+          "cagrPct": 3.88,
+          "volPct": 9.15,
+          "sharpe": 0.24,
+          "sortino": 0.35,
+          "maxDrawdownPct": -13.33,
+          "maxDrawdownDurationMonths": 25,
+          "calmar": 0.29,
+          "n": 145
+        },
+        "cost15bp": {
+          "cagrPct": 3.71,
+          "volPct": 9.14,
+          "sharpe": 0.22,
+          "sortino": 0.33,
+          "maxDrawdownPct": -13.65,
+          "maxDrawdownDurationMonths": 25,
+          "calmar": 0.27,
+          "n": 145
+        }
+      },
+      "L5": {
+        "cost0bp": {
+          "cagrPct": 4,
+          "volPct": 6.63,
+          "sharpe": 0.32,
+          "sortino": 0.47,
+          "maxDrawdownPct": -9.81,
+          "maxDrawdownDurationMonths": 30,
+          "calmar": 0.41,
+          "n": 145
+        },
+        "cost5bp": {
+          "cagrPct": 3.8,
+          "volPct": 6.62,
+          "sharpe": 0.29,
+          "sortino": 0.42,
+          "maxDrawdownPct": -9.88,
+          "maxDrawdownDurationMonths": 34,
+          "calmar": 0.39,
+          "n": 145
+        },
+        "cost15bp": {
+          "cagrPct": 3.42,
+          "volPct": 6.62,
+          "sharpe": 0.23,
+          "sortino": 0.34,
+          "maxDrawdownPct": -10.02,
+          "maxDrawdownDurationMonths": 40,
+          "calmar": 0.34,
+          "n": 145
+        }
+      }
+    },
+    "variantSensitivity": {
+      "note": "Applied to the headline near-term-tilt lanes only (L4, L5), not every lane under every combination -- a full lane x variant matrix would be combinatorially enormous for marginal value; the headline Sharpe/CAGR shift under each variant is what actually matters for the pre-registered verdict's robustness.",
+      "confirmationHold2Month": {
+        "L4": {
+          "cagrPct": 4,
+          "volPct": 9.15,
+          "sharpe": 0.25,
+          "sortino": 0.37,
+          "maxDrawdownPct": -13.05,
+          "maxDrawdownDurationMonths": 25,
+          "calmar": 0.31,
+          "n": 145
+        },
+        "L5": {
+          "cagrPct": 3.85,
+          "volPct": 6.65,
+          "sharpe": 0.3,
+          "sortino": 0.43,
+          "maxDrawdownPct": -9.88,
+          "maxDrawdownDurationMonths": 34,
+          "calmar": 0.39,
+          "n": 145
+        }
+      },
+      "revisedNoLagSignal": {
+        "L4": {
+          "cagrPct": 4.19,
+          "volPct": 9.23,
+          "sharpe": 0.27,
+          "sortino": 0.4,
+          "maxDrawdownPct": -15.35,
+          "maxDrawdownDurationMonths": 26,
+          "calmar": 0.27,
+          "n": 145
+        },
+        "L5": {
+          "cagrPct": 3.83,
+          "volPct": 6.67,
+          "sharpe": 0.29,
+          "sortino": 0.42,
+          "maxDrawdownPct": -10.1,
+          "maxDrawdownDurationMonths": 30,
+          "calmar": 0.38,
+          "n": 145
+        },
+        "caveat": "Revised axes are capped at nearterm-signal-backtest's own stale ~2026-06/07 bound (not extended by Item 2a, which only fixed the real-time reconstruction) -- this comparison covers a slightly shorter tail than the real-time primary run, immaterial given monthly granularity over a 12-year window."
+      }
+    },
+    "bootstrap": {
+      "L5-L3 (near-term tilt, as actually run)": {
+        "meanSharpeDiff": 0.13,
+        "sharpeCi90": [
+          0.01,
+          0.31
+        ],
+        "sharpeCi95": [
+          0,
+          0.38
+        ],
+        "meanCagrDiff": 0.89,
+        "cagrCi90": [
+          0.08,
+          2.3
+        ],
+        "cagrCi95": [
+          -0.01,
+          2.47
+        ]
+      },
+      "L4-L2 (near-term tilt, no overlays)": {
+        "meanSharpeDiff": 0.114,
+        "sharpeCi90": [
+          0,
+          0.29
+        ],
+        "sharpeCi95": [
+          0,
+          0.32
+        ],
+        "meanCagrDiff": 1.07,
+        "cagrCi90": [
+          0.01,
+          2.54
+        ],
+        "cagrCi95": [
+          -0.03,
+          2.7
+        ]
+      },
+      "L2-L0 (regime switching)": {
+        "meanSharpeDiff": -0.407,
+        "sharpeCi90": [
+          -0.83,
+          0.04
+        ],
+        "sharpeCi95": [
+          -0.93,
+          0.12
+        ],
+        "meanCagrDiff": -3.12,
+        "cagrCi90": [
+          -6.73,
+          0.49
+        ],
+        "cagrCi95": [
+          -7.4,
+          1.5
+        ]
+      },
+      "L1-L0 (overlays on static)": {
+        "meanSharpeDiff": 0.136,
+        "sharpeCi90": [
+          -0.1,
+          0.44
+        ],
+        "sharpeCi95": [
+          -0.13,
+          0.47
+        ],
+        "meanCagrDiff": -0.48,
+        "cagrCi90": [
+          -2.42,
+          1.69
+        ],
+        "cagrCi95": [
+          -2.8,
+          2.09
+        ]
+      },
+      "L3-L2 (overlays on structural)": {
+        "meanSharpeDiff": 0.047,
+        "sharpeCi90": [
+          -0.15,
+          0.28
+        ],
+        "sharpeCi95": [
+          -0.18,
+          0.3
+        ],
+        "meanCagrDiff": 0.28,
+        "cagrCi90": [
+          -1.61,
+          2.06
+        ],
+        "cagrCi95": [
+          -1.79,
+          2.29
+        ]
+      },
+      "L5-L4 (overlays on top of the blend)": {
+        "meanSharpeDiff": 0.062,
+        "sharpeCi90": [
+          -0.16,
+          0.31
+        ],
+        "sharpeCi95": [
+          -0.18,
+          0.33
+        ],
+        "meanCagrDiff": 0.1,
+        "cagrCi90": [
+          -1.83,
+          1.94
+        ],
+        "cagrCi95": [
+          -2.09,
+          2.32
+        ]
+      },
+      "L5-L0 (whole live stack)": {
+        "meanSharpeDiff": -0.231,
+        "sharpeCi90": [
+          -0.66,
+          0.19
+        ],
+        "sharpeCi95": [
+          -0.7,
+          0.35
+        ],
+        "meanCagrDiff": -1.95,
+        "cagrCi90": [
+          -5.05,
+          1.28
+        ],
+        "cagrCi95": [
+          -5.76,
+          2.42
+        ]
+      },
+      "_note": "L5'-L3/L4-L2 pairings are identical to L5-L3/L4-L2 above, since L5=L5' historically (no capex history to distinguish them) -- not computed twice."
+    },
+    "verdicts": {
+      "order": "Near-term tilt FIRST, per Scott's explicit instruction -- this is the lambda question the whole investigation arc has been building toward.",
+      "nearTermTilt": {
+        "verdict": "Near-term tilt adds value -- criteria met.",
+        "sharpeDiff_L5_L3": 0.13,
+        "sharpeDiff_L4_L2": 0.12,
+        "bootstrap90CI_L5_L3": [
+          0.01,
+          0.31
+        ],
+        "bootstrap90CI_L4_L2": [
+          0,
+          0.29
+        ],
+        "worstSubPeriodDiff": -0.12,
+        "subPeriodSharpes": [
+          {
+            "label": "full",
+            "diff": 0.13
+          },
+          {
+            "label": "2010s",
+            "diff": 0.01
+          },
+          {
+            "label": "2020+",
+            "diff": 0.2
+          },
+          {
+            "label": "2022",
+            "diff": -0.12
+          }
+        ]
+      },
+      "regimeSwitching": {
+        "verdict": "Not distinguishable from zero over this window.",
+        "sharpeDiff_L2_L0": -0.41,
+        "bootstrap90CI": [
+          -0.83,
+          0.04
+        ]
+      },
+      "overlays": {
+        "verdict": "Overlays add value -- criteria met.",
+        "sharpeDiff_L3_L2": 0.04,
+        "sharpeDiff_L1_L0": 0.15,
+        "maxDDImprovementPts": 6.29
+      }
+    },
+    "tiltDirectionOverTime": [
+      {
+        "month": "2014-11",
+        "baseKey": "rg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.38
+      },
+      {
+        "month": "2014-12",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-01",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-02",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-03",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-04",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-05",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-06",
+        "baseKey": "rg_fi",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2015-07",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2015-08",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2015-09",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2015-10",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2015-11",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.02
+      },
+      {
+        "month": "2015-12",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.08
+      },
+      {
+        "month": "2016-01",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-02",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-03",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-04",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-05",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.06
+      },
+      {
+        "month": "2016-06",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-07",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-08",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-09",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-10",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-11",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2016-12",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.5
+      },
+      {
+        "month": "2017-01",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.38
+      },
+      {
+        "month": "2017-02",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.32
+      },
+      {
+        "month": "2017-03",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.22
+      },
+      {
+        "month": "2017-04",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.24
+      },
+      {
+        "month": "2017-05",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0
+      },
+      {
+        "month": "2017-06",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.02
+      },
+      {
+        "month": "2017-07",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.22
+      },
+      {
+        "month": "2017-08",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.24
+      },
+      {
+        "month": "2017-09",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2017-10",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2017-11",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.2
+      },
+      {
+        "month": "2017-12",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.2
+      },
+      {
+        "month": "2018-01",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-02",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-03",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-04",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-05",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-06",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-07",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-08",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-09",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-10",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-11",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2018-12",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2019-01",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2019-02",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.24
+      },
+      {
+        "month": "2019-03",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.32
+      },
+      {
+        "month": "2019-04",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.24
+      },
+      {
+        "month": "2019-05",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-06",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-07",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-08",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-09",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-10",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-11",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2019-12",
+        "baseKey": "rg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-01",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-02",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-03",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-04",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-05",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-06",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-07",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-08",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-09",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2020-10",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.5
+      },
+      {
+        "month": "2020-11",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.5
+      },
+      {
+        "month": "2020-12",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.5
+      },
+      {
+        "month": "2021-01",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.48
+      },
+      {
+        "month": "2021-02",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.36
+      },
+      {
+        "month": "2021-03",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.3
+      },
+      {
+        "month": "2021-04",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-05",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-06",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-07",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-08",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-09",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-10",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-11",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2021-12",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2022-01",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2022-02",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2022-03",
+        "baseKey": "rg_ri",
+        "nearKey": null,
+        "lambda": 0
+      },
+      {
+        "month": "2022-04",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.26
+      },
+      {
+        "month": "2022-05",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.26
+      },
+      {
+        "month": "2022-06",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.34
+      },
+      {
+        "month": "2022-07",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.36
+      },
+      {
+        "month": "2022-08",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0
+      },
+      {
+        "month": "2022-09",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_ri",
+        "lambda": 0.3
+      },
+      {
+        "month": "2022-10",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.48
+      },
+      {
+        "month": "2022-11",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.5
+      },
+      {
+        "month": "2022-12",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.5
+      },
+      {
+        "month": "2023-01",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.5
+      },
+      {
+        "month": "2023-02",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.3
+      },
+      {
+        "month": "2023-03",
+        "baseKey": "fg_ri",
+        "nearKey": "rg_fi",
+        "lambda": 0.16
+      },
+      {
+        "month": "2023-04",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2023-05",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2023-06",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2023-07",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.32
+      },
+      {
+        "month": "2023-08",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.2
+      },
+      {
+        "month": "2023-09",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.16
+      },
+      {
+        "month": "2023-10",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2023-11",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2023-12",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-01",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.12
+      },
+      {
+        "month": "2024-02",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-03",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-04",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-05",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-06",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-07",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-08",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-09",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-10",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-11",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2024-12",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-01",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-02",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-03",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-04",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.36
+      },
+      {
+        "month": "2025-05",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-06",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.36
+      },
+      {
+        "month": "2025-07",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-08",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-09",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-10",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2025-11",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.08
+      },
+      {
+        "month": "2025-12",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.08
+      },
+      {
+        "month": "2026-01",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.02
+      },
+      {
+        "month": "2026-02",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2026-03",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2026-04",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2026-05",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2026-06",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0
+      },
+      {
+        "month": "2026-07",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_fi",
+        "lambda": 0.32
+      },
+      {
+        "month": "2026-08",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.34
+      },
+      {
+        "month": "2026-09",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0
+      },
+      {
+        "month": "2026-10",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.3
+      },
+      {
+        "month": "2026-11",
+        "baseKey": "fg_fi",
+        "nearKey": "rg_ri",
+        "lambda": 0.44
+      }
+    ],
+    "tiltKeyNeverSeen": {
+      "nearKey": [
+        "fg_ri",
+        "fg_fi"
+      ],
+      "baseKey": [],
+      "note": "near-term-only-never-falling-growth check: nearKey is the near-term composite's own confirmed override (what the signal-level diagnosis was about); baseKey is the SEPARATE structural classifier (real GDP/CPI crossover), which is not expected to share the same bias and is reported here only for contrast."
+    },
+    "refLanes": {
+      "note": "Cited directly from already-deployed tools (kiss-portfolio-backtest, run-backtest), NOT recomputed by this engine, NOT on the same window/RF as the lanes above -- context only, per spec's own 'as on /backtesting' framing.",
+      "kiss_overlayRebalancedMonthly": {
+        "cagrPct": 15.36,
+        "volPct": 12.2,
+        "maxDrawdownPct": -18.9,
+        "sharpe": 1.26,
+        "calmar": 0.81,
+        "finalMultiple": 3.32
+      },
+      "standardGB": {
+        "cagr": 0.0826,
+        "total_return": 5.9404,
+        "volatility": 0.0811,
+        "sharpe": 0.5376,
+        "sortino": 0.5039,
+        "max_dd": -0.1779,
+        "max_dd_months": 29,
+        "calmar": 0.4641,
+        "best_year": 0.2025,
+        "worst_year": -0.1335,
+        "annual_returns": [
+          {
+            "year": 2001,
+            "ret": 0.0138
+          },
+          {
+            "year": 2002,
+            "ret": 0.0791
+          },
+          {
+            "year": 2003,
+            "ret": 0.2025
+          },
+          {
+            "year": 2004,
+            "ret": 0.0744
+          },
+          {
+            "year": 2005,
+            "ret": 0.0804
+          },
+          {
+            "year": 2006,
+            "ret": 0.1244
+          },
+          {
+            "year": 2007,
+            "ret": 0.0958
+          },
+          {
+            "year": 2008,
+            "ret": -0.0417
+          },
+          {
+            "year": 2009,
+            "ret": 0.1077
+          },
+          {
+            "year": 2010,
+            "ret": 0.1654
+          },
+          {
+            "year": 2011,
+            "ret": 0.0887
+          },
+          {
+            "year": 2012,
+            "ret": 0.0879
+          },
+          {
+            "year": 2013,
+            "ret": 0.0626
+          },
+          {
+            "year": 2014,
+            "ret": 0.0913
+          },
+          {
+            "year": 2015,
+            "ret": -0.0372
+          },
+          {
+            "year": 2016,
+            "ret": 0.1081
+          },
+          {
+            "year": 2017,
+            "ret": 0.1096
+          },
+          {
+            "year": 2018,
+            "ret": -0.0404
+          },
+          {
+            "year": 2019,
+            "ret": 0.1803
+          },
+          {
+            "year": 2020,
+            "ret": 0.1394
+          },
+          {
+            "year": 2021,
+            "ret": 0.0935
+          },
+          {
+            "year": 2022,
+            "ret": -0.1335
+          },
+          {
+            "year": 2023,
+            "ret": 0.1207
+          },
+          {
+            "year": 2024,
+            "ret": 0.1073
+          },
+          {
+            "year": 2025,
+            "ret": 0.193
+          },
+          {
+            "year": 2026,
+            "ret": 0.0129
+          }
+        ]
+      },
+      "hedgedGB": {
+        "cagr": 0.0863,
+        "total_return": 6.5401,
+        "volatility": 0.0811,
+        "sharpe": 0.58,
+        "sortino": 0.5667,
+        "max_dd": -0.149,
+        "max_dd_months": 23,
+        "calmar": 0.5789,
+        "best_year": 0.2193,
+        "worst_year": -0.0943,
+        "annual_returns": [
+          {
+            "year": 2001,
+            "ret": 0.0121
+          },
+          {
+            "year": 2002,
+            "ret": 0.0763
+          },
+          {
+            "year": 2003,
+            "ret": 0.2193
+          },
+          {
+            "year": 2004,
+            "ret": 0.079
+          },
+          {
+            "year": 2005,
+            "ret": 0.0897
+          },
+          {
+            "year": 2006,
+            "ret": 0.1253
+          },
+          {
+            "year": 2007,
+            "ret": 0.106
+          },
+          {
+            "year": 2008,
+            "ret": -0.0506
+          },
+          {
+            "year": 2009,
+            "ret": 0.1142
+          },
+          {
+            "year": 2010,
+            "ret": 0.1721
+          },
+          {
+            "year": 2011,
+            "ret": 0.0799
+          },
+          {
+            "year": 2012,
+            "ret": 0.0829
+          },
+          {
+            "year": 2013,
+            "ret": 0.086
+          },
+          {
+            "year": 2014,
+            "ret": 0.0846
+          },
+          {
+            "year": 2015,
+            "ret": -0.0342
+          },
+          {
+            "year": 2016,
+            "ret": 0.0919
+          },
+          {
+            "year": 2017,
+            "ret": 0.1082
+          },
+          {
+            "year": 2018,
+            "ret": -0.049
+          },
+          {
+            "year": 2019,
+            "ret": 0.1779
+          },
+          {
+            "year": 2020,
+            "ret": 0.1295
+          },
+          {
+            "year": 2021,
+            "ret": 0.1076
+          },
+          {
+            "year": 2022,
+            "ret": -0.0943
+          },
+          {
+            "year": 2023,
+            "ret": 0.1083
+          },
+          {
+            "year": 2024,
+            "ret": 0.1174
+          },
+          {
+            "year": 2025,
+            "ret": 0.2018
+          },
+          {
+            "year": 2026,
+            "ret": 0.0289
+          }
+        ]
+      },
+      "oldMediumTermRegimeDrivenLane": {
+        "cagr": 0.0866,
+        "total_return": 6.2453,
+        "volatility": 0.1052,
+        "sharpe": 0.4727,
+        "sortino": 0.4196,
+        "max_dd": -0.36,
+        "max_dd_months": 39,
+        "calmar": 0.2406,
+        "best_year": 0.3195,
+        "worst_year": -0.2452,
+        "annual_returns": [
+          {
+            "year": 2003,
+            "ret": 0.3195
+          },
+          {
+            "year": 2004,
+            "ret": 0.1081
+          },
+          {
+            "year": 2005,
+            "ret": 0.1199
+          },
+          {
+            "year": 2006,
+            "ret": 0.1493
+          },
+          {
+            "year": 2007,
+            "ret": 0.1543
+          },
+          {
+            "year": 2008,
+            "ret": -0.2452
+          },
+          {
+            "year": 2009,
+            "ret": 0.1814
+          },
+          {
+            "year": 2010,
+            "ret": 0.1493
+          },
+          {
+            "year": 2011,
+            "ret": -0.0248
+          },
+          {
+            "year": 2012,
+            "ret": 0.108
+          },
+          {
+            "year": 2013,
+            "ret": 0.018
+          },
+          {
+            "year": 2014,
+            "ret": 0.0648
+          },
+          {
+            "year": 2015,
+            "ret": -0.0383
+          },
+          {
+            "year": 2016,
+            "ret": 0.0794
+          },
+          {
+            "year": 2017,
+            "ret": 0.1768
+          },
+          {
+            "year": 2018,
+            "ret": -0.0635
+          },
+          {
+            "year": 2019,
+            "ret": 0.2202
+          },
+          {
+            "year": 2020,
+            "ret": 0.171
+          },
+          {
+            "year": 2021,
+            "ret": 0.1081
+          },
+          {
+            "year": 2022,
+            "ret": -0.0697
+          },
+          {
+            "year": 2023,
+            "ret": 0.0809
+          },
+          {
+            "year": 2024,
+            "ret": 0.1122
+          },
+          {
+            "year": 2025,
+            "ret": 0.2193
+          },
+          {
+            "year": 2026,
+            "ret": 0.0661
+          }
+        ]
+      },
+      "oldMediumTermLaneNote": "This is /backtesting's EXISTING 'Regime-Driven' lane -- the one this whole spec exists to replace, already flagged validation-failure (see the medium-term diagnosis). Cited directly for a sense of scale against this round's L5/L6, not because it's trustworthy."
+    },
+    "window": {
+      "from": "2014-11",
+      "to": "2026-11",
+      "nMonths": 145
+    }
+  }
+}

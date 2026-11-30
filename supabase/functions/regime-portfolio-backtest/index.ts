@@ -611,11 +611,637 @@ async function runHistoricalReconstruction(supabase: ReturnType<typeof createCli
   };
 }
 
+// ════════════════════════════════════════════════════════════════════════
+// PHASE 3: Lanes and results (Scott, 2026-11-30). Report only, no writes.
+// ════════════════════════════════════════════════════════════════════════
+
+const P3_BUCKET_SYMBOL: Record<string, string> = { eq: "VTI", intl: "VXUS", em: "VWO", nb: "TLT", tip: "VTIP", com: "PDBC", gld: "GLD" };
+const P3_SYMBOLS = [...Object.values(P3_BUCKET_SYMBOL), "USFR"];
+// Same static target all-weather-alpha-backtest uses -- identical, by that
+// function's own header note, to the real "Dalio All Weather" portfolio's
+// construction (no separate build needed for L0).
+const P3_STATIC_TARGET: WeightSet = { eq: 0.20, intl: 0.08, em: 0.05, nb: 0.20, tip: 0.20, com: 0.12, gld: 0.12, cash: 0.03 };
+const P3_GROWTH_MIN_GAP = 0.80, P3_CPI_MIN_GAP = 1.00; // lib/simulatorKeys.js's own constants
+
+async function fetchDTB3(): Promise<{ dates: string[]; byDate: Map<string, number> }> {
+  const csv = await (await fetch("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTB3&cosd=2000-01-01&coed=" + new Date().toISOString().slice(0, 10))).text();
+  const byDate = new Map<string, number>();
+  for (const line of csv.trim().split("\n").slice(1)) {
+    const [date, val] = line.split(",");
+    const v = parseFloat(val);
+    if (!isNaN(v)) byDate.set(date, v / 100); // annualized decimal
+  }
+  return { dates: [...byDate.keys()].sort(), byDate };
+}
+function dtb3AsOf(dtb3: { dates: string[]; byDate: Map<string, number> }, date: string): number {
+  let best: string | null = null;
+  for (const d of dtb3.dates) { if (d <= date) best = d; else break; }
+  return best ? dtb3.byDate.get(best)! : 0.04;
+}
+
+// Mirrors app/macro/grid/page.jsx's regimeRecon Pass 1 exactly (same
+// GROWTH_MIN_GAP/CPI_MIN_GAP dead-band, same carry/leaning/crossover
+// classification, same regimeQuadrantKey mapping) -- duplicated, not
+// imported (that file is a React page, this is a Deno function), to
+// recover `structural_key_source` from macro_regime_history's own raw
+// gdp_yoy/gdp_3y_avg/cpi_yoy/cpi_3y_avg columns (that table has no source
+// column of its own).
+function p3StateOf(gap: number, minGap: number): "persistence" | "accelerating" | "decelerating" {
+  return Math.abs(gap) <= minGap ? "persistence" : gap > 0 ? "accelerating" : "decelerating";
+}
+function p3NearSideOf(gap: number): "accelerating" | "decelerating" { return gap > 0 ? "accelerating" : "decelerating"; }
+function p3QuadrantKey(g: string, i: string): string {
+  if (g === "accelerating" && i === "accelerating") return "rg_ri";
+  if (g === "accelerating" && i === "decelerating") return "rg_fi";
+  if (g === "decelerating" && i === "accelerating") return "fg_ri";
+  return "fg_fi";
+}
+type MacroHistRow = { period_date: string; gdp_yoy: number | null; cpi_yoy: number | null; gdp_3y_avg: number | null; cpi_3y_avg: number | null };
+function buildStructuralQuarterly(rows: MacroHistRow[]): { date: string; key: string | null; source: StructuralKeySource }[] {
+  const out: { date: string; key: string | null; source: StructuralKeySource }[] = [];
+  let lastConfirmed: string | null = null;
+  for (const r of rows) {
+    if (r.gdp_yoy == null || r.gdp_3y_avg == null || r.cpi_yoy == null || r.cpi_3y_avg == null) { out.push({ date: r.period_date, key: null, source: null }); continue; }
+    const gGap = r.gdp_yoy - r.gdp_3y_avg, iGap = r.cpi_yoy - r.cpi_3y_avg;
+    const gState = p3StateOf(gGap, P3_GROWTH_MIN_GAP), iState = p3StateOf(iGap, P3_CPI_MIN_GAP);
+    let key: string, source: StructuralKeySource;
+    if (gState !== "persistence" && iState !== "persistence") { key = p3QuadrantKey(gState, iState); lastConfirmed = key; source = "crossover"; }
+    else if (gState === "persistence" && iState === "persistence") { key = lastConfirmed ?? ""; source = "carry"; }
+    else {
+      const gLean = gState === "persistence" ? p3NearSideOf(gGap) : gState;
+      const iLean = iState === "persistence" ? p3NearSideOf(iGap) : iState;
+      key = p3QuadrantKey(gLean, iLean); source = "leaning";
+    }
+    out.push({ date: r.period_date, key: key || null, source });
+  }
+  return out;
+}
+function structuralToMonthly(quarterly: { date: string; key: string | null; source: StructuralKeySource }[]): Map<string, { key: string | null; source: StructuralKeySource }> {
+  const m = new Map<string, { key: string | null; source: StructuralKeySource }>();
+  for (const q of quarterly) {
+    const d = new Date(q.date + "T00:00:00Z");
+    for (let i = 0; i < 3; i++) {
+      const month = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + i, 1)).toISOString().slice(0, 7);
+      m.set(month, { key: q.key, source: q.source });
+    }
+  }
+  return m;
+}
+
+// JC-7: the live 21-day min-hold (canApplyKeyShift) is SUB-monthly -- at
+// this engine's monthly sampling resolution, a proposed key change is
+// always at least 21 days (0.7mo) old by the time the NEXT month's
+// checkpoint is reached, so a month-granularity min-hold check could never
+// actually block anything. Not implemented as a no-op blocker; logged here
+// instead of silently pretending it does something. capTurnover's 15pt/run
+// cap has the identical problem (15pt/day x ~21 trading days in a month is
+// nowhere near binding) -- also not applied to the blended target weights
+// at this resolution (transaction COSTS from any turnover are still
+// charged in the return engine below, just not throttled to a per-run cap).
+function buildRegimeBlendMonthly(
+  months: string[],
+  structuralByMonth: Map<string, { key: string | null; source: StructuralKeySource }>,
+  nearTermClock: { month: string; confirmedKey: string | null; smoothedConfidence: number | null }[],
+  lambdaMax: number,
+): { month: string; baseKey: string | null; source: StructuralKeySource; nearKey: string | null; lambda: number; weights: WeightSet }[] {
+  const nearByMonth = new Map(nearTermClock.map((r) => [r.month, r]));
+  const out: { month: string; baseKey: string | null; source: StructuralKeySource; nearKey: string | null; lambda: number; weights: WeightSet }[] = [];
+  let currentBaseKey: string | null = null;
+  for (const month of months) {
+    const struct = structuralByMonth.get(month) ?? { key: null, source: null };
+    const near = nearByMonth.get(month);
+    const nearActiveKey = near && near.confirmedKey ? near.confirmedKey : null;
+    currentBaseKey = resolveBaseKey(struct.key, struct.source, currentBaseKey) ?? currentBaseKey;
+    const nearKeyForThisRun = nearActiveKey && nearActiveKey !== currentBaseKey ? nearActiveKey : null;
+    const lambda = nearKeyForThisRun ? computeLambda(near?.smoothedConfidence ?? null, lambdaMax) : 0;
+    const wStruct = currentBaseKey ? (getLegacyWeightSet(currentBaseKey) ?? P3_STATIC_TARGET) : P3_STATIC_TARGET;
+    const weights = resolveLegacyWeightsFor(currentBaseKey, nearKeyForThisRun, lambda, wStruct);
+    out.push({ month, baseKey: currentBaseKey, source: struct.source, nearKey: nearKeyForThisRun, lambda, weights });
+  }
+  return out;
+}
+
+// Structural-only lane (L2/L3): same carry logic, no near-term blend ever.
+function buildStructuralOnlyMonthly(months: string[], structuralByMonth: Map<string, { key: string | null; source: StructuralKeySource }>) {
+  const out: { month: string; baseKey: string | null; weights: WeightSet }[] = [];
+  let currentBaseKey: string | null = null;
+  for (const month of months) {
+    const struct = structuralByMonth.get(month) ?? { key: null, source: null };
+    currentBaseKey = resolveBaseKey(struct.key, struct.source, currentBaseKey) ?? currentBaseKey;
+    const weights = currentBaseKey ? (getLegacyWeightSet(currentBaseKey) ?? P3_STATIC_TARGET) : P3_STATIC_TARGET;
+    out.push({ month, baseKey: currentBaseKey, weights });
+  }
+  return out;
+}
+
+type AlignedDay = { date: string; closes: Record<string, number> };
+async function p3BuildAligned(supabase: ReturnType<typeof createClient>, symbols: string[]): Promise<AlignedDay[]> {
+  const priceRows = await Promise.all(symbols.map((s) => fetchPrices(supabase, s)));
+  const byDate: Record<string, Map<string, number>> = {};
+  symbols.forEach((s, i) => { byDate[s] = new Map(priceRows[i].map((r) => [r.date, r.close])); });
+  const pdbcRows = priceRows[symbols.indexOf("PDBC")];
+  const startDate = pdbcRows[0]?.date; // native-window binding constraint, D-3
+  const vtiRows = priceRows[symbols.indexOf("VTI")];
+  const last: Record<string, number | null> = Object.fromEntries(symbols.map((s) => [s, null]));
+  const aligned: AlignedDay[] = [];
+  for (const v of vtiRows) {
+    if (!startDate || v.date < startDate) continue;
+    const closes: Record<string, number> = {};
+    let ok = true;
+    for (const s of symbols) {
+      const c = byDate[s].get(v.date) ?? last[s];
+      if (c == null) { ok = false; break; }
+      last[s] = c; closes[s] = c;
+    }
+    if (!ok) continue;
+    aligned.push({ date: v.date, closes });
+  }
+  return aligned;
+}
+
+type ReducedMap = Record<string, boolean[]>; // symbol -> per-trading-day reduced state, aligned to `aligned`
+function p3BuildReduced(aligned: AlignedDay[]): ReducedMap {
+  const n = aligned.length;
+  const dailyRet: Record<string, number[]> = {};
+  for (const s of Object.values(P3_BUCKET_SYMBOL)) {
+    const arr: number[] = [NaN];
+    for (let i = 1; i < n; i++) arr.push(aligned[i].closes[s] / aligned[i - 1].closes[s] - 1);
+    dailyRet[s] = arr;
+  }
+  return {
+    VTI: trendRuleStates(aligned.map((r) => r.closes.VTI), 252),
+    VXUS: trendRuleStates(aligned.map((r) => r.closes.VXUS), 100),
+    VWO: trendRuleStates(aligned.map((r) => r.closes.VWO), 100),
+    PDBC: trendRuleStates(aligned.map((r) => r.closes.PDBC), 50),
+    GLD: volRuleStates(dailyRet.GLD, 90, 2.0, 1.1, 250), // Item 3 fix: now genuinely fires
+    TLT: volRuleStates(dailyRet.TLT, 90, 1.25, 1.1, 250),
+    VTIP: volRuleStates(dailyRet.VTIP, 60, 2.0, 1.1, 250),
+  };
+}
+
+// `weightFn` MUST return fractional bucket weights summing to ~1.0 (eq/intl/
+// em/nb/tip/com/gld/cash) -- callers normalize LEGACY_WEIGHTS' 0-100 scale
+// down to fractions themselves, so this engine never has to guess units.
+type MonthlyWeightFn = (monthIdx: number, month: string) => WeightSet;
+const P3_EQUITY_BUCKETS = new Set(["eq", "intl", "em"]);
+
+// Monthly rebalance return engine -- same mechanics as all-weather-alpha-
+// backtest's own runRebalanced (dividends reinvested via asset_price_history's
+// own close field, same "it's already total-return-adjusted" convention
+// every backtest tool in this repo already assumes). `useOverlay` applies
+// resize x market only -- NOT capex: no historical capex_overlay_symbol_
+// multipliers series exists to replay (confirmed, not assumed -- that table
+// only ever holds today's live snapshot). Tracks an explicit `value` scalar
+// (not bucket dollar amounts) so a cost drag at rebalance is a clean one-time
+// value haircut, not something smeared awkwardly across bucket weights.
+function p3RunLane(
+  aligned: AlignedDay[], reduced: ReducedMap, marketByDate: Map<string, number>,
+  weightFn: MonthlyWeightFn, useOverlay: boolean, costBps: number,
+): { date: string; ret: number; turnoverPts: number }[] {
+  const n = aligned.length;
+  const dailyRet: Record<string, number[]> = {};
+  for (const s of P3_SYMBOLS) {
+    const arr: number[] = [NaN];
+    for (let i = 1; i < n; i++) arr.push(aligned[i].closes[s] / aligned[i - 1].closes[s] - 1);
+    dailyRet[s] = arr;
+  }
+  const marketDatesSorted = [...marketByDate.keys()].sort();
+  function marketTierAsOf(date: string): number {
+    let best: string | null = null;
+    for (const d of marketDatesSorted) { if (d <= date) best = d; else break; }
+    return best != null ? marketByDate.get(best)! : 1;
+  }
+  function effectiveWeights(target: WeightSet, t: number): WeightSet {
+    if (!useOverlay) return target;
+    const eff: WeightSet = {};
+    const mTier = marketTierAsOf(aligned[t].date);
+    let freed = 0;
+    for (const [b, w0] of Object.entries(target)) {
+      if (b === "cash") continue;
+      const sym = P3_BUCKET_SYMBOL[b];
+      if (!sym) { eff[b] = w0; continue; } // alt_* buckets etc., always 0 here anyway
+      const resizeMult = reduced[sym]?.[t] ? 0 : 1;
+      const marketMult = P3_EQUITY_BUCKETS.has(b) ? mTier : 1;
+      const mult = resizeMult * marketMult;
+      eff[b] = w0 * mult;
+      freed += w0 * (1 - mult);
+    }
+    eff.cash = (target.cash ?? 0) + freed;
+    return eff;
+  }
+
+  const isFirstTradingDayOfMonth = (i: number) => i === 0 || aligned[i].date.slice(0, 7) !== aligned[i - 1].date.slice(0, 7);
+  let monthIdx = -1;
+  let w: Record<string, number> = {}; // fractional bucket weights, drift daily
+  let value = 1;
+  const out: { date: string; ret: number; turnoverPts: number }[] = [];
+  let prevEff: WeightSet | null = null;
+
+  for (let t = 0; t < n; t++) {
+    if (t > 0) {
+      const total = Object.values(w).reduce((a, b) => a + b, 0) || 1;
+      let portRet = 0;
+      for (const [b, bw] of Object.entries(w)) {
+        const sym = b === "cash" ? "USFR" : P3_BUCKET_SYMBOL[b];
+        if (!sym) continue;
+        portRet += (bw / total) * (dailyRet[sym][t] ?? 0);
+      }
+      value *= (1 + portRet);
+      out.push({ date: aligned[t].date, ret: portRet, turnoverPts: 0 });
+      for (const b of Object.keys(w)) {
+        const sym = b === "cash" ? "USFR" : P3_BUCKET_SYMBOL[b];
+        if (!sym) continue;
+        w[b] *= (1 + (dailyRet[sym][t] ?? 0));
+      }
+    }
+    if (isFirstTradingDayOfMonth(t)) {
+      monthIdx++;
+      const month = aligned[t].date.slice(0, 7);
+      const target = weightFn(monthIdx, month);
+      const eff = effectiveWeights(target, t);
+
+      let turnoverPts = 0;
+      if (prevEff) {
+        const keys = new Set([...Object.keys(prevEff), ...Object.keys(eff)]);
+        let diffSum = 0;
+        for (const k of keys) diffSum += Math.abs((eff[k] ?? 0) - (prevEff[k] ?? 0));
+        turnoverPts = (diffSum / 2) * 100;
+      }
+      prevEff = eff;
+
+      if (turnoverPts > 0 && out.length > 0) {
+        const costFrac = (turnoverPts / 100) * 2 * (costBps / 10000);
+        value *= (1 - costFrac);
+        out[out.length - 1].ret -= costFrac;
+        out[out.length - 1].turnoverPts = turnoverPts;
+      }
+
+      const newTotal = Object.values(w).reduce((a, b) => a + b, 0) || 1; // ~1 always (fractions drift together)
+      w = Object.fromEntries(Object.entries(eff).map(([b, frac]) => [b, frac * newTotal]));
+    }
+  }
+  return out;
+}
+
+function p3Stats(monthlyReturns: number[], rfMonthlySeries: number[]) {
+  const n = monthlyReturns.length;
+  let value = 1, peak = 1, maxDD = 0, ddStartIdx = -1, maxDDDurMonths = 0, curDDStart = -1;
+  const yearly: Record<string, number> = {};
+  for (let i = 0; i < n; i++) {
+    value *= (1 + monthlyReturns[i]);
+    if (value >= peak) { peak = value; if (curDDStart >= 0) { maxDDDurMonths = Math.max(maxDDDurMonths, i - curDDStart); curDDStart = -1; } }
+    else { if (curDDStart < 0) curDDStart = i; const dd = value / peak - 1; if (dd < maxDD) { maxDD = dd; ddStartIdx = curDDStart; } }
+  }
+  if (curDDStart >= 0) maxDDDurMonths = Math.max(maxDDDurMonths, n - curDDStart);
+  const years = n / 12;
+  const cagr = years > 0 ? Math.pow(value, 1 / years) - 1 : 0;
+  const mean = monthlyReturns.reduce((a, b) => a + b, 0) / n;
+  const vol = Math.sqrt(monthlyReturns.reduce((a, r) => a + (r - mean) ** 2, 0) / Math.max(n - 1, 1)) * Math.sqrt(12);
+  const excess = monthlyReturns.map((r, i) => r - (rfMonthlySeries[i] ?? 0));
+  const meanExcess = excess.reduce((a, b) => a + b, 0) / n;
+  const sharpe = vol > 0 ? (meanExcess * 12) / vol : NaN;
+  const downside = excess.filter((e) => e < 0);
+  const downDev = downside.length ? Math.sqrt(downside.reduce((a, e) => a + e * e, 0) / n) * Math.sqrt(12) : 0;
+  const sortino = downDev > 0 ? (meanExcess * 12) / downDev : NaN;
+  const calmar = maxDD !== 0 ? cagr / Math.abs(maxDD) : NaN;
+  return {
+    cagrPct: Math.round(cagr * 10000) / 100, volPct: Math.round(vol * 10000) / 100,
+    sharpe: Math.round(sharpe * 100) / 100, sortino: Math.round(sortino * 100) / 100,
+    maxDrawdownPct: Math.round(maxDD * 10000) / 100, maxDrawdownDurationMonths: maxDDDurMonths,
+    calmar: Math.round(calmar * 100) / 100, n,
+  };
+}
+function p3WorstYear(dates: string[], monthlyReturns: number[]): number {
+  const byYear: Record<string, number> = {};
+  for (let i = 0; i < dates.length; i++) {
+    const y = dates[i].slice(0, 4);
+    byYear[y] = (byYear[y] ?? 1) * (1 + monthlyReturns[i]);
+  }
+  const vals = Object.values(byYear).map((v) => (v - 1) * 100);
+  return vals.length ? Math.round(Math.min(...vals) * 100) / 100 : NaN;
+}
+function p3Slice(dates: string[], arr: number[], fromMonth: string | null, toMonth: string | null): number[] {
+  return arr.filter((_, i) => {
+    const m = dates[i].slice(0, 7);
+    return (fromMonth == null || m >= fromMonth) && (toMonth == null || m <= toMonth);
+  });
+}
+
+// Stationary block bootstrap, mean block 6 months, geometric block length.
+// Resamples the SAME index sequence for both lanes' paired monthly returns
+// (preserves the pairing/dependence structure), recomputes CAGR/Sharpe per
+// draw on each lane, takes the difference -- not a bootstrap of the raw
+// difference series alone, which would lose each lane's own vol structure.
+function p3Bootstrap(
+  retA: number[], retB: number[], rf: number[], draws: number, meanBlock: number,
+): { meanSharpeDiff: number; sharpeCi90: [number, number]; sharpeCi95: [number, number]; meanCagrDiff: number; cagrCi90: [number, number]; cagrCi95: [number, number] } {
+  const n = retA.length;
+  const pStay = 1 - 1 / meanBlock;
+  const sharpeDiffs: number[] = [], cagrDiffs: number[] = [];
+  let seed = 42;
+  function rand() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  for (let d = 0; d < draws; d++) {
+    const idx: number[] = [];
+    let cur = Math.floor(rand() * n);
+    while (idx.length < n) {
+      idx.push(cur);
+      cur = rand() < pStay ? (cur + 1) % n : Math.floor(rand() * n);
+    }
+    const a = idx.map((i) => retA[i]), b = idx.map((i) => retB[i]), r = idx.map((i) => rf[i]);
+    const sa = p3Stats(a, r), sb = p3Stats(b, r);
+    sharpeDiffs.push(sa.sharpe - sb.sharpe);
+    cagrDiffs.push(sa.cagrPct - sb.cagrPct);
+  }
+  sharpeDiffs.sort((x, y) => x - y); cagrDiffs.sort((x, y) => x - y);
+  const pct = (arr: number[], p: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.round(p * (arr.length - 1))))];
+  return {
+    meanSharpeDiff: Math.round((sharpeDiffs.reduce((a, b) => a + b, 0) / draws) * 1000) / 1000,
+    sharpeCi90: [Math.round(pct(sharpeDiffs, 0.05) * 1000) / 1000, Math.round(pct(sharpeDiffs, 0.95) * 1000) / 1000],
+    sharpeCi95: [Math.round(pct(sharpeDiffs, 0.025) * 1000) / 1000, Math.round(pct(sharpeDiffs, 0.975) * 1000) / 1000],
+    meanCagrDiff: Math.round((cagrDiffs.reduce((a, b) => a + b, 0) / draws) * 100) / 100,
+    cagrCi90: [Math.round(pct(cagrDiffs, 0.05) * 100) / 100, Math.round(pct(cagrDiffs, 0.95) * 100) / 100],
+    cagrCi95: [Math.round(pct(cagrDiffs, 0.025) * 100) / 100, Math.round(pct(cagrDiffs, 0.975) * 100) / 100],
+  };
+}
+
+// Revised (no-lag) near-term axes -- same shape as fetchNearTermAxes, but
+// reading phase0_nearTermInflationLongWindow.results (inflation) and
+// step3_nearTermGrowthLongWindow.noLagResults (growth), for the real-time-
+// vs-revised sensitivity variant. These are capped at the stale ~2026-06/07
+// bound (never extended the way step2b/step3b were, since Item 2a only
+// needed to fix the REAL-TIME reconstruction's reach) -- fine for this
+// variant check, which only needs a like-for-like comparison against the
+// SAME window the real-time primary run covers up to that point.
+async function fetchRevisedNearTermAxesJson(j: Record<string, unknown>): Promise<{ growth: AxisRow[]; inflation: AxisRow[] }> {
+  const mapRow = (r: { issueDate: string; score: number | null; confidence: number | null; detail?: SigDetail[] }): AxisRow =>
+    ({ issueDate: r.issueDate, score: r.score, confidence: r.confidence, detail: r.detail ?? [] });
+  const step3 = j?.step3_nearTermGrowthLongWindow as { noLagResults?: unknown[] } | undefined;
+  const phase0 = j?.phase0_nearTermInflationLongWindow as { results?: unknown[] } | undefined;
+  const growth = ((step3?.noLagResults ?? []) as Parameters<typeof mapRow>[0][]).map(mapRow);
+  const inflation = ((phase0?.results ?? []) as Parameters<typeof mapRow>[0][]).map(mapRow);
+  return { growth, inflation };
+}
+
+type LaneReturns = { date: string; ret: number; turnoverPts: number }[];
+function laneMetrics(lr: LaneReturns, dtb3: { dates: string[]; byDate: Map<string, number> }) {
+  // Monthly returns from the daily series: compound within each calendar
+  // month (dividends-reinvested daily compounding already baked into
+  // p3RunLane's own daily loop) -- metrics operate monthly per spec.
+  const monthlyDates: string[] = [];
+  const monthlyRet: number[] = [];
+  const monthlyTurnover: number[] = [];
+  let curMonth = "", acc = 1, accTurnover = 0;
+  for (const r of lr) {
+    const m = r.date.slice(0, 7);
+    if (m !== curMonth) {
+      if (curMonth) { monthlyDates.push(curMonth + "-01"); monthlyRet.push(acc - 1); monthlyTurnover.push(accTurnover); }
+      curMonth = m; acc = 1; accTurnover = 0;
+    }
+    acc *= (1 + r.ret);
+    accTurnover += r.turnoverPts;
+  }
+  if (curMonth) { monthlyDates.push(curMonth + "-01"); monthlyRet.push(acc - 1); monthlyTurnover.push(accTurnover); }
+  const rfMonthly = monthlyDates.map((d) => Math.pow(1 + dtb3AsOf(dtb3, d), 1 / 12) - 1);
+  const stats = p3Stats(monthlyRet, rfMonthly);
+  const worstYear = p3WorstYear(monthlyDates, monthlyRet);
+  const avgAnnualTurnover = Math.round((monthlyTurnover.reduce((a, b) => a + b, 0) / (monthlyTurnover.length / 12)) * 10) / 10;
+  return { monthlyDates, monthlyRet, rfMonthly, stats, worstYear, avgAnnualTurnover };
+}
+function subPeriod(m: ReturnType<typeof laneMetrics>, from: string | null, to: string | null) {
+  const ret = p3Slice(m.monthlyDates, m.monthlyRet, from, to);
+  const rf = p3Slice(m.monthlyDates, m.rfMonthly, from, to);
+  return ret.length >= 6 ? p3Stats(ret, rf) : { n: ret.length, note: "too few months in this sub-period" };
+}
+
+async function runPhase3(supabase: ReturnType<typeof createClient>, supabaseUrl: string, serviceKey: string) {
+  const [dtb3, nearTermJson] = await Promise.all([
+    fetchDTB3(),
+    fetch(REGIME_META_URL(supabaseUrl), { headers: { Authorization: `Bearer ${serviceKey}` } }).then((r) => r.json()),
+  ]);
+  const { growth: growthRT, inflation: inflationRT } = await fetchNearTermAxes(supabaseUrl, serviceKey);
+  const { growth: growthRevised, inflation: inflationRevised } = await fetchRevisedNearTermAxesJson(nearTermJson);
+  const monthlySeriesRT = buildMonthlySeries(growthRT, inflationRT);
+  const monthlySeriesRevised = buildMonthlySeries(growthRevised, inflationRevised);
+  const clockRT1 = buildNearTermClock(monthlySeriesRT, 1);
+  const clockRT2 = buildNearTermClock(monthlySeriesRT, 2);
+  const clockRevised1 = buildNearTermClock(monthlySeriesRevised, 1);
+
+  const { data: macroHistRows } = await supabase
+    .from("macro_regime_history").select("period_date, gdp_yoy, cpi_yoy, gdp_3y_avg, cpi_3y_avg, forward_key")
+    .order("period_date", { ascending: true });
+  const structQuarterly = buildStructuralQuarterly((macroHistRows ?? []) as MacroHistRow[]);
+  const structuralByMonth = structuralToMonthly(structQuarterly);
+  // L6 (medium-term forward_key continuity lane): forward-fill the same
+  // table's own forward_key column, no near-term blend, no overlay.
+  const forwardKeyByMonth = structuralToMonthly(
+    (macroHistRows ?? []).map((r: { period_date: string; forward_key: string | null }) => ({ date: r.period_date, key: r.forward_key, source: "crossover" as StructuralKeySource })),
+  );
+
+  const aligned = await p3BuildAligned(supabase, P3_SYMBOLS);
+  const reduced = p3BuildReduced(aligned);
+  let marketAllP3: { date: string; tier: string; exposure_multiplier: number }[] = [];
+  { let from = 0; const pageSize = 1000;
+    while (true) {
+      const { data } = await supabase.from("market_conditions_scores").select("date, tier, exposure_multiplier").order("date", { ascending: true }).range(from, from + pageSize - 1);
+      if (!data || data.length === 0) break;
+      marketAllP3 = marketAllP3.concat(data as { date: string; tier: string; exposure_multiplier: number }[]);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    } }
+  const marketByDate = new Map(marketAllP3.map((r) => [r.date, Number(r.exposure_multiplier)]));
+
+  const months = [...new Set(aligned.map((r) => r.date.slice(0, 7)))].sort();
+  const fullFrom = months[0], fullTo = months[months.length - 1];
+
+  const blendRT05 = buildRegimeBlendMonthly(months, structuralByMonth, clockRT1, 0.5);
+  const blendRT025 = buildRegimeBlendMonthly(months, structuralByMonth, clockRT1, 0.25);
+  const blendRT05hold2 = buildRegimeBlendMonthly(months, structuralByMonth, clockRT2, 0.5);
+  const blendRevised05 = buildRegimeBlendMonthly(months, structuralByMonth, clockRevised1, 0.5);
+  const structOnly = buildStructuralOnlyMonthly(months, structuralByMonth);
+  const l6Series = buildStructuralOnlyMonthly(months, forwardKeyByMonth);
+
+  const norm = (ws: WeightSet): WeightSet => { const o: WeightSet = {}; for (const [k, v] of Object.entries(ws)) o[k] = v / 100; return o; };
+  const byMonth = <T extends { month: string; weights: WeightSet }>(series: T[]) => new Map(series.map((r) => [r.month, r]));
+
+  function laneFn(series: Map<string, { weights: WeightSet }>): MonthlyWeightFn {
+    return (_idx, month) => norm(series.get(month)?.weights ?? P3_STATIC_TARGET);
+  }
+  const fnL0: MonthlyWeightFn = () => P3_STATIC_TARGET;
+  const fnStruct = laneFn(byMonth(structOnly));
+  const fnBlendRT05 = laneFn(byMonth(blendRT05));
+  const fnBlendRT025 = laneFn(byMonth(blendRT025));
+  const fnBlendRT05hold2 = laneFn(byMonth(blendRT05hold2));
+  const fnBlendRevised05 = laneFn(byMonth(blendRevised05));
+  const fnL6 = laneFn(byMonth(l6Series));
+
+  // Primary config: real-time signals, 5bp costs, 1-month hold.
+  const L0 = p3RunLane(aligned, reduced, marketByDate, fnL0, false, 5);
+  const L1 = p3RunLane(aligned, reduced, marketByDate, fnL0, true, 5);
+  const L2 = p3RunLane(aligned, reduced, marketByDate, fnStruct, false, 5);
+  const L3 = p3RunLane(aligned, reduced, marketByDate, fnStruct, true, 5);
+  const L4 = p3RunLane(aligned, reduced, marketByDate, fnBlendRT05, false, 5);
+  const L5 = p3RunLane(aligned, reduced, marketByDate, fnBlendRT05, true, 5); // = L5' (no historical capex series to distinguish them, see note)
+  const L5a = p3RunLane(aligned, reduced, marketByDate, fnBlendRT025, true, 5);
+  const L6 = p3RunLane(aligned, reduced, marketByDate, fnL6, false, 5);
+
+  const mL0 = laneMetrics(L0, dtb3), mL1 = laneMetrics(L1, dtb3), mL2 = laneMetrics(L2, dtb3), mL3 = laneMetrics(L3, dtb3);
+  const mL4 = laneMetrics(L4, dtb3), mL5 = laneMetrics(L5, dtb3), mL5a = laneMetrics(L5a, dtb3), mL6 = laneMetrics(L6, dtb3);
+
+  const SUBPERIODS: [string, string | null, string | null][] = [
+    ["full", fullFrom, fullTo], ["2010s", fullFrom, "2019-12"], ["2020+", "2020-01", fullTo], ["2022", "2022-01", "2022-12"],
+  ];
+  function laneReport(name: string, m: ReturnType<typeof laneMetrics>, structuralKeyUsed: boolean) {
+    return {
+      lane: name,
+      structuralKeyLabel: structuralKeyUsed ? "structural key: revised-data proxy (real-time rebuild not yet built)" : undefined,
+      primary: m.stats,
+      worstYearPct: m.worstYear,
+      avgAnnualTurnoverPts: m.avgAnnualTurnover,
+      subPeriods: Object.fromEntries(SUBPERIODS.map(([label, f, t]) => [label, subPeriod(m, f, t)])),
+    };
+  }
+  const laneResults = {
+    L0: laneReport("L0 Static All Weather (no overlay)", mL0, false),
+    L1: laneReport("L1 Static + live overlays", mL1, false),
+    L2: laneReport("L2 Structural only (lambda=0), no overlay", mL2, true),
+    L3: laneReport("L3 Structural only + live overlays", mL3, true),
+    L4: laneReport("L4 Structural + near-term blend, no overlay", mL4, true),
+    L5: laneReport("L5 = L5' Structural + near-term blend + live overlays (capex excluded -- no historical series to replay, see note)", mL5, true),
+    L5a: laneReport("L5a = L5 with lambda cap 0.25", mL5a, true),
+    L6: laneReport("L6 Medium-term forward_key continuity (no blend, no overlay)", mL6, true),
+  };
+  const l5bNote = "L5b (capex intentionally ON) CANNOT be historically replayed -- confirmed, not assumed: capex_overlay_symbol_multipliers only ever holds today's live snapshot (no historical table exists). The only capex-on-vs-off comparison that exists is Phase 1's live snapshot (today, 2026-11-29/30), already reported there -- not a historical lane with its own CAGR/Sharpe here.";
+  const l5PrimeNote = "L5 and L5' (capex shadow-respected) are IDENTICAL in every historical lane above, by construction -- the same reason L5b can't be built: there's no historical capex multiplier series to apply OR shadow in the first place. The L5/L5' distinction only has real content in Phase 1's live, today-only snapshot.";
+
+  // Cost sensitivity (0bp / 15bp) on the near-term-tilt-relevant lanes.
+  const costSensitivity: Record<string, unknown> = {};
+  for (const [label, fn, overlay] of [["L2", fnStruct, false], ["L3", fnStruct, true], ["L4", fnBlendRT05, false], ["L5", fnBlendRT05, true]] as [string, MonthlyWeightFn, boolean][]) {
+    const r0 = laneMetrics(p3RunLane(aligned, reduced, marketByDate, fn, overlay, 0), dtb3).stats;
+    const r15 = laneMetrics(p3RunLane(aligned, reduced, marketByDate, fn, overlay, 15), dtb3).stats;
+    costSensitivity[label] = { cost0bp: r0, cost5bp: (laneResults as Record<string, { primary: unknown }>)[label].primary, cost15bp: r15 };
+  }
+
+  // Hold (2-month) and signal-revision sensitivity, headline pairs only.
+  const L4hold2 = laneMetrics(p3RunLane(aligned, reduced, marketByDate, fnBlendRT05hold2, false, 5), dtb3).stats;
+  const L5hold2 = laneMetrics(p3RunLane(aligned, reduced, marketByDate, fnBlendRT05hold2, true, 5), dtb3).stats;
+  const L4revised = laneMetrics(p3RunLane(aligned, reduced, marketByDate, fnBlendRevised05, false, 5), dtb3).stats;
+  const L5revised = laneMetrics(p3RunLane(aligned, reduced, marketByDate, fnBlendRevised05, true, 5), dtb3).stats;
+  const variantSensitivity = {
+    note: "Applied to the headline near-term-tilt lanes only (L4, L5), not every lane under every combination -- a full lane x variant matrix would be combinatorially enormous for marginal value; the headline Sharpe/CAGR shift under each variant is what actually matters for the pre-registered verdict's robustness.",
+    confirmationHold2Month: { L4: L4hold2, L5: L5hold2 },
+    revisedNoLagSignal: { L4: L4revised, L5: L5revised, caveat: "Revised axes are capped at nearterm-signal-backtest's own stale ~2026-06/07 bound (not extended by Item 2a, which only fixed the real-time reconstruction) -- this comparison covers a slightly shorter tail than the real-time primary run, immaterial given monthly granularity over a 12-year window." },
+  };
+
+  // Bootstrap: paired monthly return differences, stationary block
+  // bootstrap, mean block 6 months, 10,000 draws, on the primary
+  // (real-time, 5bp, 1-month hold) monthly series.
+  function alignMonthly(a: ReturnType<typeof laneMetrics>, b: ReturnType<typeof laneMetrics>) {
+    const n = Math.min(a.monthlyRet.length, b.monthlyRet.length);
+    return { a: a.monthlyRet.slice(0, n), b: b.monthlyRet.slice(0, n), rf: a.rfMonthly.slice(0, n) };
+  }
+  const DRAWS = 10000, MEAN_BLOCK = 6;
+  const pairs: [string, ReturnType<typeof laneMetrics>, ReturnType<typeof laneMetrics>][] = [
+    ["L5-L3 (near-term tilt, as actually run)", mL5, mL3],
+    ["L4-L2 (near-term tilt, no overlays)", mL4, mL2],
+    ["L2-L0 (regime switching)", mL2, mL0],
+    ["L1-L0 (overlays on static)", mL1, mL0],
+    ["L3-L2 (overlays on structural)", mL3, mL2],
+    ["L5-L4 (overlays on top of the blend)", mL5, mL4],
+    ["L5-L0 (whole live stack)", mL5, mL0],
+  ];
+  const bootstrap: Record<string, unknown> = {};
+  for (const [label, a, b] of pairs) {
+    const { a: ra, b: rb, rf } = alignMonthly(a, b);
+    bootstrap[label] = p3Bootstrap(ra, rb, rf, DRAWS, MEAN_BLOCK);
+  }
+  bootstrap._note = "L5'-L3/L4-L2 pairings are identical to L5-L3/L4-L2 above, since L5=L5' historically (no capex history to distinguish them) -- not computed twice.";
+
+  // Verdicts, near-term tilt first, per spec Sec5 (updated for L5').
+  function sharpeDiff(a: { sharpe: number }, b: { sharpe: number }) { return Math.round((a.sharpe - b.sharpe) * 100) / 100; }
+  const d_L5_L3 = sharpeDiff(mL5.stats, mL3.stats), d_L4_L2 = sharpeDiff(mL4.stats, mL2.stats);
+  const d_L2_L0 = sharpeDiff(mL2.stats, mL0.stats), d_L3_L2 = sharpeDiff(mL3.stats, mL2.stats), d_L1_L0 = sharpeDiff(mL1.stats, mL0.stats);
+  const ciExcludesZero = (ci: [number, number]) => ci[0] > 0 || ci[1] < 0;
+  const bsL5L3 = bootstrap["L5-L3 (near-term tilt, as actually run)"] as ReturnType<typeof p3Bootstrap>;
+  const bsL4L2 = bootstrap["L4-L2 (near-term tilt, no overlays)"] as ReturnType<typeof p3Bootstrap>;
+  const bsL2L0 = bootstrap["L2-L0 (regime switching)"] as ReturnType<typeof p3Bootstrap>;
+  const bsL3L2 = bootstrap["L3-L2 (overlays on structural)"] as ReturnType<typeof p3Bootstrap>;
+  const bsL1L0 = bootstrap["L1-L0 (overlays on static)"] as ReturnType<typeof p3Bootstrap>;
+  const subPeriodSharpes = SUBPERIODS.map(([label]) => {
+    const l5sp = mL5.monthlyRet.length ? subPeriod(mL5, SUBPERIODS.find((s) => s[0] === label)![1], SUBPERIODS.find((s) => s[0] === label)![2]) : null;
+    const l3sp = subPeriod(mL3, SUBPERIODS.find((s) => s[0] === label)![1], SUBPERIODS.find((s) => s[0] === label)![2]);
+    const sh = (l5sp as { sharpe?: number })?.sharpe, sh3 = (l3sp as { sharpe?: number })?.sharpe;
+    return { label, diff: sh != null && sh3 != null ? Math.round((sh - sh3) * 100) / 100 : null };
+  });
+  const worstSubPeriodDiff = Math.min(...subPeriodSharpes.map((s) => s.diff ?? 0));
+
+  let nearTermVerdict: string;
+  if (d_L5_L3 > 0 && d_L4_L2 > 0 && (ciExcludesZero(bsL5L3.sharpeCi90) || ciExcludesZero(bsL4L2.sharpeCi90)) && worstSubPeriodDiff >= -0.15) {
+    nearTermVerdict = "Near-term tilt adds value -- criteria met.";
+  } else if (d_L5_L3 < 0 && ciExcludesZero(bsL5L3.sharpeCi90)) {
+    nearTermVerdict = "Near-term tilt hurts -- criteria met.";
+  } else {
+    nearTermVerdict = "Not distinguishable from zero over this window.";
+  }
+  const regimeSwitchingVerdict = d_L2_L0 > 0 && ciExcludesZero(bsL2L0.sharpeCi90) ? "Regime switching adds value -- criteria met." : "Not distinguishable from zero over this window.";
+  const overlaysVerdict = (d_L3_L2 > 0 && ciExcludesZero(bsL3L2.sharpeCi90)) || (d_L1_L0 > 0 && ciExcludesZero(bsL1L0.sharpeCi90))
+    || (mL3.stats.maxDrawdownPct - mL2.stats.maxDrawdownPct >= 3 && d_L3_L2 >= -0.05)
+    ? "Overlays add value -- criteria met." : "Not distinguishable from zero over this window.";
+
+  const verdicts = {
+    order: "Near-term tilt FIRST, per Scott's explicit instruction -- this is the lambda question the whole investigation arc has been building toward.",
+    nearTermTilt: { verdict: nearTermVerdict, sharpeDiff_L5_L3: d_L5_L3, sharpeDiff_L4_L2: d_L4_L2, bootstrap90CI_L5_L3: bsL5L3.sharpeCi90, bootstrap90CI_L4_L2: bsL4L2.sharpeCi90, worstSubPeriodDiff, subPeriodSharpes },
+    regimeSwitching: { verdict: regimeSwitchingVerdict, sharpeDiff_L2_L0: d_L2_L0, bootstrap90CI: bsL2L0.sharpeCi90 },
+    overlays: { verdict: overlaysVerdict, sharpeDiff_L3_L2: d_L3_L2, sharpeDiff_L1_L0: d_L1_L0, maxDDImprovementPts: Math.round((mL3.stats.maxDrawdownPct - mL2.stats.maxDrawdownPct) * 100) / 100 },
+  };
+
+  // L4/L5 tilt-direction-over-time diagnostic.
+  const tiltDirectionOverTime = blendRT05.map((r) => ({ month: r.month, baseKey: r.baseKey, nearKey: r.nearKey, lambda: r.lambda }));
+  // Isolated to nearKey specifically, not baseKey-or-nearKey combined --
+  // the diagnostic point is the NEAR-TERM composite's own never-falling-
+  // growth bias (structural, a different classifier using real GDP
+  // crossover data, does read fg_* sometimes -- conflating the two would
+  // have hidden the exact finding this table exists to surface).
+  const nearKeysSeen = new Set(tiltDirectionOverTime.map((r) => r.nearKey).filter((k): k is string => k != null));
+  const baseKeysSeen = new Set(tiltDirectionOverTime.map((r) => r.baseKey).filter((k): k is string => k != null));
+  const tiltKeyNeverSeen = {
+    nearKey: ["fg_ri", "fg_fi"].filter((k) => !nearKeysSeen.has(k)),
+    baseKey: ["fg_ri", "fg_fi"].filter((k) => !baseKeysSeen.has(k)),
+    note: "near-term-only-never-falling-growth check: nearKey is the near-term composite's own confirmed override (what the signal-level diagnosis was about); baseKey is the SEPARATE structural classifier (real GDP/CPI crossover), which is not expected to share the same bias and is reported here only for contrast.",
+  };
+
+  // Ref lanes: cited directly from already-deployed tools, not recomputed.
+  const [kissRes, runBacktestRes] = await Promise.all([
+    fetch(`${supabaseUrl}/functions/v1/kiss-portfolio-backtest`, { headers: { Authorization: `Bearer ${serviceKey}` } }).then((r) => r.json()).catch(() => null),
+    fetch(`${supabaseUrl}/functions/v1/run-backtest`, { headers: { Authorization: `Bearer ${serviceKey}` } }).then((r) => r.json()).catch(() => null),
+  ]);
+  const rbPortfolios = (runBacktestRes?.portfolios ?? []) as { key: string; metrics?: Record<string, unknown> }[];
+  const findRb = (key: string) => rbPortfolios.find((p) => p.key === key)?.metrics ?? null;
+  const refLanes = {
+    note: "Cited directly from already-deployed tools (kiss-portfolio-backtest, run-backtest), NOT recomputed by this engine, NOT on the same window/RF as the lanes above -- context only, per spec's own 'as on /backtesting' framing.",
+    kiss_overlayRebalancedMonthly: kissRes?.variants?.overlayRebalancedMonthly ?? null,
+    standardGB: findRb("standard_gb"),
+    hedgedGB: findRb("hedged_gb"),
+    oldMediumTermRegimeDrivenLane: findRb("regime_driven"),
+    oldMediumTermLaneNote: "This is /backtesting's EXISTING 'Regime-Driven' lane -- the one this whole spec exists to replace, already flagged validation-failure (see the medium-term diagnosis). Cited directly for a sense of scale against this round's L5/L6, not because it's trustworthy.",
+  };
+
+  return { laneResults, l5bNote, l5PrimeNote, costSensitivity, variantSensitivity, bootstrap, verdicts, tiltDirectionOverTime, tiltKeyNeverSeen, refLanes, window: { from: fullFrom, to: fullTo, nMonths: months.length } };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const todayStr = new Date().toISOString().slice(0, 10);
+    // ?phase=1 | 2 | 3 | 12 (default, Phase 1+2 as before) -- Phase 3 is its
+    // own heavy, multi-lane + 10,000-draw-bootstrap computation; splitting it
+    // out avoids a combined timeout and lets it be invoked/iterated on
+    // independently of Phase 1/2.
+    const phaseParam = new URL(req.url).searchParams.get("phase") ?? "12";
+    if (phaseParam === "3") {
+      const phase3 = await runPhase3(supabase, Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      return new Response(JSON.stringify({ note: "Phase 3 only (?phase=3).", asOf: todayStr, phase3 }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
+    }
 
     // ── 1. Regime layer: reproduce today's live inputs, exactly as ──────────
     // update-regime-portfolio-targets/index.ts reads them (same tables, same
