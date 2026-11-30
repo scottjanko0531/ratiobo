@@ -217,6 +217,40 @@ describe("computeBondLensSectorTargets", () => {
     const r = computeBondLensSectorTargets(equityOnly, {}, signal, {});
     expect(r.sectorTargets).toEqual({});
   });
+
+  // Bug fix (Scott, 2026-11-30): Dalio All Weather's real shape, after D-4 --
+  // a sole nb-bucket holding (TLT) sitting at $0, with a valid in-scope
+  // bond_instrument_meta row (so it's NOT "nothing in scope", unlike the
+  // test above -- bucketTotal is $0, not inScope.length === 0). Before the
+  // fix, this wrote an explicit `sectorTargets.TLT = 0`, which
+  // computeAllocationDeltas (lib/simulatorKeys.js) then read as "TLT gets
+  // 0% of its own bucket" -- a real override, not "no tilt computed" --
+  // zeroing out Portfolio Actions' target for the bucket's only holding
+  // while Market Conditions Overlay (no sectorTargets at all) correctly
+  // showed the full bucket target. The fix must omit the key entirely.
+  it("omits a symbol from sectorTargets entirely when its bucket total is $0, rather than writing an explicit 0", () => {
+    // Dalio's real shape: real $ sits in cash (USFR), TLT is the sole nb
+    // holding and happens to be at $0 -- the portfolio itself isn't empty,
+    // just this one bucket.
+    const portfolioHoldings = [
+      { id: "h10", symbol: "TLT", simulator_key: "nb", current_value: 0 },
+      { id: "h11", symbol: "USFR", simulator_key: "cash", current_value: 890000 },
+    ];
+    const meta = { h10: metaFor({ bond_type: "treasury_nominal", effective_duration: 14.63 }) };
+    const signal = { duration_stance: "Extend", duration_multiplier: 1.3 };
+    const r = computeBondLensSectorTargets(portfolioHoldings, meta, signal, { include_credit: false });
+    expect(r.sectorTargets.TLT).toBeUndefined();
+    expect("TLT" in r.sectorTargets).toBe(false);
+
+    // The actual end-to-end consequence: feeding this (buggy-before, fixed-
+    // now) sectorTargets map into computeAllocationDeltas must fall through
+    // to pro-rata (TLT is the sole nb holding, so it gets the FULL nb
+    // target), matching what Market Conditions Overlay already showed.
+    const targets = { nb: 20, cash: 80 };
+    const { actionRows } = computeAllocationDeltas(portfolioHoldings, targets, { sectorTargets: r.sectorTargets, includeZeroValueHoldings: true });
+    const tltRow = actionRows.find((row) => row.symbol === "TLT");
+    expect(tltRow?.newPct).toBeCloseTo(20, 6);
+  });
 });
 
 // §6's Phase D acceptance test, made real and automated: a portfolio with
