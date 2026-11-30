@@ -115,7 +115,7 @@ export default function HoldingDetailDrawer({
         .or(`holding_id.eq.${h.id},cash_holding_id.eq.${h.id}`)
         .order("txn_date", { ascending: false }),
       supabase.from("holdings_valued")
-        .select("id, symbol, name, asset_type, account_id, quantity, price_override, cost_basis, current_value, net_gain, net_gain_pct, market_price, simulator_key, interest_rate, maturity_date")
+        .select("id, symbol, name, asset_type, account_id, quantity, price_override, cost_basis, current_value, net_gain, net_gain_pct, market_price, simulator_key, interest_rate, maturity_date, total_buy_cost")
         .eq("id", h.id)
         .single(),
       supabase.from("portfolio_snapshots")
@@ -311,8 +311,10 @@ export default function HoldingDetailDrawer({
     ? transactions.filter((t) => t.txn_type === "buy" && t.holding_id === vh?.id)
         .reduce((s, t) => s + Number(t.amount ?? 0), 0)
     : 0;
-  const costBasisNum    = Number(vh?.cost_basis ?? 0);
-  const origCostBasis   = costBasisNum - reinvestedDivs;
+  // Lifetime capital deployed, not the current-lot-only `cost_basis` --
+  // net_gain above already folds in realized gains from any
+  // fully-closed-and-reopened lots, so the % denominator has to match.
+  const origCostBasis   = Number(vh?.total_buy_cost ?? 0);
   const totalGain       = isLoan ? incomeTotal : Number(vh?.net_gain ?? 0) + reinvestedDivs + incomeTotal;
   const totalReturnPct  = isLoan
     ? (totalBuy > 0 ? totalGain / totalBuy * 100 : null)
