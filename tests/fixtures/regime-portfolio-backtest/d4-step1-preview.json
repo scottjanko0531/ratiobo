@@ -1,0 +1,209 @@
+{
+  "note": "D-4 STEP 1 PREVIEW (?phase=d4preview) -- report only, no writes.",
+  "asOf": "2026-11-30",
+  "d4preview": {
+    "note": "D-4 STEP 1 PREVIEW ONLY -- no writes, no trades, nothing applied. Awaiting Scott's explicit OK before step 2 (actual config changes + shadow-lane setup).",
+    "newStaticTarget": {
+      "em": 5,
+      "eq": 20,
+      "nb": 20,
+      "com": 12,
+      "gld": 12,
+      "tip": 20,
+      "cash": 3,
+      "intl": 8
+    },
+    "bondLensCaveat": "Bond Lens (lib/bondLensPortfolio.js, v3/Phase E scope) only tilts duration WITHIN the nb/tip sleeve among existing in-scope bond holdings -- it never changes the nb or tip bucket's own top-level weight (the sleeve's combined weight is a fixed input to it). It has no effect on the bucket-level weights reported here, by design, not by omission.",
+    "portfolios": [
+      {
+        "portfolio": "All Weather Alpha",
+        "currentTargetAllocations": {
+          "em": 10,
+          "eq": 13,
+          "nb": 0,
+          "com": 25,
+          "gld": 20,
+          "tip": 18,
+          "cash": 6,
+          "intl": 8,
+          "alt_pp": 0,
+          "alt_re": 0,
+          "alt_loan": 0,
+          "alt_other": 0,
+          "alt_crypto": 0
+        },
+        "newStaticTarget": {
+          "em": 5,
+          "eq": 20,
+          "nb": 20,
+          "com": 12,
+          "gld": 12,
+          "tip": 20,
+          "cash": 3,
+          "intl": 8
+        },
+        "overlayInputsToday": {
+          "marketExposureMultiplier": 0.4,
+          "capexApplied": false,
+          "resizedSymbolsCount": 4
+        },
+        "overlayAdjustedNewStaticTarget": {
+          "em": 0,
+          "eq": 8,
+          "nb": 20,
+          "com": 0,
+          "gld": 0,
+          "tip": 20,
+          "cash": 52,
+          "intl": 0
+        },
+        "actualHoldingsTodayPct": {
+          "intl": 0,
+          "gld": 0,
+          "nb": 0,
+          "eq": 0,
+          "com": 0,
+          "em": 0,
+          "cash": 81.95,
+          "tip": 18.05
+        },
+        "gapNewTargetVsActual": {
+          "em": 0,
+          "eq": 8,
+          "nb": 20,
+          "com": 0,
+          "gld": 0,
+          "tip": 1.95,
+          "cash": -29.95,
+          "intl": 0
+        }
+      },
+      {
+        "portfolio": "All Weather With Equity Tilting",
+        "currentTargetAllocations": {
+          "em": 10,
+          "eq": 13,
+          "nb": 0,
+          "com": 25,
+          "gld": 20,
+          "tip": 18,
+          "cash": 6,
+          "intl": 8,
+          "alt_pp": 0,
+          "alt_re": 0,
+          "alt_loan": 0,
+          "alt_other": 0,
+          "alt_crypto": 0
+        },
+        "newStaticTarget": {
+          "em": 5,
+          "eq": 20,
+          "nb": 20,
+          "com": 12,
+          "gld": 12,
+          "tip": 20,
+          "cash": 3,
+          "intl": 8
+        },
+        "overlayInputsToday": {
+          "marketExposureMultiplier": 0.4,
+          "capexApplied": false,
+          "resizedSymbolsCount": 4
+        },
+        "overlayAdjustedNewStaticTarget": {
+          "em": 0,
+          "eq": 8,
+          "nb": 20,
+          "com": 0,
+          "gld": 0,
+          "tip": 20,
+          "cash": 52,
+          "intl": 0
+        },
+        "actualHoldingsTodayPct": {
+          "cash": 74.56,
+          "tip": 20.19,
+          "nb": 0,
+          "eq": 5.25,
+          "intl": 0,
+          "gld": 0,
+          "com": 0,
+          "em": 0
+        },
+        "gapNewTargetVsActual": {
+          "em": 0,
+          "eq": 2.75,
+          "nb": 20,
+          "com": 0,
+          "gld": 0,
+          "tip": -0.19,
+          "cash": -22.56,
+          "intl": 0
+        }
+      },
+      {
+        "portfolio": "Dalio All Weather",
+        "currentTargetAllocations": {
+          "em": 10,
+          "eq": 13,
+          "nb": 0,
+          "com": 25,
+          "gld": 20,
+          "tip": 18,
+          "cash": 6,
+          "intl": 8,
+          "alt_pp": 0,
+          "alt_re": 0,
+          "alt_loan": 0,
+          "alt_other": 0,
+          "alt_crypto": 0
+        },
+        "newStaticTarget": {
+          "em": 5,
+          "eq": 20,
+          "nb": 20,
+          "com": 12,
+          "gld": 12,
+          "tip": 20,
+          "cash": 3,
+          "intl": 8
+        },
+        "overlayInputsToday": {
+          "marketExposureMultiplier": 0.4,
+          "capexApplied": false,
+          "resizedSymbolsCount": 4
+        },
+        "overlayAdjustedNewStaticTarget": {
+          "em": 0,
+          "eq": 8,
+          "nb": 20,
+          "com": 0,
+          "gld": 0,
+          "tip": 20,
+          "cash": 52,
+          "intl": 0
+        },
+        "actualHoldingsTodayPct": {
+          "gld": 0,
+          "com": 0,
+          "tip": 18.09,
+          "intl": 0,
+          "em": 0,
+          "nb": 0,
+          "cash": 81.91,
+          "eq": 0
+        },
+        "gapNewTargetVsActual": {
+          "em": 0,
+          "eq": 8,
+          "nb": 20,
+          "com": 0,
+          "gld": 0,
+          "tip": 1.91,
+          "cash": -29.91,
+          "intl": 0
+        }
+      }
+    ]
+  }
+}

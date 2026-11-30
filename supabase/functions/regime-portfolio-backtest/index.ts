@@ -1543,6 +1543,112 @@ async function runPhase3c(supabase: ReturnType<typeof createClient>, supabaseUrl
   };
 }
 
+// D-4 preview (Scott, 2026-11-30): STEP 1 ONLY, report-only, no writes. Shows
+// what moving all three regime-driven portfolios to a single static All
+// Weather target (+ live overlays, lane L1) would look like -- NOT yet
+// applied anywhere. Reuses Phase 1's own live-overlay computation
+// (computeTrueWeights's logic, same resize_signals/capex/market tables,
+// same _shared/overlayCombiner.ts functions) with the new static target
+// substituted for each portfolio's live (regime-driven) target_allocations.
+// Capex: shadow-respected (resolveCapexOverlayStatus), i.e. whatever capex
+// is actually doing live today -- "stays shadow, unchanged" per instruction,
+// not the pre-Fix-A behavior. Bond Lens: confirmed by reading
+// lib/bondLensPortfolio.js (v3 scope, Phase E decision) that it is a
+// WITHIN-bucket (nb/tip sleeve) duration-tilt only -- it never moves the
+// nb or tip bucket's own top-level weight (combined sleeve weight is a
+// fixed input to it, by design), so it has no effect on the bucket-level
+// weights this preview reports. Included in the sense that it's still the
+// same real pipeline -- it just structurally can't change these numbers.
+const D4_NEW_STATIC_TARGET: WeightSet = { em: 5, eq: 20, nb: 20, com: 12, gld: 12, tip: 20, cash: 3, intl: 8 };
+async function runD4Preview(supabase: ReturnType<typeof createClient>) {
+  const { data: portfolios } = await supabase
+    .from("portfolios")
+    .select("id,portfolio_name,target_allocations,use_market_overlay,use_capex_overlay,use_bond_lens_overlay")
+    .eq("strategy_framework", "regime_driven");
+
+  const [{ data: capexRows }, { data: marketRows }] = await Promise.all([
+    supabase.from("capex_overlay_symbol_multipliers").select("symbol, exposure_multiplier, shadow_mode"),
+    supabase.from("market_conditions_scores").select("date, exposure_multiplier").order("date", { ascending: false }).limit(1),
+  ]);
+  const capexOverlay = capexMultipliersBySymbol(capexRows ?? []);
+  const latestMarket = marketRows?.[0] as { exposure_multiplier: number } | undefined;
+  const EQUITY_KEYS = new Set(["eq", "intl", "em"]);
+  const resolveSimKey = (h: { simulator_key: string | null }) => h.simulator_key;
+
+  const out: Record<string, unknown>[] = [];
+  for (const pf of (portfolios ?? []) as PortfolioRow[]) {
+    const { data: linkRows } = await supabase.from("portfolio_holdings").select("holding_id").eq("portfolio_id", pf.id);
+    const holdingIds = (linkRows ?? []).map((r: { holding_id: string }) => r.holding_id);
+    const { data: holdRows } = holdingIds.length
+      ? await supabase.from("holdings_valued").select("id, symbol, simulator_key, current_value").in("id", holdingIds)
+      : { data: [] };
+    const holdings = (holdRows ?? []) as { symbol: string; simulator_key: string | null; current_value: number | null }[];
+
+    // Actual current holdings today, by bucket -- the real numbers fresh,
+    // not the old regime-driven targets, per instruction.
+    const totalValue = holdings.reduce((s, h) => s + Number(h.current_value ?? 0), 0);
+    const actualByBucket: Record<string, number> = {};
+    for (const h of holdings) {
+      const k = h.simulator_key ?? "unclassified";
+      actualByBucket[k] = (actualByBucket[k] ?? 0) + Number(h.current_value ?? 0);
+    }
+    const actualHoldingsTodayPct: WeightSet = {};
+    for (const [k, v] of Object.entries(actualByBucket)) actualHoldingsTodayPct[k] = totalValue > 0 ? round2((v / totalValue) * 100) : 0;
+
+    const { data: resizeRows } = await supabase
+      .from("asset_resize_signals").select("symbol, date, exposure_multiplier")
+      .in("symbol", holdings.map((h) => h.symbol)).order("date", { ascending: false });
+    const latestResizeBySymbol: Record<string, number> = {};
+    for (const r of resizeRows ?? []) if (latestResizeBySymbol[r.symbol] === undefined) latestResizeBySymbol[r.symbol] = Number(r.exposure_multiplier);
+
+    const byBucket: Record<string, string[]> = {};
+    for (const h of holdings) { if (h.simulator_key) (byBucket[h.simulator_key] ??= []).push(h.symbol); }
+
+    const capexApplied = resolveCapexOverlayStatus(pf.use_capex_overlay, capexOverlay).applied; // shadow-respected, unchanged
+    const effectiveMultipliers = pf.use_market_overlay && latestMarket
+      ? combineAllOverlays(
+          latestResizeBySymbol, capexOverlay.bySymbol,
+          marketOverlayMultipliersBySymbol(holdings, Number(latestMarket!.exposure_multiplier), EQUITY_KEYS, resolveSimKey),
+          capexApplied,
+        ).multipliers
+      : (capexApplied ? mergeExposureMultipliers(latestResizeBySymbol, capexOverlay.bySymbol) : latestResizeBySymbol);
+    const { effectiveTargets } = applyOverlayToTargets(D4_NEW_STATIC_TARGET, holdings, effectiveMultipliers);
+    const overlayAdjustedNewStaticTarget: WeightSet = {};
+    for (const [k, v] of Object.entries(effectiveTargets)) {
+      if (k === "cash") { overlayAdjustedNewStaticTarget[k] = round2(v); continue; }
+      const syms = byBucket[k] ?? [];
+      if (syms.length === 0) { overlayAdjustedNewStaticTarget[k] = round2(v); continue; }
+      const avg = syms.reduce((s, sym) => s + (effectiveMultipliers[sym] ?? 1), 0) / syms.length;
+      overlayAdjustedNewStaticTarget[k] = round2(v * avg);
+    }
+
+    const gapKeys = new Set([...Object.keys(overlayAdjustedNewStaticTarget), ...Object.keys(actualHoldingsTodayPct)]);
+    const gapNewTargetVsActual: Record<string, number> = {};
+    for (const k of gapKeys) gapNewTargetVsActual[k] = round2((overlayAdjustedNewStaticTarget[k] ?? 0) - (actualHoldingsTodayPct[k] ?? 0));
+
+    out.push({
+      portfolio: pf.portfolio_name,
+      currentTargetAllocations: pf.target_allocations,
+      newStaticTarget: D4_NEW_STATIC_TARGET,
+      overlayInputsToday: {
+        marketExposureMultiplier: latestMarket ? Number(latestMarket.exposure_multiplier) : null,
+        capexApplied,
+        resizedSymbolsCount: Object.values(latestResizeBySymbol).filter((m) => m !== 1).length,
+      },
+      overlayAdjustedNewStaticTarget,
+      actualHoldingsTodayPct,
+      gapNewTargetVsActual,
+    });
+  }
+
+  return {
+    note: "D-4 STEP 1 PREVIEW ONLY -- no writes, no trades, nothing applied. Awaiting Scott's explicit OK before step 2 (actual config changes + shadow-lane setup).",
+    newStaticTarget: D4_NEW_STATIC_TARGET,
+    bondLensCaveat: "Bond Lens (lib/bondLensPortfolio.js, v3/Phase E scope) only tilts duration WITHIN the nb/tip sleeve among existing in-scope bond holdings -- it never changes the nb or tip bucket's own top-level weight (the sleeve's combined weight is a fixed input to it). It has no effect on the bucket-level weights reported here, by design, not by omission.",
+    portfolios: out,
+  };
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
@@ -1562,6 +1668,10 @@ Deno.serve(async (req: Request) => {
     if (phaseParam === "3c") {
       const phase3c = await runPhase3c(supabase, Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       return new Response(JSON.stringify({ note: "Phase 3c only (?phase=3c) -- item 2c, EXPLORATORY 2004+ proxy-extended window.", asOf: todayStr, phase3c }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
+    }
+    if (phaseParam === "d4preview") {
+      const d4preview = await runD4Preview(supabase);
+      return new Response(JSON.stringify({ note: "D-4 STEP 1 PREVIEW (?phase=d4preview) -- report only, no writes.", asOf: todayStr, d4preview }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
     }
 
     // ── 1. Regime layer: reproduce today's live inputs, exactly as ──────────
