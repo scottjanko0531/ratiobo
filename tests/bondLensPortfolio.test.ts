@@ -71,6 +71,28 @@ describe("classifyBondSleeve", () => {
     const { excluded } = classifyBondSleeve(h, meta, false);
     expect(excluded[0]?.reason).toBe("missing_duration");
   });
+
+  // BDC classification fix (Scott, 2026-11-30): before the fix, ARCC/BXSL
+  // carried simulator_key "nb" and landed in `excluded` with reason
+  // "unclassified" (see h5 above) -- technically kept OUT of the sleeve,
+  // but still visibly present as a bond-sleeve candidate. After reclass-
+  // ifying them to "alt_loan" on their real `holdings` rows, they must be
+  // silently skipped entirely (same as any other non-nb/tip holding, e.g.
+  // VTI above), not merely excluded-with-a-reason -- confirmed here
+  // against this module's actual classifyBondSleeve, not assumed from
+  // the DB change alone.
+  it("silently skips BDCs reclassified to alt_loan -- no longer bond-sleeve candidates at all", () => {
+    const bdcHoldings = [
+      { id: "b1", symbol: "ARCC", simulator_key: "alt_loan", current_value: 300 },
+      { id: "b2", symbol: "BXSL", simulator_key: "alt_loan", current_value: 300 },
+    ];
+    const { inScope, excluded } = classifyBondSleeve(bdcHoldings, {}, false);
+    expect(inScope.map((e) => e.holding.symbol)).not.toContain("ARCC");
+    expect(inScope.map((e) => e.holding.symbol)).not.toContain("BXSL");
+    const excludedSymbols = excluded.map((e) => e.holding.symbol);
+    expect(excludedSymbols).not.toContain("ARCC");
+    expect(excludedSymbols).not.toContain("BXSL");
+  });
 });
 
 describe("sleeveStats", () => {
