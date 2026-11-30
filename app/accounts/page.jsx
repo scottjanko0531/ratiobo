@@ -336,7 +336,7 @@ export default function AccountsPage() {
     const [{ data }, { data: snaps }] = await Promise.all([
       supabase
         .from("holdings_valued")
-        .select("id, account_id, symbol, name, asset_type, quantity, price_override, cost_basis, current_value, net_gain, simulator_key, interest_rate, maturity_date")
+        .select("id, account_id, symbol, name, asset_type, quantity, price_override, cost_basis, current_value, net_gain, simulator_key, interest_rate, maturity_date, total_buy_cost")
         .eq("account_id", account.id)
         .order("asset_type")
         .order("symbol"),
@@ -407,7 +407,7 @@ export default function AccountsPage() {
         .order("txn_date", { ascending: false }),
       supabase
         .from("holdings_valued")
-        .select("id, account_id, symbol, name, asset_type, quantity, price_override, cost_basis, current_value, net_gain, simulator_key, interest_rate, maturity_date")
+        .select("id, account_id, symbol, name, asset_type, quantity, price_override, cost_basis, current_value, net_gain, simulator_key, interest_rate, maturity_date, total_buy_cost")
         .eq("id", holding.id)
         .single(),
       supabase
@@ -883,8 +883,10 @@ export default function AccountsPage() {
     ? holdingTransactions.filter(t => t.txn_type === "dividend" && t.is_reinvested && t.holding_id === viewingHolding.id)
         .reduce((s, t) => s + Number(t.amount ?? 0), 0)
     : 0;
-  const costBasisNum = Number(viewingHolding?.cost_basis ?? 0);
-  const originalCostBasis = costBasisNum - reinvestedDividends;
+  // Lifetime capital deployed, not the current-lot-only `cost_basis` --
+  // net_gain above already folds in realized gains from any
+  // fully-closed-and-reopened lots, so the % denominator has to match.
+  const originalCostBasis = Number(viewingHolding?.total_buy_cost ?? 0);
   const isLoan = viewingHolding?.asset_type === "loan";
   const totalBuy = isLoan
     ? holdingTransactions.filter(t => t.txn_type === "buy" && t.holding_id === viewingHolding?.id)

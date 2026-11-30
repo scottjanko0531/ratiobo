@@ -1005,11 +1005,15 @@ export default function PortfoliosPage() {
 
     const totalValue = hs.reduce((s, h) => s + Number(h.current_value ?? 0), 0);
     const costBasis  = hs.reduce((s, h) => s + Number(h.cost_basis  ?? 0), 0);
+    // Lifetime capital deployed, not the current-lot-only cost_basis sum —
+    // totalGain below already folds in realized gains from any
+    // fully-closed-and-reopened lots, so the % denominator has to match.
+    const lifetimeCostBasis = hs.reduce((s, h) => s + Number(h.total_buy_cost ?? 0), 0);
 
     // Use pre-aggregated view columns — same formula as group rows
     const totalGain = hs.reduce((s, h) =>
       s + Number(h.net_gain ?? 0) + Number(h.total_dividends ?? 0) + Number(h.total_interest ?? 0) - Number(h.total_fees ?? 0), 0);
-    const returnPct = costBasis > 0 ? (totalGain / costBasis) * 100 : null;
+    const returnPct = lifetimeCostBasis > 0 ? (totalGain / lifetimeCostBasis) * 100 : null;
 
     const periodChg = (snap) => {
       let prev = 0, found = 0;
@@ -2133,7 +2137,10 @@ export default function PortfoliosPage() {
                     const holdingTotalGain = (h) =>
                       Number(h.net_gain ?? 0) + Number(h.total_dividends ?? 0) + Number(h.total_interest ?? 0) - Number(h.total_fees ?? 0);
                     const holdingReturnPct = (h) => {
-                      const cb = Number(h.cost_basis ?? 0);
+                      // Lifetime capital deployed, not the current-lot-only
+                      // cost_basis — holdingTotalGain already folds in
+                      // realized gains from closed-and-reopened lots.
+                      const cb = Number(h.total_buy_cost ?? 0);
                       return cb > 0 ? (holdingTotalGain(h) / cb) * 100 : null;
                     };
 
@@ -2157,9 +2164,11 @@ export default function PortfoliosPage() {
                             {groups.map(({ key, label, items }) => {
                               const groupValue     = items.reduce((sum, h) => sum + Number(h.current_value ?? 0), 0);
                               const groupCost      = items.reduce((sum, h) => sum + Number(h.cost_basis ?? 0), 0);
+                              // Lifetime capital deployed — see holdingReturnPct.
+                              const groupLifetimeCost = items.reduce((sum, h) => sum + Number(h.total_buy_cost ?? 0), 0);
                               const groupPct       = s.totalValue > 0 ? (groupValue / s.totalValue) * 100 : 0;
                               const groupTotalGain = items.reduce((sum, h) => sum + holdingTotalGain(h), 0);
-                              const groupReturnPct = groupCost > 0 ? (groupTotalGain / groupCost) * 100 : null;
+                              const groupReturnPct = groupLifetimeCost > 0 ? (groupTotalGain / groupLifetimeCost) * 100 : null;
                               const groupDayChgItems = items.filter(h => snapMap[h.id] != null);
                               const groupDayChg = groupDayChgItems.length > 0
                                 ? groupDayChgItems.reduce((sum, h) => sum + Number(h.current_value ?? 0) - snapMap[h.id], 0)

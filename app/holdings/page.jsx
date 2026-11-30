@@ -406,7 +406,7 @@ export default function HoldingsPage() {
         .or(`holding_id.eq.${holding.id},cash_holding_id.eq.${holding.id}`)
         .order("txn_date", { ascending: false }),
       supabase.from("holdings_valued")
-        .select("id, symbol, name, asset_type, account_id, quantity, price_override, cost_basis, current_value, net_gain, net_gain_pct, market_price, simulator_key, interest_rate, maturity_date")
+        .select("id, symbol, name, asset_type, account_id, quantity, price_override, cost_basis, current_value, net_gain, net_gain_pct, market_price, simulator_key, interest_rate, maturity_date, total_buy_cost")
         .eq("id", holding.id)
         .single(),
       supabase.from("portfolio_snapshots")
@@ -856,8 +856,10 @@ export default function HoldingsPage() {
     ? transactions.filter(t => t.txn_type === "dividend" && t.is_reinvested && t.holding_id === viewingHolding.id)
         .reduce((s, t) => s + Number(t.amount ?? 0), 0)
     : 0;
-  const costBasisNum = Number(viewingHolding?.cost_basis ?? 0);
-  const originalCostBasis = costBasisNum - reinvestedDividends;
+  // Lifetime capital deployed, not the current-lot-only `cost_basis` --
+  // net_gain above already folds in realized gains from any
+  // fully-closed-and-reopened lots, so the % denominator has to match.
+  const originalCostBasis = Number(viewingHolding?.total_buy_cost ?? 0);
   const isLoan = viewingHolding?.asset_type === "loan";
   const totalBuy = isLoan
     ? transactions.filter(t => t.txn_type === "buy" && t.holding_id === viewingHolding?.id)
