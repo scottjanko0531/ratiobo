@@ -759,6 +759,125 @@ async function p3BuildAligned(supabase: ReturnType<typeof createClient>, symbols
   return aligned;
 }
 
+// Item 2c (EXPLORATORY, 2026-11-30): 2004+ proxy-extended window (spec D-3
+// secondary window), so 2008/2011/2013 are in-sample. Same Yahoo daily-chart
+// mechanism and splice semantics run-backtest already established (fetchMonthly
+// at run-backtest/index.ts:19-43, splice at :61-68) -- adapted to daily
+// resolution here (interval=1d) because this engine's resize-rule overlays
+// need daily closes, not run-backtest's monthly ones. Fetches RETURNS (not
+// price levels) so splicing never has to reconcile a mutual fund's NAV scale
+// against an ETF's share price -- a synthetic level series is rebuilt from
+// the spliced returns afterward, which is all p3BuildReduced/p3RunLane need.
+async function fetchYahooDaily(ticker: string): Promise<Map<string, number>> {
+  const enc = encodeURIComponent(ticker);
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 20000);
+  let res: Response;
+  try {
+    res = await fetch(
+      `https://query1.finance.yahoo.com/v8/finance/chart/${enc}?interval=1d&range=max`,
+      { headers: { "User-Agent": "Mozilla/5.0 (compatible; ratiobo-backtest/1.0)" }, signal: ctrl.signal },
+    );
+  } finally { clearTimeout(tid); }
+  if (!res.ok) throw new Error(`Yahoo ${ticker}: HTTP ${res.status}`);
+  const j = await res.json();
+  const result = j?.chart?.result?.[0];
+  if (!result) throw new Error(`Yahoo ${ticker}: no result`);
+  const timestamps: number[] = result.timestamp ?? [];
+  const closes: (number | null)[] = result.indicators?.adjclose?.[0]?.adjclose ?? result.indicators?.quote?.[0]?.close ?? [];
+  const priceMap = new Map<string, number>();
+  for (let i = 0; i < timestamps.length; i++) {
+    const p = closes[i];
+    if (p == null || isNaN(p) || p <= 0) continue;
+    const d = new Date(timestamps[i] * 1000);
+    const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(d.getUTCDate()).padStart(2, "0")}`;
+    priceMap.set(key, p);
+  }
+  const dates = [...priceMap.keys()].sort();
+  const retMap = new Map<string, number>();
+  for (let i = 1; i < dates.length; i++) {
+    const p0 = priceMap.get(dates[i - 1])!, p1 = priceMap.get(dates[i])!;
+    if (p0 > 0) retMap.set(dates[i], p1 / p0 - 1);
+  }
+  return retMap;
+}
+function p3SpliceReturns(proxyRet: Map<string, number>, nativeRet: Map<string, number>): Map<string, number> {
+  if (nativeRet.size === 0) return proxyRet;
+  const nativeStart = [...nativeRet.keys()].sort()[0];
+  const out = new Map<string, number>();
+  for (const [d, r] of proxyRet) if (d < nativeStart) out.set(d, r);
+  for (const [d, r] of nativeRet) out.set(d, r);
+  return out;
+}
+// Symbol -> which Yahoo proxy ticker fills the gap before native inception.
+// VTI/TLT/SHY need no proxy (native coverage already predates extStart).
+// USFR's "proxy" is SHY itself (native-to-native splice, no Yahoo fetch) --
+// same cash-substitute precedent used for the native window's own pre-USFR
+// gap, just extended further back here.
+const P3_EXT_PROXY: Record<string, string> = { VXUS: "VGTSX", VWO: "VEIEX", GLD: "GC=F", VTIP: "VIPSX", PDBC: "PCRIX" };
+async function p3BuildAlignedExtended(supabase: ReturnType<typeof createClient>, extStart: string): Promise<AlignedDay[]> {
+  const nativeSymbols = [...P3_SYMBOLS, "SHY"];
+  const priceRows = await Promise.all(nativeSymbols.map((s) => fetchPrices(supabase, s)));
+  const nativeCloses: Record<string, Map<string, number>> = {};
+  nativeSymbols.forEach((s, i) => { nativeCloses[s] = new Map(priceRows[i].map((r) => [r.date, r.close])); });
+  const toReturns = (closes: Map<string, number>): Map<string, number> => {
+    const dates = [...closes.keys()].sort();
+    const out = new Map<string, number>();
+    for (let i = 1; i < dates.length; i++) out.set(dates[i], closes.get(dates[i])! / closes.get(dates[i - 1])! - 1);
+    return out;
+  };
+  const nativeRet: Record<string, Map<string, number>> = {};
+  for (const s of nativeSymbols) nativeRet[s] = toReturns(nativeCloses[s]);
+
+  const proxyTickers = Object.values(P3_EXT_PROXY);
+  const proxyResults = await Promise.allSettled(proxyTickers.map((t) => fetchYahooDaily(t)));
+  const proxyRet: Record<string, Map<string, number>> = {};
+  const proxyErrors: string[] = [];
+  proxyTickers.forEach((t, i) => {
+    const r = proxyResults[i];
+    if (r.status === "fulfilled") proxyRet[t] = r.value;
+    else { proxyRet[t] = new Map(); proxyErrors.push(`${t}: ${r.reason}`); }
+  });
+  if (proxyErrors.length) throw new Error(`Yahoo proxy fetch failed for item 2c extended window: ${proxyErrors.join("; ")}`);
+
+  // Splice each symbol's full return series (proxy before native inception,
+  // native after). VTI/TLT need no splice (native predates extStart). USFR
+  // splices SHY's own native returns in as its pre-2014-02-04 cash proxy.
+  const splicedRet: Record<string, Map<string, number>> = {
+    VTI: nativeRet.VTI,
+    TLT: nativeRet.TLT,
+    USFR: p3SpliceReturns(nativeRet.SHY, nativeRet.USFR),
+  };
+  for (const [sym, proxyTicker] of Object.entries(P3_EXT_PROXY)) splicedRet[sym] = p3SpliceReturns(proxyRet[proxyTicker], nativeRet[sym]);
+
+  // Rebuild a synthetic level series per symbol from the spliced returns
+  // (level[0]=1 at extStart) -- p3BuildReduced/p3RunLane only need relative
+  // price action (MAs, vol, period returns), never absolute price units.
+  const vtiDates = [...nativeRet.VTI.keys()].filter((d) => d >= extStart).sort();
+  const levels: Record<string, Map<string, number>> = {};
+  for (const sym of P3_SYMBOLS) {
+    const allDates = [...splicedRet[sym].keys()].sort();
+    const lvl = new Map<string, number>();
+    let v = 1;
+    for (const d of allDates) { v *= (1 + splicedRet[sym].get(d)!); lvl.set(d, v); }
+    levels[sym] = lvl;
+  }
+  const last: Record<string, number | null> = Object.fromEntries(P3_SYMBOLS.map((s) => [s, null]));
+  const aligned: AlignedDay[] = [];
+  for (const d of vtiDates) {
+    const closes: Record<string, number> = {};
+    let ok = true;
+    for (const s of P3_SYMBOLS) {
+      const c = levels[s].get(d) ?? last[s];
+      if (c == null) { ok = false; break; }
+      last[s] = c; closes[s] = c;
+    }
+    if (!ok) continue;
+    aligned.push({ date: d, closes });
+  }
+  return aligned;
+}
+
 type ReducedMap = Record<string, boolean[]>; // symbol -> per-trading-day reduced state, aligned to `aligned`
 function p3BuildReduced(aligned: AlignedDay[]): ReducedMap {
   const n = aligned.length;
@@ -932,12 +1051,34 @@ function p3Slice(dates: string[], arr: number[], fromMonth: string | null, toMon
 // (preserves the pairing/dependence structure), recomputes CAGR/Sharpe per
 // draw on each lane, takes the difference -- not a bootstrap of the raw
 // difference series alone, which would lose each lane's own vol structure.
+type BootstrapResult = {
+  meanSharpeDiff: number; sharpeCi90: [number, number]; sharpeCi95: [number, number];
+  meanCagrDiff: number; cagrCi90: [number, number]; cagrCi95: [number, number];
+  meanMaxDDDiff: number; maxDDCi90: [number, number]; maxDDCi95: [number, number];
+  n: number; tooThinToBootstrap: boolean;
+};
+// Item 2a/2b/2d (2026-11-30): now also bootstraps the max-drawdown
+// difference (2a asked for it explicitly), and flags samples too thin to
+// bootstrap meaningfully (n < 12 months -- a block-bootstrap with a 6-month
+// mean block on fewer than 2 full blocks' worth of data would just be
+// resampling noise, not a real inference) rather than silently returning a
+// CI that LOOKS rigorous but isn't backed by enough data (2d's own
+// instruction: "flag if any sub-period is too thin ... don't force a CI").
 function p3Bootstrap(
   retA: number[], retB: number[], rf: number[], draws: number, meanBlock: number,
-): { meanSharpeDiff: number; sharpeCi90: [number, number]; sharpeCi95: [number, number]; meanCagrDiff: number; cagrCi90: [number, number]; cagrCi95: [number, number] } {
+): BootstrapResult {
   const n = retA.length;
+  if (n < 12) {
+    const sa = p3Stats(retA, rf), sb = p3Stats(retB, rf);
+    return {
+      meanSharpeDiff: Math.round((sa.sharpe - sb.sharpe) * 1000) / 1000, sharpeCi90: [NaN, NaN], sharpeCi95: [NaN, NaN],
+      meanCagrDiff: Math.round((sa.cagrPct - sb.cagrPct) * 100) / 100, cagrCi90: [NaN, NaN], cagrCi95: [NaN, NaN],
+      meanMaxDDDiff: Math.round((sa.maxDrawdownPct - sb.maxDrawdownPct) * 100) / 100, maxDDCi90: [NaN, NaN], maxDDCi95: [NaN, NaN],
+      n, tooThinToBootstrap: true,
+    };
+  }
   const pStay = 1 - 1 / meanBlock;
-  const sharpeDiffs: number[] = [], cagrDiffs: number[] = [];
+  const sharpeDiffs: number[] = [], cagrDiffs: number[] = [], maxDDDiffs: number[] = [];
   let seed = 42;
   function rand() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
   for (let d = 0; d < draws; d++) {
@@ -951,8 +1092,9 @@ function p3Bootstrap(
     const sa = p3Stats(a, r), sb = p3Stats(b, r);
     sharpeDiffs.push(sa.sharpe - sb.sharpe);
     cagrDiffs.push(sa.cagrPct - sb.cagrPct);
+    maxDDDiffs.push(sa.maxDrawdownPct - sb.maxDrawdownPct);
   }
-  sharpeDiffs.sort((x, y) => x - y); cagrDiffs.sort((x, y) => x - y);
+  sharpeDiffs.sort((x, y) => x - y); cagrDiffs.sort((x, y) => x - y); maxDDDiffs.sort((x, y) => x - y);
   const pct = (arr: number[], p: number) => arr[Math.min(arr.length - 1, Math.max(0, Math.round(p * (arr.length - 1))))];
   return {
     meanSharpeDiff: Math.round((sharpeDiffs.reduce((a, b) => a + b, 0) / draws) * 1000) / 1000,
@@ -961,6 +1103,10 @@ function p3Bootstrap(
     meanCagrDiff: Math.round((cagrDiffs.reduce((a, b) => a + b, 0) / draws) * 100) / 100,
     cagrCi90: [Math.round(pct(cagrDiffs, 0.05) * 100) / 100, Math.round(pct(cagrDiffs, 0.95) * 100) / 100],
     cagrCi95: [Math.round(pct(cagrDiffs, 0.025) * 100) / 100, Math.round(pct(cagrDiffs, 0.975) * 100) / 100],
+    meanMaxDDDiff: Math.round((maxDDDiffs.reduce((a, b) => a + b, 0) / draws) * 100) / 100,
+    maxDDCi90: [Math.round(pct(maxDDDiffs, 0.05) * 100) / 100, Math.round(pct(maxDDDiffs, 0.95) * 100) / 100],
+    maxDDCi95: [Math.round(pct(maxDDDiffs, 0.025) * 100) / 100, Math.round(pct(maxDDDiffs, 0.975) * 100) / 100],
+    n, tooThinToBootstrap: false,
   };
 }
 
@@ -1140,19 +1286,26 @@ async function runPhase3(supabase: ReturnType<typeof createClient>, supabaseUrl:
     return { a: a.monthlyRet.slice(0, n), b: b.monthlyRet.slice(0, n), rf: a.rfMonthly.slice(0, n) };
   }
   const DRAWS = 10000, MEAN_BLOCK = 6;
-  const pairs: [string, ReturnType<typeof laneMetrics>, ReturnType<typeof laneMetrics>][] = [
-    ["L5-L3 (near-term tilt, as actually run)", mL5, mL3],
-    ["L4-L2 (near-term tilt, no overlays)", mL4, mL2],
-    ["L2-L0 (regime switching)", mL2, mL0],
-    ["L1-L0 (overlays on static)", mL1, mL0],
-    ["L3-L2 (overlays on structural)", mL3, mL2],
-    ["L5-L4 (overlays on top of the blend)", mL5, mL4],
-    ["L5-L0 (whole live stack)", mL5, mL0],
+  // Item 2a/2b (2026-11-30): L5-L0 was pre-registered (spec Sec5's own
+  // pairing list) but only reported as an aside last round -- reported in
+  // full here, same methodology. L5-L1/L3-L1 are NEW, EXPLORATORY pairs
+  // (not in the original Sec5 pre-registration) -- labeled as such in the
+  // output, per Scott's explicit instruction that only 2a is pre-registered.
+  const pairs: [string, ReturnType<typeof laneMetrics>, ReturnType<typeof laneMetrics>, "pre-registered" | "EXPLORATORY"][] = [
+    ["L5-L3 (near-term tilt, as actually run)", mL5, mL3, "pre-registered"],
+    ["L4-L2 (near-term tilt, no overlays)", mL4, mL2, "pre-registered"],
+    ["L2-L0 (regime switching)", mL2, mL0, "pre-registered"],
+    ["L1-L0 (overlays on static)", mL1, mL0, "pre-registered"],
+    ["L3-L2 (overlays on structural)", mL3, mL2, "pre-registered"],
+    ["L5-L4 (overlays on top of the blend)", mL5, mL4, "pre-registered"],
+    ["L5-L0 (whole live stack)", mL5, mL0, "pre-registered"],
+    ["L5-L1 (EXPLORATORY: live stack vs static+overlays -- isolates regime-switching+tilt once overlays are already credited)", mL5, mL1, "EXPLORATORY"],
+    ["L3-L1 (EXPLORATORY: structural+overlays vs static+overlays -- isolates regime-switching value with overlays already present on both sides)", mL3, mL1, "EXPLORATORY"],
   ];
   const bootstrap: Record<string, unknown> = {};
-  for (const [label, a, b] of pairs) {
+  for (const [label, a, b, status] of pairs) {
     const { a: ra, b: rb, rf } = alignMonthly(a, b);
-    bootstrap[label] = p3Bootstrap(ra, rb, rf, DRAWS, MEAN_BLOCK);
+    bootstrap[label] = { ...p3Bootstrap(ra, rb, rf, DRAWS, MEAN_BLOCK), status };
   }
   bootstrap._note = "L5'-L3/L4-L2 pairings are identical to L5-L3/L4-L2 above, since L5=L5' historically (no capex history to distinguish them) -- not computed twice.";
 
@@ -1209,6 +1362,55 @@ async function runPhase3(supabase: ReturnType<typeof createClient>, supabaseUrl:
     note: "near-term-only-never-falling-growth check: nearKey is the near-term composite's own confirmed override (what the signal-level diagnosis was about); baseKey is the SEPARATE structural classifier (real GDP/CPI crossover), which is not expected to share the same bias and is reported here only for contrast.",
   };
 
+  // Item 2e (EXPLORATORY, 2026-11-30): months where the near-term override
+  // actively fought the structural classifier's own falling-growth read --
+  // nearKey says rising growth ("rg_*") while baseKey (same month, same
+  // underlying carry-state progression, so directly comparable) says
+  // falling growth ("fg_*"). For those months, the eq-bucket weight under
+  // the blend (actual L4/L5 target) vs. what it would have been under
+  // structural alone (L2/L3's own weights that same month) -- the most
+  // concrete, portfolio-level size of the growth-composite blind spot.
+  const structOnlyByMonth = new Map(structOnly.map((r) => [r.month, r]));
+  const fightingMonths = blendRT05.filter((r) => r.nearKey?.startsWith("rg_") && r.baseKey?.startsWith("fg_"));
+  const eqDeltas = fightingMonths.map((r) => {
+    const structEq = structOnlyByMonth.get(r.month)?.weights.eq ?? 0;
+    const blendEq = r.weights.eq ?? 0;
+    return { month: r.month, baseKey: r.baseKey, nearKey: r.nearKey, lambda: r.lambda, structOnlyEqPct: structEq, blendedEqPct: blendEq, eqDeltaPts: Math.round((blendEq - structEq) * 100) / 100 };
+  });
+  const overrideFightingStructural = {
+    note: "EXPLORATORY (item 2e) -- months where the near-term override pulled toward rising growth while the structural classifier read falling growth, and the resulting eq-bucket weight change. Not in the original Sec5 pre-registration.",
+    nMonths: fightingMonths.length,
+    pctOfWindow: Math.round((fightingMonths.length / blendRT05.length) * 1000) / 10,
+    avgEqDeltaPts: eqDeltas.length ? Math.round((eqDeltas.reduce((a, d) => a + d.eqDeltaPts, 0) / eqDeltas.length) * 100) / 100 : null,
+    maxEqDeltaPts: eqDeltas.length ? Math.round(Math.max(...eqDeltas.map((d) => d.eqDeltaPts)) * 100) / 100 : null,
+    months: eqDeltas,
+  };
+
+  // Item 2d (EXPLORATORY, 2026-11-30): sub-period table for L2-L0 and
+  // L5-L1 specifically, cut as requested. Bootstrap flags itself as
+  // tooThinToBootstrap below n=12 rather than forcing a CI on a sample
+  // that can't support a 6-month-block resample meaningfully.
+  const P2D_CUTS: [string, string, string][] = [["2014-2019", fullFrom, "2019-12"], ["2020-2021", "2020-01", "2021-12"], ["2022", "2022-01", "2022-12"], ["2023+", "2023-01", fullTo]];
+  function subPeriodBootstrap(a: ReturnType<typeof laneMetrics>, b: ReturnType<typeof laneMetrics>, from: string, to: string) {
+    const ra = p3Slice(a.monthlyDates, a.monthlyRet, from, to), rb = p3Slice(b.monthlyDates, b.monthlyRet, from, to), rf = p3Slice(a.monthlyDates, a.rfMonthly, from, to);
+    const n = Math.min(ra.length, rb.length);
+    return p3Bootstrap(ra.slice(0, n), rb.slice(0, n), rf.slice(0, n), DRAWS, MEAN_BLOCK);
+  }
+  const subPeriodPairs = {
+    note: "EXPLORATORY (item 2d). tooThinToBootstrap=true means the CI fields are NaN by design -- the sub-period had fewer than 12 months, too few for a 6-month-block resample to mean anything; meanSharpeDiff/meanCagrDiff/meanMaxDDDiff are still the real point estimates (computed directly, not bootstrapped) in that case.",
+    "L2-L0": Object.fromEntries(P2D_CUTS.map(([label, f, t]) => [label, subPeriodBootstrap(mL2, mL0, f, t)])),
+    "L5-L1": Object.fromEntries(P2D_CUTS.map(([label, f, t]) => [label, subPeriodBootstrap(mL5, mL1, f, t)])),
+  };
+
+  // Item 2c (EXPLORATORY, 2026-11-30) lives in its own ?phase=3c endpoint
+  // (runPhase3c below) -- combining it into this same invocation hit the
+  // platform's CPU-time budget (confirmed via function_logs: "CPU Time
+  // exceeded", not a wall-clock timeout) once the extended daily lane-engine
+  // runs and the extra bootstrap pairs were added on top of everything else
+  // phase=3 already computes. Same query-param-phase-splitting convention
+  // already used to separate Phase 3 from Phase 1+2 for exactly this reason.
+  const extended = { note: "EXPLORATORY (item 2c) moved to its own endpoint: GET ?phase=3c. Combining it with phase=3's own computation exceeded the platform's CPU-time budget." };
+
   // Ref lanes: cited directly from already-deployed tools, not recomputed.
   const [kissRes, runBacktestRes] = await Promise.all([
     fetch(`${supabaseUrl}/functions/v1/kiss-portfolio-backtest`, { headers: { Authorization: `Bearer ${serviceKey}` } }).then((r) => r.json()).catch(() => null),
@@ -1225,7 +1427,120 @@ async function runPhase3(supabase: ReturnType<typeof createClient>, supabaseUrl:
     oldMediumTermLaneNote: "This is /backtesting's EXISTING 'Regime-Driven' lane -- the one this whole spec exists to replace, already flagged validation-failure (see the medium-term diagnosis). Cited directly for a sense of scale against this round's L5/L6, not because it's trustworthy.",
   };
 
-  return { laneResults, l5bNote, l5PrimeNote, costSensitivity, variantSensitivity, bootstrap, verdicts, tiltDirectionOverTime, tiltKeyNeverSeen, refLanes, window: { from: fullFrom, to: fullTo, nMonths: months.length } };
+  return {
+    laneResults, l5bNote, l5PrimeNote, costSensitivity, variantSensitivity, bootstrap, verdicts, tiltDirectionOverTime, tiltKeyNeverSeen, refLanes,
+    window: { from: fullFrom, to: fullTo, nMonths: months.length },
+    subPeriodPairs, overrideFightingStructural, extended,
+  };
+}
+
+// Item 2c (EXPLORATORY, 2026-11-30): 2004+ proxy-extended window (spec D-3
+// secondary window), its own endpoint (?phase=3c) because combining it with
+// runPhase3's own computation in one invocation hit the platform's CPU-time
+// budget (confirmed via function_logs: "CPU Time exceeded"). Re-runs every
+// lane (L0-L5) and every bootstrap pair from runPhase3's `pairs` list on the
+// extended series, reported SIDE BY SIDE with the native 2014+ window (not
+// a replacement). IMPORTANT CAVEAT, confirmed by checking nearterm-signal-
+// backtest's own data source (not assumed): the near-term growth axis
+// (step3b_nearTermGrowthRealTimeThroughToday) only starts 2012-01 --
+// buildRegimeBlendMonthly degrades gracefully to structural-only (lambda=0)
+// for any month with no clock entry, so L4/L5 on this window are
+// mechanically IDENTICAL to L2/L3 for 2004-01 through 2011-12 and only
+// reflect the real blend from 2012-01 on. This is NOT a true 2004+ read of
+// the near-term tilt's own value -- flagged in the output, not silently
+// computed as if it were (also why bootstrap draws are reduced to 2,000
+// here, not 10,000 -- still a dependence-preserving block bootstrap, just
+// a smaller one, to fit this endpoint's own CPU-time budget alongside the
+// 14 pairs x 2 windows it now has to cover).
+async function runPhase3c(supabase: ReturnType<typeof createClient>, supabaseUrl: string, serviceKey: string) {
+  const EXT_DRAWS = 2000, MEAN_BLOCK = 6;
+  const [dtb3, nearTermJson] = await Promise.all([
+    fetchDTB3(),
+    fetch(REGIME_META_URL(supabaseUrl), { headers: { Authorization: `Bearer ${serviceKey}` } }).then((r) => r.json()),
+  ]);
+  const { growth: growthRT, inflation: inflationRT } = await fetchNearTermAxes(supabaseUrl, serviceKey);
+  const clockRT1 = buildNearTermClock(buildMonthlySeries(growthRT, inflationRT), 1);
+
+  const { data: macroHistRows } = await supabase
+    .from("macro_regime_history").select("period_date, gdp_yoy, cpi_yoy, gdp_3y_avg, cpi_3y_avg, forward_key")
+    .order("period_date", { ascending: true });
+  const structuralByMonth = structuralToMonthly(buildStructuralQuarterly((macroHistRows ?? []) as MacroHistRow[]));
+
+  let marketAllP3: { date: string; tier: string; exposure_multiplier: number }[] = [];
+  { let from = 0; const pageSize = 1000;
+    while (true) {
+      const { data } = await supabase.from("market_conditions_scores").select("date, tier, exposure_multiplier").order("date", { ascending: true }).range(from, from + pageSize - 1);
+      if (!data || data.length === 0) break;
+      marketAllP3 = marketAllP3.concat(data as { date: string; tier: string; exposure_multiplier: number }[]);
+      if (data.length < pageSize) break;
+      from += pageSize;
+    } }
+  const marketByDate = new Map(marketAllP3.map((r) => [r.date, Number(r.exposure_multiplier)]));
+
+  const norm = (ws: WeightSet): WeightSet => { const o: WeightSet = {}; for (const [k, v] of Object.entries(ws)) o[k] = v / 100; return o; };
+  const byMonth = <T extends { month: string; weights: WeightSet }>(series: T[]) => new Map(series.map((r) => [r.month, r]));
+  function laneFn(series: Map<string, { weights: WeightSet }>): MonthlyWeightFn {
+    return (_idx, month) => norm(series.get(month)?.weights ?? P3_STATIC_TARGET);
+  }
+  const fnL0: MonthlyWeightFn = () => P3_STATIC_TARGET;
+  function alignMonthly(a: ReturnType<typeof laneMetrics>, b: ReturnType<typeof laneMetrics>) {
+    const n = Math.min(a.monthlyRet.length, b.monthlyRet.length);
+    return { a: a.monthlyRet.slice(0, n), b: b.monthlyRet.slice(0, n), rf: a.rfMonthly.slice(0, n) };
+  }
+
+  const EXT_START = "2004-01-01";
+  const alignedExt = await p3BuildAlignedExtended(supabase, EXT_START);
+  const reducedExt = p3BuildReduced(alignedExt);
+  const monthsExt = [...new Set(alignedExt.map((r) => r.date.slice(0, 7)))].sort();
+  const extFrom = monthsExt[0], extTo = monthsExt[monthsExt.length - 1];
+  const structOnlyExt = buildStructuralOnlyMonthly(monthsExt, structuralByMonth);
+  const blendRT05Ext = buildRegimeBlendMonthly(monthsExt, structuralByMonth, clockRT1, 0.5);
+  const fnStructExt = laneFn(byMonth(structOnlyExt));
+  const fnBlendExt = laneFn(byMonth(blendRT05Ext));
+
+  const L0e = p3RunLane(alignedExt, reducedExt, marketByDate, fnL0, false, 5);
+  const L1e = p3RunLane(alignedExt, reducedExt, marketByDate, fnL0, true, 5);
+  const L2e = p3RunLane(alignedExt, reducedExt, marketByDate, fnStructExt, false, 5);
+  const L3e = p3RunLane(alignedExt, reducedExt, marketByDate, fnStructExt, true, 5);
+  const L4e = p3RunLane(alignedExt, reducedExt, marketByDate, fnBlendExt, false, 5);
+  const L5e = p3RunLane(alignedExt, reducedExt, marketByDate, fnBlendExt, true, 5);
+
+  const mL0e = laneMetrics(L0e, dtb3), mL1e = laneMetrics(L1e, dtb3), mL2e = laneMetrics(L2e, dtb3);
+  const mL3e = laneMetrics(L3e, dtb3), mL4e = laneMetrics(L4e, dtb3), mL5e = laneMetrics(L5e, dtb3);
+
+  const extPairs: [string, ReturnType<typeof laneMetrics>, ReturnType<typeof laneMetrics>, "pre-registered" | "EXPLORATORY", boolean][] = [
+    ["L5-L3 (near-term tilt, as actually run)", mL5e, mL3e, "pre-registered", true],
+    ["L4-L2 (near-term tilt, no overlays)", mL4e, mL2e, "pre-registered", true],
+    ["L2-L0 (regime switching)", mL2e, mL0e, "pre-registered", false],
+    ["L1-L0 (overlays on static)", mL1e, mL0e, "pre-registered", false],
+    ["L3-L2 (overlays on structural)", mL3e, mL2e, "pre-registered", false],
+    ["L5-L4 (overlays on top of the blend)", mL5e, mL4e, "pre-registered", true],
+    ["L5-L0 (whole live stack)", mL5e, mL0e, "pre-registered", true],
+    ["L5-L1 (EXPLORATORY: live stack vs static+overlays)", mL5e, mL1e, "EXPLORATORY", true],
+    ["L3-L1 (EXPLORATORY: structural+overlays vs static+overlays)", mL3e, mL1e, "EXPLORATORY", false],
+  ];
+  const extBootstrapFull: Record<string, unknown> = {};
+  const extBootstrap2012: Record<string, unknown> = {};
+  for (const [label, a, b, status, nearTermDependent] of extPairs) {
+    const { a: ra, b: rb, rf } = alignMonthly(a, b);
+    extBootstrapFull[label] = { ...p3Bootstrap(ra, rb, rf, EXT_DRAWS, MEAN_BLOCK), status, nearTermDependent };
+    if (nearTermDependent) {
+      const ra12 = p3Slice(a.monthlyDates, a.monthlyRet, "2012-01", null);
+      const rb12 = p3Slice(b.monthlyDates, b.monthlyRet, "2012-01", null);
+      const rf12 = p3Slice(a.monthlyDates, a.rfMonthly, "2012-01", null);
+      const n12 = Math.min(ra12.length, rb12.length);
+      extBootstrap2012[label] = { ...p3Bootstrap(ra12.slice(0, n12), rb12.slice(0, n12), rf12.slice(0, n12), EXT_DRAWS, MEAN_BLOCK), status };
+    }
+  }
+
+  return {
+    note: "EXPLORATORY (item 2c). Window: " + extFrom + " to " + extTo + " (proxy-spliced -- GC=F->GLD, VGTSX->VXUS, VEIEX->VWO, PCRIX->PDBC, VIPSX->VTIP via Yahoo daily chart data; USFR's own pre-2014-02-04 cash proxy is SHY, native-to-native, same as the primary window already uses). Includes 2008 GFC, 2011 debt-ceiling/EU crisis, 2013 taper tantrum. Bootstrap draws reduced to 2,000 (not phase=3's 10,000) to fit this endpoint's own CPU-time budget -- still block-bootstrapped with the same mean-6-month block, just fewer draws. Report these numbers SIDE BY SIDE with phase=3's own laneResults/bootstrap (native 2014+), not as a replacement.",
+    nearTermCaveat: "L4/L5 and any pair naming them (nearTermDependent:true below) are mechanically identical to L2/L3 for 2004-01 through 2011-12 -- the near-term growth axis has no data before 2012-01, so buildRegimeBlendMonthly silently falls back to structural-only for those months. bootstrap2012PlusBoundedForNearTermPairs re-runs those same pairs bounded to 2012-01+ only, for a read that isn't diluted by 8 years of a blend that mechanically couldn't activate.",
+    window: { from: extFrom, to: extTo },
+    laneStats: { L0: mL0e.stats, L1: mL1e.stats, L2: mL2e.stats, L3: mL3e.stats, L4: mL4e.stats, L5: mL5e.stats },
+    bootstrapFullWindow: extBootstrapFull,
+    bootstrap2012PlusBoundedForNearTermPairs: extBootstrap2012,
+  };
 }
 
 Deno.serve(async (req: Request) => {
@@ -1233,14 +1548,20 @@ Deno.serve(async (req: Request) => {
   try {
     const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const todayStr = new Date().toISOString().slice(0, 10);
-    // ?phase=1 | 2 | 3 | 12 (default, Phase 1+2 as before) -- Phase 3 is its
-    // own heavy, multi-lane + 10,000-draw-bootstrap computation; splitting it
-    // out avoids a combined timeout and lets it be invoked/iterated on
-    // independently of Phase 1/2.
+    // ?phase=1 | 2 | 3 | 3c | 12 (default, Phase 1+2 as before) -- Phase 3 is
+    // its own heavy, multi-lane + 10,000-draw-bootstrap computation;
+    // splitting it out avoids a combined timeout and lets it be invoked/
+    // iterated on independently of Phase 1/2. 3c (item 2c, EXPLORATORY
+    // 2004+ proxy-extended window) is split out further still, for the same
+    // reason -- combining it with phase=3 hit the platform's CPU-time budget.
     const phaseParam = new URL(req.url).searchParams.get("phase") ?? "12";
     if (phaseParam === "3") {
       const phase3 = await runPhase3(supabase, Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
       return new Response(JSON.stringify({ note: "Phase 3 only (?phase=3).", asOf: todayStr, phase3 }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
+    }
+    if (phaseParam === "3c") {
+      const phase3c = await runPhase3c(supabase, Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      return new Response(JSON.stringify({ note: "Phase 3c only (?phase=3c) -- item 2c, EXPLORATORY 2004+ proxy-extended window.", asOf: todayStr, phase3c }, null, 2), { headers: { ...CORS, "Content-Type": "application/json" } });
     }
 
     // ── 1. Regime layer: reproduce today's live inputs, exactly as ──────────

@@ -665,7 +665,19 @@
         "cagrCi95": [
           -0.01,
           2.47
-        ]
+        ],
+        "meanMaxDDDiff": 3.02,
+        "maxDDCi90": [
+          0,
+          8.56
+        ],
+        "maxDDCi95": [
+          -0.05,
+          9.43
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
       },
       "L4-L2 (near-term tilt, no overlays)": {
         "meanSharpeDiff": 0.114,
@@ -685,7 +697,19 @@
         "cagrCi95": [
           -0.03,
           2.7
-        ]
+        ],
+        "meanMaxDDDiff": 2.6,
+        "maxDDCi90": [
+          -1.24,
+          9.58
+        ],
+        "maxDDCi95": [
+          -1.62,
+          10.68
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
       },
       "L2-L0 (regime switching)": {
         "meanSharpeDiff": -0.407,
@@ -705,7 +729,19 @@
         "cagrCi95": [
           -7.4,
           1.5
-        ]
+        ],
+        "meanMaxDDDiff": -5.27,
+        "maxDDCi90": [
+          -17.01,
+          6.29
+        ],
+        "maxDDCi95": [
+          -19.35,
+          8.95
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
       },
       "L1-L0 (overlays on static)": {
         "meanSharpeDiff": 0.136,
@@ -725,7 +761,19 @@
         "cagrCi95": [
           -2.8,
           2.09
-        ]
+        ],
+        "meanMaxDDDiff": 7.89,
+        "maxDDCi90": [
+          1.91,
+          17.22
+        ],
+        "maxDDCi95": [
+          1.04,
+          18.48
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
       },
       "L3-L2 (overlays on structural)": {
         "meanSharpeDiff": 0.047,
@@ -745,7 +793,19 @@
         "cagrCi95": [
           -1.79,
           2.29
-        ]
+        ],
+        "meanMaxDDDiff": 5.95,
+        "maxDDCi90": [
+          -0.37,
+          15.35
+        ],
+        "maxDDCi95": [
+          -1.45,
+          16.77
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
       },
       "L5-L4 (overlays on top of the blend)": {
         "meanSharpeDiff": 0.062,
@@ -765,7 +825,19 @@
         "cagrCi95": [
           -2.09,
           2.32
-        ]
+        ],
+        "meanMaxDDDiff": 6.37,
+        "maxDDCi90": [
+          0.1,
+          14.13
+        ],
+        "maxDDCi95": [
+          -1.47,
+          15.98
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
       },
       "L5-L0 (whole live stack)": {
         "meanSharpeDiff": -0.231,
@@ -785,7 +857,83 @@
         "cagrCi95": [
           -5.76,
           2.42
-        ]
+        ],
+        "meanMaxDDDiff": 3.71,
+        "maxDDCi90": [
+          -4.27,
+          14.79
+        ],
+        "maxDDCi95": [
+          -5.1,
+          17.89
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
+      },
+      "L5-L1 (EXPLORATORY: live stack vs static+overlays -- isolates regime-switching+tilt once overlays are already credited)": {
+        "meanSharpeDiff": -0.367,
+        "sharpeCi90": [
+          -0.65,
+          -0.02
+        ],
+        "sharpeCi95": [
+          -0.7,
+          0.06
+        ],
+        "meanCagrDiff": -1.46,
+        "cagrCi90": [
+          -3.33,
+          0.85
+        ],
+        "cagrCi95": [
+          -3.76,
+          1.08
+        ],
+        "meanMaxDDDiff": -4.18,
+        "maxDDCi90": [
+          -8.06,
+          0.27
+        ],
+        "maxDDCi95": [
+          -8.96,
+          1.1
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "EXPLORATORY"
+      },
+      "L3-L1 (EXPLORATORY: structural+overlays vs static+overlays -- isolates regime-switching value with overlays already present on both sides)": {
+        "meanSharpeDiff": -0.497,
+        "sharpeCi90": [
+          -0.9,
+          -0.08
+        ],
+        "sharpeCi95": [
+          -0.94,
+          0.01
+        ],
+        "meanCagrDiff": -2.35,
+        "cagrCi90": [
+          -4.88,
+          0.71
+        ],
+        "cagrCi95": [
+          -5.22,
+          0.91
+        ],
+        "meanMaxDDDiff": -7.2,
+        "maxDDCi90": [
+          -13.72,
+          -1.21
+        ],
+        "maxDDCi95": [
+          -15.44,
+          -0.5
+        ],
+        "n": 145,
+        "tooThinToBootstrap": false,
+        "status": "EXPLORATORY"
       },
       "_note": "L5'-L3/L4-L2 pairings are identical to L5-L3/L4-L2 above, since L5=L5' historically (no capex history to distinguish them) -- not computed twice."
     },
@@ -1729,14 +1877,14 @@
         "finalMultiple": 3.32
       },
       "standardGB": {
-        "cagr": 0.0826,
-        "total_return": 5.9404,
-        "volatility": 0.0811,
-        "sharpe": 0.5376,
-        "sortino": 0.5039,
+        "cagr": 0.0825,
+        "total_return": 5.9348,
+        "volatility": 0.0812,
+        "sharpe": 0.5372,
+        "sortino": 0.5034,
         "max_dd": -0.1779,
         "max_dd_months": 29,
-        "calmar": 0.4641,
+        "calmar": 0.4639,
         "best_year": 0.2025,
         "worst_year": -0.1335,
         "annual_returns": [
@@ -1842,19 +1990,19 @@
           },
           {
             "year": 2026,
-            "ret": 0.0129
+            "ret": 0.0121
           }
         ]
       },
       "hedgedGB": {
-        "cagr": 0.0863,
-        "total_return": 6.5401,
+        "cagr": 0.0862,
+        "total_return": 6.5341,
         "volatility": 0.0811,
-        "sharpe": 0.58,
-        "sortino": 0.5667,
+        "sharpe": 0.5795,
+        "sortino": 0.5662,
         "max_dd": -0.149,
         "max_dd_months": 23,
-        "calmar": 0.5789,
+        "calmar": 0.5787,
         "best_year": 0.2193,
         "worst_year": -0.0943,
         "annual_returns": [
@@ -1884,7 +2032,7 @@
           },
           {
             "year": 2007,
-            "ret": 0.106
+            "ret": 0.1059
           },
           {
             "year": 2008,
@@ -1960,19 +2108,19 @@
           },
           {
             "year": 2026,
-            "ret": 0.0289
+            "ret": 0.0281
           }
         ]
       },
       "oldMediumTermRegimeDrivenLane": {
-        "cagr": 0.0866,
-        "total_return": 6.2453,
+        "cagr": 0.0865,
+        "total_return": 6.2265,
         "volatility": 0.1052,
-        "sharpe": 0.4727,
-        "sortino": 0.4196,
+        "sharpe": 0.4714,
+        "sortino": 0.4183,
         "max_dd": -0.36,
         "max_dd_months": 39,
-        "calmar": 0.2406,
+        "calmar": 0.2403,
         "best_year": 0.3195,
         "worst_year": -0.2452,
         "annual_returns": [
@@ -2070,7 +2218,7 @@
           },
           {
             "year": 2026,
-            "ret": 0.0661
+            "ret": 0.0634
           }
         ]
       },
@@ -2080,6 +2228,1182 @@
       "from": "2014-11",
       "to": "2026-11",
       "nMonths": 145
+    },
+    "subPeriodPairs": {
+      "note": "EXPLORATORY (item 2d). tooThinToBootstrap=true means the CI fields are NaN by design -- the sub-period had fewer than 12 months, too few for a 6-month-block resample to mean anything; meanSharpeDiff/meanCagrDiff/meanMaxDDDiff are still the real point estimates (computed directly, not bootstrapped) in that case.",
+      "L2-L0": {
+        "2022": {
+          "meanSharpeDiff": 0.899,
+          "sharpeCi90": [
+            -0.07,
+            2.22
+          ],
+          "sharpeCi95": [
+            -0.33,
+            2.8
+          ],
+          "meanCagrDiff": 9.4,
+          "cagrCi90": [
+            2.98,
+            16.67
+          ],
+          "cagrCi95": [
+            0.81,
+            18.3
+          ],
+          "meanMaxDDDiff": 5.53,
+          "maxDDCi90": [
+            0.74,
+            11.06
+          ],
+          "maxDDCi95": [
+            0.27,
+            11.95
+          ],
+          "n": 12,
+          "tooThinToBootstrap": false
+        },
+        "2014-2019": {
+          "meanSharpeDiff": 0.05,
+          "sharpeCi90": [
+            -0.56,
+            0.75
+          ],
+          "sharpeCi95": [
+            -0.65,
+            0.84
+          ],
+          "meanCagrDiff": 1.74,
+          "cagrCi90": [
+            -2.04,
+            5.84
+          ],
+          "cagrCi95": [
+            -2.74,
+            6.64
+          ],
+          "meanMaxDDDiff": -0.22,
+          "maxDDCi90": [
+            -5.21,
+            6.31
+          ],
+          "maxDDCi95": [
+            -5.96,
+            7.81
+          ],
+          "n": 62,
+          "tooThinToBootstrap": false
+        },
+        "2020-2021": {
+          "meanSharpeDiff": -1.743,
+          "sharpeCi90": [
+            -2.56,
+            -1.02
+          ],
+          "sharpeCi95": [
+            -2.68,
+            -0.9
+          ],
+          "meanCagrDiff": -16,
+          "cagrCi90": [
+            -22.89,
+            -8.67
+          ],
+          "cagrCi95": [
+            -24.25,
+            -7.44
+          ],
+          "meanMaxDDDiff": -8.71,
+          "maxDDCi90": [
+            -16.33,
+            -2.61
+          ],
+          "maxDDCi95": [
+            -18.02,
+            -2.61
+          ],
+          "n": 24,
+          "tooThinToBootstrap": false
+        },
+        "2023+": {
+          "meanSharpeDiff": -0.799,
+          "sharpeCi90": [
+            -1.19,
+            -0.42
+          ],
+          "sharpeCi95": [
+            -1.29,
+            -0.38
+          ],
+          "meanCagrDiff": -6.75,
+          "cagrCi90": [
+            -10.21,
+            -3.58
+          ],
+          "cagrCi95": [
+            -10.89,
+            -2.92
+          ],
+          "meanMaxDDDiff": -8.95,
+          "maxDDCi90": [
+            -16.59,
+            -2.67
+          ],
+          "maxDDCi95": [
+            -19.1,
+            -1.86
+          ],
+          "n": 47,
+          "tooThinToBootstrap": false
+        }
+      },
+      "L5-L1": {
+        "2022": {
+          "meanSharpeDiff": 1.324,
+          "sharpeCi90": [
+            0.03,
+            2.68
+          ],
+          "sharpeCi95": [
+            -0.21,
+            3.09
+          ],
+          "meanCagrDiff": 3.66,
+          "cagrCi90": [
+            -2.09,
+            9.67
+          ],
+          "cagrCi95": [
+            -3.21,
+            10.98
+          ],
+          "meanMaxDDDiff": -0.23,
+          "maxDDCi90": [
+            -3.12,
+            2.52
+          ],
+          "maxDDCi95": [
+            -3.86,
+            3.34
+          ],
+          "n": 12,
+          "tooThinToBootstrap": false
+        },
+        "2014-2019": {
+          "meanSharpeDiff": -0.109,
+          "sharpeCi90": [
+            -0.65,
+            0.46
+          ],
+          "sharpeCi95": [
+            -0.75,
+            0.54
+          ],
+          "meanCagrDiff": 0.74,
+          "cagrCi90": [
+            -2.32,
+            3.78
+          ],
+          "cagrCi95": [
+            -2.76,
+            4.41
+          ],
+          "meanMaxDDDiff": -1,
+          "maxDDCi90": [
+            -4.25,
+            2.03
+          ],
+          "maxDDCi95": [
+            -6.06,
+            2.84
+          ],
+          "n": 62,
+          "tooThinToBootstrap": false
+        },
+        "2020-2021": {
+          "meanSharpeDiff": -1.011,
+          "sharpeCi90": [
+            -1.39,
+            -0.64
+          ],
+          "sharpeCi95": [
+            -1.55,
+            -0.59
+          ],
+          "meanCagrDiff": -5.69,
+          "cagrCi90": [
+            -8.04,
+            -3.36
+          ],
+          "cagrCi95": [
+            -8.38,
+            -3.01
+          ],
+          "meanMaxDDDiff": -2.18,
+          "maxDDCi90": [
+            -5.33,
+            -0.09
+          ],
+          "maxDDCi95": [
+            -6,
+            0.05
+          ],
+          "n": 24,
+          "tooThinToBootstrap": false
+        },
+        "2023+": {
+          "meanSharpeDiff": -0.651,
+          "sharpeCi90": [
+            -1.03,
+            -0.25
+          ],
+          "sharpeCi95": [
+            -1.07,
+            -0.14
+          ],
+          "meanCagrDiff": -3.93,
+          "cagrCi90": [
+            -6.77,
+            -0.86
+          ],
+          "cagrCi95": [
+            -7.39,
+            -0.38
+          ],
+          "meanMaxDDDiff": -5.5,
+          "maxDDCi90": [
+            -10.39,
+            -2.76
+          ],
+          "maxDDCi95": [
+            -12.06,
+            -2.3
+          ],
+          "n": 47,
+          "tooThinToBootstrap": false
+        }
+      }
+    },
+    "overrideFightingStructural": {
+      "note": "EXPLORATORY (item 2e) -- months where the near-term override pulled toward rising growth while the structural classifier read falling growth, and the resulting eq-bucket weight change. Not in the original Sec5 pre-registration.",
+      "nMonths": 101,
+      "pctOfWindow": 69.7,
+      "avgEqDeltaPts": 2.77,
+      "maxEqDeltaPts": 15,
+      "months": [
+        {
+          "month": "2015-07",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2015-08",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2015-09",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2015-10",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2015-11",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.02,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 6,
+          "eqDeltaPts": 1
+        },
+        {
+          "month": "2015-12",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.08,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 7,
+          "eqDeltaPts": 2
+        },
+        {
+          "month": "2016-01",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-02",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-03",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-04",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-05",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.06,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 7,
+          "eqDeltaPts": 2
+        },
+        {
+          "month": "2016-06",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-07",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-08",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-09",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-10",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-11",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2016-12",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 20,
+          "eqDeltaPts": 15
+        },
+        {
+          "month": "2017-01",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.38,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 11,
+          "eqDeltaPts": 6
+        },
+        {
+          "month": "2017-02",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.32,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2017-03",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.22,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 8,
+          "eqDeltaPts": 3
+        },
+        {
+          "month": "2017-04",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.24,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 9,
+          "eqDeltaPts": 4
+        },
+        {
+          "month": "2017-05",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2017-06",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.02,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2017-07",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.22,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 8,
+          "eqDeltaPts": 3
+        },
+        {
+          "month": "2017-08",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.24,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 12,
+          "eqDeltaPts": 7
+        },
+        {
+          "month": "2017-09",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2017-10",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2017-11",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.2,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 11,
+          "eqDeltaPts": 6
+        },
+        {
+          "month": "2017-12",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.2,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 8,
+          "eqDeltaPts": 3
+        },
+        {
+          "month": "2020-01",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-02",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-03",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-04",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-05",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-06",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-07",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-08",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-09",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2020-10",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 20,
+          "eqDeltaPts": 15
+        },
+        {
+          "month": "2020-11",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 13,
+          "eqDeltaPts": 8
+        },
+        {
+          "month": "2020-12",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 13,
+          "eqDeltaPts": 8
+        },
+        {
+          "month": "2021-01",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.48,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 12,
+          "eqDeltaPts": 7
+        },
+        {
+          "month": "2021-02",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.36,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2021-03",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.3,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2022-04",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.26,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 9,
+          "eqDeltaPts": 4
+        },
+        {
+          "month": "2022-05",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.26,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 9,
+          "eqDeltaPts": 4
+        },
+        {
+          "month": "2022-06",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.34,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2022-07",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.36,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2022-08",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2022-09",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_ri",
+          "lambda": 0.3,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2022-10",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.48,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 19,
+          "eqDeltaPts": 14
+        },
+        {
+          "month": "2022-11",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 20,
+          "eqDeltaPts": 15
+        },
+        {
+          "month": "2022-12",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 20,
+          "eqDeltaPts": 15
+        },
+        {
+          "month": "2023-01",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.5,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 20,
+          "eqDeltaPts": 15
+        },
+        {
+          "month": "2023-02",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.3,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 14,
+          "eqDeltaPts": 9
+        },
+        {
+          "month": "2023-03",
+          "baseKey": "fg_ri",
+          "nearKey": "rg_fi",
+          "lambda": 0.16,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2023-04",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2023-05",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2023-06",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2023-07",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.32,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 15,
+          "eqDeltaPts": 10
+        },
+        {
+          "month": "2023-08",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.2,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 11,
+          "eqDeltaPts": 6
+        },
+        {
+          "month": "2023-09",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.16,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2023-10",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2023-11",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2023-12",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-01",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.12,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 9,
+          "eqDeltaPts": 4
+        },
+        {
+          "month": "2024-02",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-03",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-04",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-05",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-06",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-07",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-08",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-09",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-10",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-11",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2024-12",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-01",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-02",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-03",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-04",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.36,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 16,
+          "eqDeltaPts": 11
+        },
+        {
+          "month": "2025-05",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-06",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.36,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 16,
+          "eqDeltaPts": 11
+        },
+        {
+          "month": "2025-07",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-08",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-09",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-10",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2025-11",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.08,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 7,
+          "eqDeltaPts": 2
+        },
+        {
+          "month": "2025-12",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.08,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 7,
+          "eqDeltaPts": 2
+        },
+        {
+          "month": "2026-01",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.02,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 6,
+          "eqDeltaPts": 1
+        },
+        {
+          "month": "2026-02",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2026-03",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2026-04",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2026-05",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2026-06",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2026-07",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_fi",
+          "lambda": 0.32,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 15,
+          "eqDeltaPts": 10
+        },
+        {
+          "month": "2026-08",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.34,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2026-09",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 5,
+          "eqDeltaPts": 0
+        },
+        {
+          "month": "2026-10",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.3,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 10,
+          "eqDeltaPts": 5
+        },
+        {
+          "month": "2026-11",
+          "baseKey": "fg_fi",
+          "nearKey": "rg_ri",
+          "lambda": 0.44,
+          "structOnlyEqPct": 5,
+          "blendedEqPct": 12,
+          "eqDeltaPts": 7
+        }
+      ]
+    },
+    "extended": {
+      "note": "EXPLORATORY (item 2c) moved to its own endpoint: GET ?phase=3c. Combining it with phase=3's own computation exceeded the platform's CPU-time budget."
     }
   }
 }

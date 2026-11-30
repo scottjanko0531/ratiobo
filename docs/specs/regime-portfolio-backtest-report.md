@@ -103,6 +103,80 @@ Across all 145 months: the near-term override's own confirmed key (`nearKey`) is
 
 None of the three existing tools used the realized rate before this. `all-weather-alpha-backtest`/`kiss-portfolio-backtest` were not modified — report only, per instruction. `/backtesting` is untouched — Phase 4, after Scott's review.
 
+## Exploratory round (2026-11-30) — items 2a-2e, additional report-only analysis
+
+**Computed after Phase 3 was pushed and deployed.** Only item 2a below was in the original §5 pre-registration — everything else (2b–2e) is **EXPLORATORY**, labeled as such per Scott's explicit instruction. No writes, no changes to any lane's underlying logic. `?phase=3` now returns 2a/2b/2d/2e inline; item 2c (the proxy-extended window) is split into its own `?phase=3c` endpoint — combining it with `?phase=3`'s own computation hit the platform's CPU-time budget (confirmed via `function_logs`: `"CPU Time exceeded"`, not a wall-clock timeout), so it's reported here but computed separately, same reason Phase 3 itself was already split from Phase 1/2.
+
+### 2a. L5 − L0 (whole live stack vs. static) — pre-registered, reported in full this time
+
+| | Mean diff | 90% CI | 95% CI |
+|---|---|---|---|
+| Sharpe | **−0.231** | [−0.66, 0.19] | [−0.70, 0.35] |
+| CAGR (pp) | −1.95 | [−5.05, 1.28] | [−5.76, 2.42] |
+| Max DD (pp) | +3.71 | [−4.27, 14.79] | [−5.10, 17.89] |
+
+Neither CI excludes zero at either confidence level. The live stack (regime switching + near-term tilt + overlays, as actually run) is **not distinguishable from static All Weather** over this window — consistent with the headline verdict above (§1's tilt gain doesn't fully offset §2's regime-switching drag).
+
+### 2b. EXPLORATORY — L5 − L1 and L3 − L1
+
+Isolates the switching/tilt layers' own value *after* overlays are already credited to both sides — a cleaner read than L2−L0 (no overlays on either side).
+
+| Pair | Sharpe diff | 90% CI | 95% CI | CAGR diff (pp) | Max DD diff (pp) |
+|---|---|---|---|---|---|
+| L5 − L1 (live stack vs. static+overlays) | **−0.367** | [−0.65, **−0.02**] | [−0.70, 0.06] | −1.46 | −4.18 |
+| L3 − L1 (structural+overlays vs. static+overlays) | **−0.497** | [−0.90, **−0.08**] | [−0.94, 0.01] | −2.35 | −7.20 |
+
+Both 90% CIs exclude zero on the **negative** side — once overlays are already credited to the static baseline, adding regime-switching (with or without the near-term tilt on top) is a genuine Sharpe *drag* at 90% confidence, not just "not distinguishable." The 95% CIs only barely fail to exclude zero. This sharpens §2's "not distinguishable" verdict: regime-switching's drag is more statistically visible once you stop also crediting it with the overlay layer's own Sharpe contribution (L2−L0 conflates the two).
+
+### 2c. EXPLORATORY — 2004+ proxy-extended window (spec D-3 secondary window)
+
+Re-runs every lane and every pair on a 2004-03 to 2026-11 window (273 months), proxy-spliced via Yahoo daily chart data (`GC=F`→GLD, `VGTSX`→VXUS, `VEIEX`→VWO, `PCRIX`→PDBC, `VIPSX`→VTIP; USFR's pre-2014-02-04 cash proxy is SHY, native-to-native, same as the primary window already uses) — now includes 2008 GFC, 2011 debt-ceiling/EU crisis, 2013 taper tantrum. **Caveat, confirmed not assumed:** the near-term growth axis has no data before 2012-01 (`nearterm-signal-backtest`'s own `step3b` source), so L4/L5 are mechanically identical to L2/L3 for 2004–2011 — the blend silently can't activate before then. Bootstrap draws reduced to 2,000 (from 10,000) for this endpoint's own CPU budget.
+
+| Lane | CAGR | Sharpe | Max DD |
+|---|---|---|---|
+| L0 (static) | 6.64% | 0.63 | −22.1% |
+| L1 (static+overlay) | 6.14% | 0.87 | −6.4% |
+| L2 (structural) | 4.70% | 0.32 | −27.0% |
+| L3 (structural+overlay) | 4.54% | 0.43 | −12.9% |
+| L4 (blend, no overlay) | 5.31% | 0.37 | −27.0% |
+| L5 (blend+overlay, as run) | 5.04% | 0.50 | −10.7% |
+
+| Pair | Native 2014+ Sharpe diff (90% CI) | 2004+ Sharpe diff (90% CI) | 2012+ bounded (90% CI) |
+|---|---|---|---|
+| L5 − L3 | +0.13 [0.01, 0.31] | +0.07 [0.00, 0.16] | +0.13 [0.01, 0.31] |
+| L4 − L2 | +0.11 [0.00, 0.29] | +0.05 [−0.01, 0.11] | +0.10 [−0.01, 0.25] |
+| L2 − L0 | −0.41 [−0.83, 0.04] | −0.29 [−0.62, −0.01] | n/a (not near-term-dependent) |
+| L1 − L0 | +0.14 [−0.10, 0.44] | +0.24 [0.02, 0.49] | n/a |
+| L3 − L2 | +0.05 [−0.15, 0.28] | +0.11 [−0.11, 0.31] | n/a |
+| L5 − L4 | +0.06 [−0.16, 0.31] | +0.14 [−0.07, 0.33] | +0.07 [−0.15, 0.31] |
+| L5 − L0 | −0.23 [−0.66, 0.19] | −0.11 [−0.45, 0.26] | −0.07 [−0.51, 0.31] |
+| L5 − L1 (EXPL.) | −0.37 [−0.65, −0.02] | −0.36 [−0.65, −0.09] | −0.23 [−0.56, 0.11] |
+| L3 − L1 (EXPL.) | −0.50 [−0.90, −0.08] | −0.43 [−0.73, −0.14] | n/a |
+
+Including 2008/2011/2013 doesn't flip any verdict's sign, and the regime-switching drag (L2−L0, L5−L1, L3−L1) actually sharpens at 95%+ confidence once the GFC is in-sample — static All Weather's own unhedged drawdown through 2008 (−22.1%) makes the static baseline's tail risk visible in a way the 2014+ window, which skips 2008 entirely, cannot. The near-term-tilt pairs (L5−L3, L4−L2) hold up directionally (still positive) but the point estimate shrinks over the full 2004+ span — expected, since the tilt mechanically can't act before 2012 and the extra 2004–2011 months dilute the average toward zero; the 2012+ bounded column is the fairer read of the tilt's own value on this wider window, and it's close to the native-window number.
+
+### 2d. EXPLORATORY — sub-period table, L2 − L0 and L5 − L1
+
+| Sub-period | n (months) | L2 − L0 Sharpe diff | 90% CI | L5 − L1 Sharpe diff | 90% CI |
+|---|---|---|---|---|---|
+| 2014–2019 | 62 | +0.05 | [−0.56, 0.75] | −0.11 | [−0.65, 0.46] |
+| 2020–2021 | 24 | **−1.74** | [−2.56, −1.02] | **−1.01** | [−1.39, −0.64] |
+| 2022 | 12 | +0.90 | [−0.07, 2.22]† | +1.32 | [0.03, 2.68]† |
+| 2023+ | 47 | **−0.80** | [−1.19, −0.42] | **−0.65** | [−1.03, −0.25] |
+
+†2022 is exactly 12 months — two block-lengths at mean-block-6 — short enough that the CI is reported with a caveat rather than silently trusted at full confidence; no sub-period here was thin enough (n<12) to suppress a CI outright, but 2022 is the thinnest one computed.
+
+Both pairs tell the *same* story across sub-periods, which is itself informative: regime-switching's drag is concentrated in 2020-2021 (COVID whipsaw — both CIs exclude zero, strongly negative) and 2023+ (both CIs exclude zero, negative), while 2022 is the one period where switching *helped* (both point estimates positive, though the CI is thin and only L5−L1's excludes zero). 2014-2019 shows no significant effect either way. This is consistent with regime-switching being a net drag specifically because it mistimes the two sharpest/fastest regime transitions in the window (COVID crash/recovery, and the 2023+ disinflation/AI-equity regime), not because it's uniformly bad.
+
+### 2e. EXPLORATORY — override fighting the structural classifier
+
+Months where the near-term blend's confirmed key (`nearKey`) pointed to rising growth (`rg_*`) while the structural classifier (`baseKey`) simultaneously read falling growth (`fg_*`) — the near-term override actively disagreeing with, not just supplementing, the structural read.
+
+- **101 of 145 months (69.7%)** meet this condition.
+- This number is a direct, mechanical consequence of the already-logged growth-composite finding (see "Growth-half structural finding" below): `nearKey` is **never** `fg_*` anywhere in this 145-month window (distribution: `rg_fi` 89, inactive 32, `rg_ri` 24, `fg_*` **0**) — so *every* month the structural base reads `fg_*` and the near-term clock is active at all, it mechanically counts as "fighting." This isn't a new finding; it's the existing diagnosis showing up quantitatively at the portfolio-weight level for the first time.
+- Of those 101 months, only **43** had `lambda > 0` (the override had actually cleared the confidence floor and moved weights at all) — the rest were "fighting" in direction but had zero actual effect on the portfolio.
+- **Average eq-bucket weight change across all 101 fighting months: +2.77pp** (blended vs. structural-only). **Restricted to the 43 months where it actually fired: +6.51pp**, max **+15.0pp**. The override, when active, pulls the equity bucket meaningfully overweight relative to what the structural-only classifier alone would hold — in the specific direction a falling-growth read would normally argue against.
+
 ## Scope notes (logged, not hidden)
 
 - L5b and the L5/L5′ distinction are both moot historically — no capex series to replay. Real content only in Phase 1's live snapshot.

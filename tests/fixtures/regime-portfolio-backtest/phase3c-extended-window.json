@@ -1,0 +1,535 @@
+{
+  "note": "Phase 3c only (?phase=3c) -- item 2c, EXPLORATORY 2004+ proxy-extended window.",
+  "asOf": "2026-11-30",
+  "phase3c": {
+    "note": "EXPLORATORY (item 2c). Window: 2004-03 to 2026-11 (proxy-spliced -- GC=F->GLD, VGTSX->VXUS, VEIEX->VWO, PCRIX->PDBC, VIPSX->VTIP via Yahoo daily chart data; USFR's own pre-2014-02-04 cash proxy is SHY, native-to-native, same as the primary window already uses). Includes 2008 GFC, 2011 debt-ceiling/EU crisis, 2013 taper tantrum. Bootstrap draws reduced to 2,000 (not phase=3's 10,000) to fit this endpoint's own CPU-time budget -- still block-bootstrapped with the same mean-6-month block, just fewer draws. Report these numbers SIDE BY SIDE with phase=3's own laneResults/bootstrap (native 2014+), not as a replacement.",
+    "nearTermCaveat": "L4/L5 and any pair naming them (nearTermDependent:true below) are mechanically identical to L2/L3 for 2004-01 through 2011-12 -- the near-term growth axis has no data before 2012-01, so buildRegimeBlendMonthly silently falls back to structural-only for those months. bootstrap2012PlusBoundedForNearTermPairs re-runs those same pairs bounded to 2012-01+ only, for a read that isn't diluted by 8 years of a blend that mechanically couldn't activate.",
+    "window": {
+      "from": "2004-03",
+      "to": "2026-11"
+    },
+    "laneStats": {
+      "L0": {
+        "cagrPct": 6.64,
+        "volPct": 8.05,
+        "sharpe": 0.63,
+        "sortino": 0.9,
+        "maxDrawdownPct": -22.1,
+        "maxDrawdownDurationMonths": 26,
+        "calmar": 0.3,
+        "n": 273
+      },
+      "L1": {
+        "cagrPct": 6.14,
+        "volPct": 5.03,
+        "sharpe": 0.87,
+        "sortino": 1.48,
+        "maxDrawdownPct": -6.4,
+        "maxDrawdownDurationMonths": 20,
+        "calmar": 0.96,
+        "n": 273
+      },
+      "L2": {
+        "cagrPct": 4.7,
+        "volPct": 10.8,
+        "sharpe": 0.32,
+        "sortino": 0.45,
+        "maxDrawdownPct": -26.98,
+        "maxDrawdownDurationMonths": 68,
+        "calmar": 0.17,
+        "n": 273
+      },
+      "L3": {
+        "cagrPct": 4.54,
+        "volPct": 6.91,
+        "sharpe": 0.43,
+        "sortino": 0.67,
+        "maxDrawdownPct": -12.91,
+        "maxDrawdownDurationMonths": 72,
+        "calmar": 0.35,
+        "n": 273
+      },
+      "L4": {
+        "cagrPct": 5.31,
+        "volPct": 10.84,
+        "sharpe": 0.37,
+        "sortino": 0.53,
+        "maxDrawdownPct": -26.98,
+        "maxDrawdownDurationMonths": 37,
+        "calmar": 0.2,
+        "n": 273
+      },
+      "L5": {
+        "cagrPct": 5.04,
+        "volPct": 6.77,
+        "sharpe": 0.5,
+        "sortino": 0.82,
+        "maxDrawdownPct": -10.72,
+        "maxDrawdownDurationMonths": 35,
+        "calmar": 0.47,
+        "n": 273
+      }
+    },
+    "bootstrapFullWindow": {
+      "L5-L3 (near-term tilt, as actually run)": {
+        "meanSharpeDiff": 0.073,
+        "sharpeCi90": [
+          0,
+          0.16
+        ],
+        "sharpeCi95": [
+          0,
+          0.2
+        ],
+        "meanCagrDiff": 0.45,
+        "cagrCi90": [
+          0,
+          0.98
+        ],
+        "cagrCi95": [
+          -0.04,
+          1.26
+        ],
+        "meanMaxDDDiff": 1.98,
+        "maxDDCi90": [
+          -0.04,
+          6.96
+        ],
+        "maxDDCi95": [
+          -0.21,
+          10.48
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": true
+      },
+      "L4-L2 (near-term tilt, no overlays)": {
+        "meanSharpeDiff": 0.048,
+        "sharpeCi90": [
+          -0.01,
+          0.11
+        ],
+        "sharpeCi95": [
+          -0.01,
+          0.14
+        ],
+        "meanCagrDiff": 0.54,
+        "cagrCi90": [
+          -0.06,
+          1.29
+        ],
+        "cagrCi95": [
+          -0.11,
+          1.48
+        ],
+        "meanMaxDDDiff": 0.53,
+        "maxDDCi90": [
+          -0.78,
+          4.04
+        ],
+        "maxDDCi95": [
+          -1.4,
+          6.28
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": true
+      },
+      "L2-L0 (regime switching)": {
+        "meanSharpeDiff": -0.294,
+        "sharpeCi90": [
+          -0.62,
+          -0.01
+        ],
+        "sharpeCi95": [
+          -0.67,
+          0.03
+        ],
+        "meanCagrDiff": -1.78,
+        "cagrCi90": [
+          -4.5,
+          0.84
+        ],
+        "cagrCi95": [
+          -5.09,
+          1.1
+        ],
+        "meanMaxDDDiff": -3.86,
+        "maxDDCi90": [
+          -13.19,
+          4.81
+        ],
+        "maxDDCi95": [
+          -15.68,
+          7.39
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": false
+      },
+      "L1-L0 (overlays on static)": {
+        "meanSharpeDiff": 0.244,
+        "sharpeCi90": [
+          0.02,
+          0.49
+        ],
+        "sharpeCi95": [
+          -0.01,
+          0.54
+        ],
+        "meanCagrDiff": -0.45,
+        "cagrCi90": [
+          -1.84,
+          0.94
+        ],
+        "cagrCi95": [
+          -2.01,
+          1.38
+        ],
+        "meanMaxDDDiff": 13.21,
+        "maxDDCi90": [
+          4.47,
+          28.55
+        ],
+        "maxDDCi95": [
+          3.26,
+          28.93
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": false
+      },
+      "L3-L2 (overlays on structural)": {
+        "meanSharpeDiff": 0.11,
+        "sharpeCi90": [
+          -0.11,
+          0.31
+        ],
+        "sharpeCi95": [
+          -0.15,
+          0.36
+        ],
+        "meanCagrDiff": -0.13,
+        "cagrCi90": [
+          -2.16,
+          1.69
+        ],
+        "cagrCi95": [
+          -2.48,
+          1.91
+        ],
+        "meanMaxDDDiff": 12.11,
+        "maxDDCi90": [
+          0.96,
+          26.69
+        ],
+        "maxDDCi95": [
+          -1.16,
+          27.96
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": false
+      },
+      "L5-L4 (overlays on top of the blend)": {
+        "meanSharpeDiff": 0.135,
+        "sharpeCi90": [
+          -0.07,
+          0.33
+        ],
+        "sharpeCi95": [
+          -0.12,
+          0.37
+        ],
+        "meanCagrDiff": -0.22,
+        "cagrCi90": [
+          -2.1,
+          1.59
+        ],
+        "cagrCi95": [
+          -2.47,
+          1.84
+        ],
+        "meanMaxDDDiff": 13.56,
+        "maxDDCi90": [
+          4.81,
+          27.36
+        ],
+        "maxDDCi95": [
+          2.45,
+          28.45
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": true
+      },
+      "L5-L0 (whole live stack)": {
+        "meanSharpeDiff": -0.111,
+        "sharpeCi90": [
+          -0.45,
+          0.26
+        ],
+        "sharpeCi95": [
+          -0.53,
+          0.3
+        ],
+        "meanCagrDiff": -1.46,
+        "cagrCi90": [
+          -3.66,
+          1.18
+        ],
+        "cagrCi95": [
+          -3.96,
+          1.61
+        ],
+        "meanMaxDDDiff": 10.23,
+        "maxDDCi90": [
+          -0.13,
+          25.48
+        ],
+        "maxDDCi95": [
+          -3.95,
+          28.11
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered",
+        "nearTermDependent": true
+      },
+      "L5-L1 (EXPLORATORY: live stack vs static+overlays)": {
+        "meanSharpeDiff": -0.355,
+        "sharpeCi90": [
+          -0.65,
+          -0.09
+        ],
+        "sharpeCi95": [
+          -0.69,
+          -0.03
+        ],
+        "meanCagrDiff": -1.01,
+        "cagrCi90": [
+          -2.73,
+          0.57
+        ],
+        "cagrCi95": [
+          -3.01,
+          0.88
+        ],
+        "meanMaxDDDiff": -2.97,
+        "maxDDCi90": [
+          -8.92,
+          1.73
+        ],
+        "maxDDCi95": [
+          -9.8,
+          3.4
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "EXPLORATORY",
+        "nearTermDependent": true
+      },
+      "L3-L1 (EXPLORATORY: structural+overlays vs static+overlays)": {
+        "meanSharpeDiff": -0.428,
+        "sharpeCi90": [
+          -0.73,
+          -0.14
+        ],
+        "sharpeCi95": [
+          -0.78,
+          -0.08
+        ],
+        "meanCagrDiff": -1.46,
+        "cagrCi90": [
+          -3.26,
+          0.3
+        ],
+        "cagrCi95": [
+          -3.64,
+          0.57
+        ],
+        "meanMaxDDDiff": -4.95,
+        "maxDDCi90": [
+          -10.82,
+          0.18
+        ],
+        "maxDDCi95": [
+          -12.88,
+          1.06
+        ],
+        "n": 273,
+        "tooThinToBootstrap": false,
+        "status": "EXPLORATORY",
+        "nearTermDependent": false
+      }
+    },
+    "bootstrap2012PlusBoundedForNearTermPairs": {
+      "L5-L3 (near-term tilt, as actually run)": {
+        "meanSharpeDiff": 0.126,
+        "sharpeCi90": [
+          0.01,
+          0.31
+        ],
+        "sharpeCi95": [
+          0,
+          0.33
+        ],
+        "meanCagrDiff": 0.75,
+        "cagrCi90": [
+          -0.01,
+          1.84
+        ],
+        "cagrCi95": [
+          -0.1,
+          2.15
+        ],
+        "meanMaxDDDiff": 3.86,
+        "maxDDCi90": [
+          0,
+          10.18
+        ],
+        "maxDDCi95": [
+          -0.25,
+          14.04
+        ],
+        "n": 179,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
+      },
+      "L4-L2 (near-term tilt, no overlays)": {
+        "meanSharpeDiff": 0.099,
+        "sharpeCi90": [
+          -0.01,
+          0.25
+        ],
+        "sharpeCi95": [
+          -0.02,
+          0.27
+        ],
+        "meanCagrDiff": 0.93,
+        "cagrCi90": [
+          -0.01,
+          2.26
+        ],
+        "cagrCi95": [
+          -0.08,
+          2.48
+        ],
+        "meanMaxDDDiff": 2.62,
+        "maxDDCi90": [
+          -0.6,
+          8.59
+        ],
+        "maxDDCi95": [
+          -0.72,
+          10.92
+        ],
+        "n": 179,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
+      },
+      "L5-L4 (overlays on top of the blend)": {
+        "meanSharpeDiff": 0.074,
+        "sharpeCi90": [
+          -0.15,
+          0.31
+        ],
+        "sharpeCi95": [
+          -0.23,
+          0.34
+        ],
+        "meanCagrDiff": -0.49,
+        "cagrCi90": [
+          -2.39,
+          1.65
+        ],
+        "cagrCi95": [
+          -2.76,
+          1.99
+        ],
+        "meanMaxDDDiff": 6.69,
+        "maxDDCi90": [
+          -0.43,
+          14.36
+        ],
+        "maxDDCi95": [
+          -0.6,
+          19.92
+        ],
+        "n": 179,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
+      },
+      "L5-L0 (whole live stack)": {
+        "meanSharpeDiff": -0.071,
+        "sharpeCi90": [
+          -0.51,
+          0.31
+        ],
+        "sharpeCi95": [
+          -0.55,
+          0.42
+        ],
+        "meanCagrDiff": -1,
+        "cagrCi90": [
+          -4.06,
+          1.74
+        ],
+        "cagrCi95": [
+          -4.71,
+          2.22
+        ],
+        "meanMaxDDDiff": 4.86,
+        "maxDDCi90": [
+          -2.07,
+          13.63
+        ],
+        "maxDDCi95": [
+          -3.4,
+          16.22
+        ],
+        "n": 179,
+        "tooThinToBootstrap": false,
+        "status": "pre-registered"
+      },
+      "L5-L1 (EXPLORATORY: live stack vs static+overlays)": {
+        "meanSharpeDiff": -0.233,
+        "sharpeCi90": [
+          -0.56,
+          0.11
+        ],
+        "sharpeCi95": [
+          -0.64,
+          0.15
+        ],
+        "meanCagrDiff": -0.52,
+        "cagrCi90": [
+          -2.4,
+          1.29
+        ],
+        "cagrCi95": [
+          -2.65,
+          1.66
+        ],
+        "meanMaxDDDiff": -1.8,
+        "maxDDCi90": [
+          -6.49,
+          1.35
+        ],
+        "maxDDCi95": [
+          -6.96,
+          1.55
+        ],
+        "n": 179,
+        "tooThinToBootstrap": false,
+        "status": "EXPLORATORY"
+      }
+    }
+  }
+}
