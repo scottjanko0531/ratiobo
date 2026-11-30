@@ -257,6 +257,32 @@ Both months match exactly on key, and the reconstructed smoothed confidence land
 
 **Standing checks**: full suite 1125/1125 (unchanged — this item touched two Deno functions, no vitest-covered code). `check-rls.sql`: 0 rows. Forbidden-list diff: clean (`nearterm-signal-backtest` and `regime-portfolio-backtest` are neither of the two forbidden files).
 
+## Item 3 — vol-rule accumulation bug, fixed at the shared source (2026-11-30)
+
+**Fix.** New `supabase/functions/_shared/resizeRules.ts` (`sma`, `stdev`, `trendRuleStates`, `volRuleStates`) — the one real difference from the two buggy originals is `volRuleStates` now actually runs `sumVol += v; countVol++;` inside its loop (confirmed absent in BOTH originals by reading them directly — neither had this line anywhere). `all-weather-alpha-backtest` and `kiss-portfolio-backtest` both had their own local copies deleted and replaced with an import from this one shared module — not two independent fixes. `regime-portfolio-backtest`'s own return-engine-check section ALSO switched to the same import (it already had the correct, accumulating logic locally, from when the bug was first diagnosed in Phase 1 — keeping a third copy around after fixing the other two at a shared source would itself have been "a second independent fix" by omission).
+
+**Correction to Phase 2's own report, found while doing this:** Phase 2's resize-history section (`overlayHistories.resize`) was never actually running the buggy, non-accumulating formula, despite that section's own comment claiming otherwise ("INTENTIONALLY uses all-weather-alpha-backtest's CURRENT, not-yet-fixed volRuleStates"). In fact `regime-portfolio-backtest` never had a second, separately-buggy copy of `volRuleStates` — it only ever had the one (already-correct) copy written for Phase 1's return-engine check, and Phase 2's resize-history code called that exact same function by name. The comment was wrong about what the code did; the Phase 2 numbers themselves (VTI 15.6%, VXUS 32.7%, VWO 36.5%, PDBC 42.0%, GLD 6.9%, TLT 20.6%, VTIP 13.3% "% of days reduced") were always correct, not a deliberately-stale figure that needed recomputing now. Flagging this plainly rather than quietly fixing the comment and moving on.
+
+**All Weather Alpha, old vs. new** (live-fetched both before and after today's deploy — not estimated):
+
+| | Old (bug) | New (fixed) | Δ |
+|---|---|---|---|
+| CAGR | 5.13% | 5.75% | +0.62pp |
+| Vol | 6.17% | 5.67% | −0.50pp |
+| Sharpe | 0.83 | 1.01 | +0.18 |
+| Max DD | −12.19% | −9.97% | +2.22pp (shallower) |
+| Calmar | 0.42 | 0.58 | +0.16 |
+
+`staticDrift`/`staticRebalancedMonthly` (no overlay) are byte-identical before and after, as they must be — the bug only ever lived inside `volRuleStates`, which only the overlay-on lane calls. Every metric improved, not just risk-adjusted ones: the vol-timing cut on GLD/TLT/VTIP now actually engages during real vol spikes, trimming enough drawdown to lift raw CAGR too, not only Sharpe.
+
+**How often each `vol_regime` rule actually fired, old vs. new:** the bug's own structure makes "old" provable without re-running deleted code — `countVol` could never reach `warmup` (the accumulation line never executed), so `reduced` could never become `true`, ever, for any series scored by the buggy function. **Old: GLD/TLT/VTIP all 0.0% of days "reduced," by construction, for the entire 2014-11 to 2026-11 window.** New (live-computed, confirmed via `regime-portfolio-backtest`'s own resize-history reconstruction): **GLD 6.9%, TLT 20.6%, VTIP 13.3%.** `trendRuleStates` (VTI/VXUS/VWO/PDBC) was never buggy — unchanged at 15.6%/32.7%/36.5%/42.0% before and after.
+
+**`kiss-portfolio-backtest`: confirmed the identical bug, fixed the same way.** GLDM's `vol_regime` rule had the identical missing-accumulation pattern (confirmed by reading the file directly — no `sumVol += v; countVol++;` there either). Fixed via the same shared import; `drawdownRuleStates` (VT's own rule) has no such bug and was left untouched. Post-fix output (live-fetched, no pre-fix baseline was captured for KISS specifically — not requested, only "check and fix if the pattern exists" was): `staticRebalancedMonthly` 16.42% CAGR / 16.06% vol / −27.53% maxDD / 1.02 Sharpe; `overlayRebalancedMonthly` 15.36% CAGR / 12.20% vol / −18.90% maxDD / 1.26 Sharpe. Runs cleanly; GLDM's own vol_regime rule is no longer structurally dead code either, by the same proof as above.
+
+**`/backtesting` untouched**, per the explicit instruction — only updates after Scott reviews.
+
+**Standing checks**: full suite 1132/1132 (+7 for the new `tests/resizeRules.test.ts`, proving the fix actually fires on a synthetic vol spike — the exact case the bug made impossible — plus a no-false-positive and a hysteresis-band case). `check-rls.sql`: 0 rows. Forbidden-list diff: clean.
+
 ## Item 4 — flagged now for Phase 3 (not acted on yet)
 
 **Every lane in Phase 3's results that uses the structural key must carry the label "structural key: revised-data proxy (real-time rebuild not yet built)"** — Phase 2 documented the real-time rebuild plan (GDPC1/CPIAUCSL via ALFRED, JC-4) but did not build it; `macro_regime_history` (revised, quarterly) is the only structural-key series this work has actually produced. Logged here so Phase 3 doesn't silently present structural-key-dependent lanes as real-time when they aren't.

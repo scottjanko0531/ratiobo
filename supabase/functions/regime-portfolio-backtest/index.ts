@@ -9,6 +9,7 @@ import {
   capexMultipliersBySymbol, resolveCapexOverlayStatus, mergeExposureMultipliers,
   marketOverlayMultipliersBySymbol, combineAllOverlays, applyOverlayToTargets,
 } from "../_shared/overlayCombiner.ts";
+import { stdev, trendRuleStates, volRuleStates } from "../_shared/resizeRules.ts";
 
 // Regime Portfolio Backtest spec (docs/specs/regime-portfolio-backtest.md),
 // Phase 1: standalone diagnostic, same pattern as this repo's other
@@ -61,34 +62,19 @@ function addDays(dateStr: string, days: number): string {
 function round2(x: number): number { return Math.round(x * 100) / 100; }
 
 // ── Return-engine check (spec §4 Phase 1, item 3) ──────────────────────────
-// Duplicated verbatim from all-weather-alpha-backtest/index.ts (same "exact
-// port, no cross-import" convention this repo's other *-backtest tools
-// already use -- see nearterm-signal-backtest's own header note). trendMaLatest's
-// 0.5% exit band (the real, live compute-asset-resize-signals rule) is
-// intentionally NOT ported here either -- this check's whole point is to
-// validate against all-weather-alpha-backtest's own already-published
-// numbers, so it needs that function's EXACT formula, band or no band.
-//
-// Bug FOUND while building this (not introduced by this file): all-weather-
-// alpha-backtest's own volRuleStates never accumulates sumVol/countVol (no
-// `sumVol += v; countVol++;` anywhere in its loop, confirmed by reading that
-// file directly, line ~90-99) -- so countVol never reaches `warmup` (250),
-// and the vol_regime rule (GLD/TLT/VTIP) NEVER fires as "reduced" anywhere
-// in that function's entire backtest history. Its own published
-// overlayRebalancedMonthly (5.13% CAGR) is therefore really "trend_ma rules
-// only (VTI/VXUS/VWO/PDBC) -- GLD/TLT/VTIP's vol_regime rule is silently
-// dead code in that one function." The REAL production rule (this file's
-// own volRuleStates below, which DOES accumulate -- matching
-// compute-asset-resize-signals' volRegimeLatest exactly) genuinely fires
-// (GLD is reduced=true in live asset_resize_signals right now, 2026-11-29).
-// This function uses the CORRECT (accumulating) version -- more faithful to
-// what live production actually does, which is this whole spec's stated
-// goal -- so its own overlayRebalancedMonthly will legitimately differ from
-// all-weather-alpha-backtest's published number by more than the 0.1%
-// tolerance. Verified by temporarily removing the accumulation here too: it
-// reproduces all-weather-alpha-backtest's 5.13%/6.17%/-12.19%/0.83 exactly,
-// confirming the root cause precisely rather than guessing. Reported to
-// Scott as a found bug in that existing tool, not a defect in this one.
+// Item 3 (Scott, 2026-11-29): trendRuleStates/volRuleStates/stdev now
+// imported from _shared/resizeRules.ts -- this file's own copy was ALREADY
+// the correct, accumulating version (that's how the vol-rule bug in
+// all-weather-alpha-backtest/kiss-portfolio-backtest was originally found
+// and diagnosed, Phase 1), but keeping a third independent copy around
+// after fixing the other two at the shared source would be exactly the
+// "second independent fix" Scott asked not to do. One shared copy, three
+// consumers now (all-weather-alpha-backtest, kiss-portfolio-backtest, this
+// file). trendMaLatest's 0.5% exit band (the real, live
+// compute-asset-resize-signals rule) is still intentionally NOT used here
+// -- this check's whole point is to validate against
+// all-weather-alpha-backtest's own published numbers, which needs that
+// function's exact formula, band or no band.
 type PriceRow = { date: string; close: number };
 async function fetchPrices(supabase: ReturnType<typeof createClient>, symbol: string): Promise<PriceRow[]> {
   let rows: PriceRow[] = [];
@@ -106,48 +92,6 @@ async function fetchPrices(supabase: ReturnType<typeof createClient>, symbol: st
   }
   return rows;
 }
-function stdevArr(arr: number[]): number {
-  const n = arr.length;
-  if (n < 2) return NaN;
-  const mean = arr.reduce((a, b) => a + b, 0) / n;
-  return Math.sqrt(arr.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1));
-}
-function sma(prices: number[], t: number, N: number): number | null {
-  if (t - N + 1 < 0) return null;
-  let s = 0;
-  for (let i = t - N + 1; i <= t; i++) s += prices[i];
-  return s / N;
-}
-function trendRuleStates(closes: number[], N: number): boolean[] {
-  const n = closes.length;
-  const states = new Array(n).fill(false);
-  for (let t = 0; t < n; t++) {
-    const ma = sma(closes, t, N);
-    if (ma == null) continue;
-    states[t] = closes[t] < ma;
-  }
-  return states;
-}
-function volRuleStates(dailyReturns: number[], V: number, triggerMult: number, restoreMult: number, warmup: number): boolean[] {
-  const n = dailyReturns.length;
-  const states = new Array(n).fill(false);
-  const rollingVol: (number | null)[] = new Array(n).fill(null);
-  for (let t = V; t < n; t++) rollingVol[t] = stdevArr(dailyReturns.slice(t - V + 1, t + 1));
-  let reduced = false;
-  let sumVol = 0, countVol = 0;
-  for (let t = 0; t < n; t++) {
-    const v = rollingVol[t];
-    if (v == null) continue;
-    if (countVol >= warmup) {
-      const baseline = sumVol / countVol;
-      if (!reduced && v > baseline * triggerMult) reduced = true;
-      else if (reduced && v < baseline * restoreMult) reduced = false;
-    }
-    states[t] = reduced;
-    sumVol += v; countVol++;
-  }
-  return states;
-}
 function computeStats(portfolioReturns: number[]) {
   const n = portfolioReturns.length;
   let value = 1, peak = 1, maxDD = 0;
@@ -158,7 +102,7 @@ function computeStats(portfolioReturns: number[]) {
   }
   const years = n / 252;
   const cagr = Math.pow(value, 1 / years) - 1;
-  const vol = stdevArr(portfolioReturns) * Math.sqrt(252);
+  const vol = stdev(portfolioReturns) * Math.sqrt(252);
   const sharpe = vol !== 0 ? cagr / vol : NaN;
   return { cagrPct: Math.round(cagr * 10000) / 100, volPct: Math.round(vol * 10000) / 100, maxDrawdownPct: Math.round(maxDD * 10000) / 100, sharpe: Math.round(sharpe * 100) / 100 };
 }
@@ -563,7 +507,7 @@ async function runHistoricalReconstruction(supabase: ReturnType<typeof createCli
     VXUS: trendRuleStates(resizeAligned.map((r) => r.closes.VXUS), 100),
     VWO: trendRuleStates(resizeAligned.map((r) => r.closes.VWO), 100),
     PDBC: trendRuleStates(resizeAligned.map((r) => r.closes.PDBC), 50),
-    GLD: volRuleStates(resizeDailyRet.GLD, 90, 2.0, 1.1, 250), // current (unfixed) all-weather-alpha-backtest formula, deliberately
+    GLD: volRuleStates(resizeDailyRet.GLD, 90, 2.0, 1.1, 250), // Item 3 fix now applied (shared module) -- see the updated note below
     TLT: volRuleStates(resizeDailyRet.TLT, 90, 1.25, 1.1, 250),
     VTIP: volRuleStates(resizeDailyRet.VTIP, 60, 2.0, 1.1, 250),
   };
@@ -649,7 +593,7 @@ async function runHistoricalReconstruction(supabase: ReturnType<typeof createCli
     },
     overlayHistories: {
       resize: {
-        note: "INTENTIONALLY uses all-weather-alpha-backtest's CURRENT (not-yet-fixed) volRuleStates -- no sumVol/countVol accumulation -- per Scott's explicit instruction that the vol-rule fix is a separate, deferred ticket, not part of Phase 2.",
+        note: "Item 3 (2026-11-29) fixed the vol-rule accumulation bug at the shared source (_shared/resizeRules.ts) -- this section now uses the CORRECT, accumulating volRuleStates too (previously it deliberately used the unfixed version, matching all-weather-alpha-backtest's own then-current logic, per Scott's earlier instruction to defer the fix). Numbers below are recomputed post-fix and will differ from Phase 2's originally-reported figures -- see the decisions log's Item 3 section for the full before/after.",
         window: { from: resizeAligned[0]?.date ?? null, to: resizeAligned[rn - 1]?.date ?? null, tradingDays: rn },
         pctOfDaysReducedBySymbol: pctReducedBySymbol,
       },

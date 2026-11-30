@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { stdev, trendRuleStates, volRuleStates } from "../_shared/resizeRules.ts";
 
 // Same pattern as kiss-portfolio-backtest, generalized to All Weather
 // Alpha's 7-symbol/8-bucket portfolio (target_allocations: em 5/eq 20/nb
@@ -54,51 +55,14 @@ async function fetchPrices(supabase: ReturnType<typeof createClient>, symbol: st
   return rows;
 }
 
-function stdev(arr: number[]): number {
-  const n = arr.length;
-  if (n < 2) return NaN;
-  const mean = arr.reduce((a, b) => a + b, 0) / n;
-  const variance = arr.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1);
-  return Math.sqrt(variance);
-}
-
-function sma(prices: number[], t: number, N: number): number | null {
-  if (t - N + 1 < 0) return null;
-  let s = 0;
-  for (let i = t - N + 1; i <= t; i++) s += prices[i];
-  return s / N;
-}
-
-function trendRuleStates(closes: number[], N: number): boolean[] {
-  const n = closes.length;
-  const states = new Array(n).fill(false);
-  for (let t = 0; t < n; t++) {
-    const ma = sma(closes, t, N);
-    if (ma == null) continue;
-    states[t] = closes[t] < ma;
-  }
-  return states;
-}
-
-function volRuleStates(dailyReturns: number[], V: number, triggerMult: number, restoreMult: number, warmup: number): boolean[] {
-  const n = dailyReturns.length;
-  const states = new Array(n).fill(false);
-  const rollingVol: (number | null)[] = new Array(n).fill(null);
-  for (let t = V; t < n; t++) rollingVol[t] = stdev(dailyReturns.slice(t - V + 1, t + 1));
-  let reduced = false;
-  let sumVol = 0, countVol = 0;
-  for (let t = 0; t < n; t++) {
-    const v = rollingVol[t];
-    if (v == null) continue;
-    if (countVol >= warmup) {
-      const baseline = sumVol / countVol;
-      if (!reduced && v > baseline * triggerMult) reduced = true;
-      else if (reduced && v < baseline * restoreMult) reduced = false;
-    }
-    states[t] = reduced;
-  }
-  return states;
-}
+// Item 3 (Scott, 2026-11-29): trendRuleStates/volRuleStates (and the stdev/
+// sma helpers they need) now imported from _shared/resizeRules.ts, which
+// fixes a real bug confirmed here -- volRuleStates never accumulated
+// sumVol/countVol, so countVol never reached warmup, so the vol_regime
+// rule (GLD/TLT/VTIP below) never fired as "reduced" anywhere in this
+// function's reported history. See that module's own header for the full
+// diagnosis. kiss-portfolio-backtest had the identical bug, fixed the same
+// way, same shared source -- not two independent fixes.
 
 function computeStats(portfolioReturns: number[]) {
   const n = portfolioReturns.length;

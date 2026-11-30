@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-11-29",
+  "asOf": "2026-11-30",
   "historicalReconstruction": {
     "nearTermClock": {
       "approximation": "Monthly: 3-month trailing confidence smoothing (live: 3-day), 60% floor (same as live), 1-month confirmation hold (live: 7 days). Logged per spec D-2.",
@@ -4077,9 +4077,9 @@
               "confidenceRange": {
                 "min": 62,
                 "max": 86,
-                "mean": 73
+                "mean": 74
               },
-              "nDays": 29
+              "nDays": 30
             },
             "keyMatches": true
           }
@@ -4460,7 +4460,7 @@
     },
     "overlayHistories": {
       "resize": {
-        "note": "INTENTIONALLY uses all-weather-alpha-backtest's CURRENT (not-yet-fixed) volRuleStates -- no sumVol/countVol accumulation -- per Scott's explicit instruction that the vol-rule fix is a separate, deferred ticket, not part of Phase 2.",
+        "note": "Item 3 (2026-11-29) fixed the vol-rule accumulation bug at the shared source (_shared/resizeRules.ts) -- this section now uses the CORRECT, accumulating volRuleStates too (previously it deliberately used the unfixed version, matching all-weather-alpha-backtest's own then-current logic, per Scott's earlier instruction to defer the fix). Numbers below are recomputed post-fix and will differ from Phase 2's originally-reported figures -- see the decisions log's Item 3 section for the full before/after.",
         "window": {
           "from": "2014-11-07",
           "to": "2026-11-27",
@@ -4519,19 +4519,19 @@
       "capex": {
         "window": {
           "from": "2012-01-31",
-          "to": "2026-11-29",
-          "n": 241
+          "to": "2026-11-30",
+          "n": 242
         },
         "regimeDistribution": [
           {
             "regime": "boom",
             "n": 111,
-            "pct": 46.1
+            "pct": 45.9
           },
           {
             "regime": "blowoff",
             "n": 87,
-            "pct": 36.1
+            "pct": 36
           },
           {
             "regime": "turn",
@@ -4540,8 +4540,8 @@
           },
           {
             "regime": "correction",
-            "n": 40,
-            "pct": 16.6
+            "n": 41,
+            "pct": 16.9
           }
         ],
         "note": "Read directly from capex_cycle_readings -- already a real, stored daily walk-forward history (compute-capex-cycle writes it since 2012-01-31), nothing recomputed."
