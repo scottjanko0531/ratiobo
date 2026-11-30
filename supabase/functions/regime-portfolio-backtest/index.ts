@@ -1585,15 +1585,35 @@ async function runD4Preview(supabase: ReturnType<typeof createClient>) {
     const holdings = (holdRows ?? []) as { symbol: string; simulator_key: string | null; current_value: number | null }[];
 
     // Actual current holdings today, by bucket -- the real numbers fresh,
-    // not the old regime-driven targets, per instruction.
+    // not the old regime-driven targets, per instruction. Item 2 (Scott,
+    // 2026-11-30, after the BDC reclassification fix): any bucket that
+    // isn't one of the new static target's own 8 keys (e.g. alt_loan,
+    // now correctly holding ARCC/BXSL post-fix) is held OUTSIDE this
+    // target-allocation framework entirely -- reported separately, never
+    // folded into actualHoldingsTodayPct/gapNewTargetVsActual, so a real
+    // position never silently shows up as a "gap" against a target bucket
+    // it was never part of.
     const totalValue = holdings.reduce((s, h) => s + Number(h.current_value ?? 0), 0);
+    const targetBucketKeys = new Set(Object.keys(D4_NEW_STATIC_TARGET));
     const actualByBucket: Record<string, number> = {};
+    const outsideTargetByBucket: Record<string, { value: number; symbols: string[] }> = {};
     for (const h of holdings) {
       const k = h.simulator_key ?? "unclassified";
-      actualByBucket[k] = (actualByBucket[k] ?? 0) + Number(h.current_value ?? 0);
+      const val = Number(h.current_value ?? 0);
+      if (targetBucketKeys.has(k)) {
+        actualByBucket[k] = (actualByBucket[k] ?? 0) + val;
+      } else {
+        const bucket = (outsideTargetByBucket[k] ??= { value: 0, symbols: [] });
+        bucket.value += val;
+        if (!bucket.symbols.includes(h.symbol)) bucket.symbols.push(h.symbol);
+      }
     }
     const actualHoldingsTodayPct: WeightSet = {};
     for (const [k, v] of Object.entries(actualByBucket)) actualHoldingsTodayPct[k] = totalValue > 0 ? round2((v / totalValue) * 100) : 0;
+    const heldOutsideTargetAllocation: Record<string, { symbols: string[]; valueUsd: number; pctOfPortfolio: number }> = {};
+    for (const [k, b] of Object.entries(outsideTargetByBucket)) {
+      heldOutsideTargetAllocation[k] = { symbols: b.symbols, valueUsd: round2(b.value), pctOfPortfolio: totalValue > 0 ? round2((b.value / totalValue) * 100) : 0 };
+    }
 
     const { data: resizeRows } = await supabase
       .from("asset_resize_signals").select("symbol, date, exposure_multiplier")
@@ -1637,12 +1657,13 @@ async function runD4Preview(supabase: ReturnType<typeof createClient>) {
       },
       overlayAdjustedNewStaticTarget,
       actualHoldingsTodayPct,
+      heldOutsideTargetAllocation,
       gapNewTargetVsActual,
     });
   }
 
   return {
-    note: "D-4 STEP 1 PREVIEW ONLY -- no writes, no trades, nothing applied. Awaiting Scott's explicit OK before step 2 (actual config changes + shadow-lane setup).",
+    note: "D-4 STEP 1 PREVIEW ONLY -- no writes, no trades, nothing applied. Awaiting Scott's explicit OK before step 2 (actual config changes + shadow-lane setup). Re-run (item 2, 2026-11-30) after the BDC classification fix (item 1): ARCC and the two BXSL holding rows were reclassified holdings.simulator_key 'nb' -> 'alt_loan' live -- any bucket outside the new static target's own 8 keys is reported in heldOutsideTargetAllocation per portfolio, never folded into actualHoldingsTodayPct/gapNewTargetVsActual.",
     newStaticTarget: D4_NEW_STATIC_TARGET,
     bondLensCaveat: "Bond Lens (lib/bondLensPortfolio.js, v3/Phase E scope) only tilts duration WITHIN the nb/tip sleeve among existing in-scope bond holdings -- it never changes the nb or tip bucket's own top-level weight (the sleeve's combined weight is a fixed input to it). It has no effect on the bucket-level weights reported here, by design, not by omission.",
     portfolios: out,
