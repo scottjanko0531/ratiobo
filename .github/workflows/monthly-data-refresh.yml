@@ -92,11 +92,17 @@ jobs:
       - name: Log job finish (refresh phase)
         if: always()
         run: |
+          # rb_job_runs.status only accepts running/ok/error (DB check
+          # constraint) -- job.status is GitHub's own success/failure/
+          # cancelled and was being posted verbatim, which PostgREST
+          # rejected every time (silently, since this curl has no -f),
+          # leaving the row stuck at "running" forever.
+          STATUS="error"; if [ "${{ job.status }}" = "success" ]; then STATUS="ok"; fi
           curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
             -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
             -H "Content-Type: application/json" \
-            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"${{ job.status }}\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}"
+            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"$STATUS\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}"
       - name: Gate on scr_scoring_preflight()
         run: |
           RESULT=$(curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_scoring_preflight" \
