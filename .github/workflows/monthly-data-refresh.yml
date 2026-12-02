@@ -83,6 +83,20 @@ jobs:
         run: node scripts/backfill/load_corporate_actions.mjs
       - name: Update fundamentals (SEC companyconcept, incremental)
         run: node scripts/backfill/load_fundamentals.mjs
+      # Closes out this run's rb_job_runs row now, not at the very end --
+      # scr_scoring_preflight() blocks on ANY row still status='running'
+      # within the last 12h and never excludes the row for its own calling
+      # run, so leaving this "running" until after the scoring steps below
+      # makes the Gate step immediately below find itself and self-block,
+      # every single run, unconditionally.
+      - name: Log job finish (refresh phase)
+        if: always()
+        run: |
+          curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"${{ job.status }}\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}"
       - name: Gate on scr_scoring_preflight()
         run: |
           RESULT=$(curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_scoring_preflight" \
@@ -111,11 +125,3 @@ jobs:
         run: psql "${{ secrets.SUPABASE_DB_URL }}" -v start_date="'${{ steps.date.outputs.value }}'" -v end_date="'${{ steps.date.outputs.value }}'" -f scripts/scr_scoring/b_v1_materialized.sql
       - name: Score vm_combo_ind (VM-ind)
         run: psql "${{ secrets.SUPABASE_DB_URL }}" -v as_of_date="'${{ steps.date.outputs.value }}'" -f scripts/scr_scoring/vm_signals_monthly.sql
-      - name: Log job finish
-        if: always()
-        run: |
-          curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
-            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"${{ job.status }}\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}"
