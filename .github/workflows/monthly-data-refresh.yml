@@ -63,6 +63,11 @@ jobs:
           ALPACA_API_SECRET_KEY=${{ secrets.ALPACA_API_SECRET_KEY }}
           EOF
       - run: npm install @supabase/supabase-js
+      # scripts/backfill/data/ is gitignored (local scratch progress files,
+      # hundreds of MB) so it doesn't exist on a fresh checkout -- every
+      # loader below writeFile()s into it directly, which doesn't create
+      # missing parent directories.
+      - run: mkdir -p scripts/backfill/data
       - name: Log job start
         run: |
           curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
