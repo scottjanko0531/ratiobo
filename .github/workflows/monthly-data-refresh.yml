@@ -44,7 +44,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # @supabase/supabase-js's createClient() needs native WebSocket
+          # support (Node 22+) or it throws immediately -- Node 20 lacks it.
+          node-version: "22"
       - name: Resolve as-of date
         id: date
         run: |
