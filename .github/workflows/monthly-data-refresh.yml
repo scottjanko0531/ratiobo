@@ -69,12 +69,23 @@ jobs:
       # missing parent directories.
       - run: mkdir -p scripts/backfill/data
       - name: Log job start
+        id: jobstart
         run: |
-          curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
+          # Prefer: return=representation so we get the inserted row's id
+          # back -- "Log job finish" below needs it to PATCH this SAME row
+          # (previously both steps POSTed, i.e. inserted, so "finish" was
+          # silently creating an unrelated second row and this row never
+          # closed out of status='running', which is what fed the
+          # scr_scoring_preflight() self-block below).
+          RESP=$(curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
             -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
             -H "Content-Type: application/json" \
-            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"running\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}"
+            -H "Prefer: return=representation" \
+            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"running\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}")
+          echo "$RESP"
+          ROW_ID=$(echo "$RESP" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d)[0]?.id ?? '')}catch{console.log('')}})")
+          echo "row_id=$ROW_ID" >> "$GITHUB_OUTPUT"
       - name: Refresh company list from live scr_securities
         run: node scripts/backfill/refresh_companies_list.mjs
       - name: Update prices (Alpaca)
@@ -85,24 +96,31 @@ jobs:
         run: node scripts/backfill/load_fundamentals.mjs
       # Closes out this run's rb_job_runs row now, not at the very end --
       # scr_scoring_preflight() blocks on ANY row still status='running'
-      # within the last 12h and never excludes the row for its own calling
-      # run, so leaving this "running" until after the scoring steps below
-      # makes the Gate step immediately below find itself and self-block,
-      # every single run, unconditionally.
+      # within the last 12h (across every job_name, not just this one) and
+      # never excludes the row for its own calling run, so leaving this
+      # "running" until after the scoring steps below makes the Gate step
+      # immediately below find itself and self-block, every single run.
       - name: Log job finish (refresh phase)
         if: always()
         run: |
           # rb_job_runs.status only accepts running/ok/error (DB check
           # constraint) -- job.status is GitHub's own success/failure/
-          # cancelled and was being posted verbatim, which PostgREST
-          # rejected every time (silently, since this curl has no -f),
-          # leaving the row stuck at "running" forever.
+          # cancelled. PATCH (not POST) the exact row "Log job start"
+          # created, by id -- POSTing here just inserts an unrelated
+          # second row and leaves the original "running" row open forever,
+          # which is the actual reason every prior run self-blocked below
+          # regardless of step order.
           STATUS="error"; if [ "${{ job.status }}" = "success" ]; then STATUS="ok"; fi
-          curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs" \
-            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d "{\"job_name\":\"monthly-data-refresh\",\"status\":\"$STATUS\",\"detail\":{\"as_of_date\":\"${{ steps.date.outputs.value }}\"}}"
+          ROW_ID="${{ steps.jobstart.outputs.row_id }}"
+          if [ -z "$ROW_ID" ]; then
+            echo "::warning::no row_id from Log job start -- cannot close rb_job_runs row"
+          else
+            curl -s -X PATCH "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rb_job_runs?id=eq.$ROW_ID" \
+              -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+              -H "Content-Type: application/json" \
+              -d "{\"status\":\"$STATUS\",\"finished_at\":\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\"}"
+          fi
       - name: Gate on scr_scoring_preflight()
         run: |
           RESULT=$(curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_scoring_preflight" \
