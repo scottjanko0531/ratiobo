@@ -123,22 +123,44 @@ jobs:
           fi
       - name: Gate on scr_scoring_preflight()
         run: |
-          RESULT=$(curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_scoring_preflight" \
+          # -f/-w so an HTTP error is a step failure, not a silent pass.
+          # scr_scoring_preflight is fast (~83ms since the fetched_at
+          # indexes), so it's safe on the PostgREST path; the three heavy
+          # functions below are NOT -- see the psql note under "Install
+          # psql".
+          RESULT=$(curl -s -S --fail-with-body -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_scoring_preflight" \
             -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
             -H "Content-Type: application/json" -d '{}')
           echo "preflight: $RESULT"
           OK=$(echo "$RESULT" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d)[0]?.ok===true?'true':'false')}catch{console.log('false')}})")
           if [ "$OK" != "true" ]; then echo "preflight failed, aborting before any scoring writes"; exit 1; fi
+      # psql is installed BEFORE the three heavy DB steps below, not just
+      # before scoring, because all three had to move off the PostgREST
+      # RPC path onto psql.
+      #
+      # Why: PostgREST connects as the `authenticator` role, which carries
+      # `statement_timeout=8s` (role-level, per pg_db_role_setting --
+      # `anon` is 3s, `authenticated` 8s). Anything slower than 8s is
+      # killed server-side, and because `curl -s` without --fail exits 0
+      # on an HTTP error, the step went GREEN while writing nothing.
+      # Measured: scr_rebuild_universe_membership takes 21.6s, so it has
+      # NEVER once succeeded via RPC -- run #10 showed "Rebuild universe
+      # membership ... success in 26s" (3 strategies x ~8.5s of timeout)
+      # while postgres_logs recorded three "canceling statement due to
+      # statement timeout" errors and the table kept its stale rows.
+      # scr_materialize_adjusted_prices rebuilds all 13.4M price rows and
+      # is far slower still.
+      #
+      # psql connects as the role in SUPABASE_DB_URL (`postgres`), which
+      # has NO statement_timeout, and a failing psql exits non-zero, so
+      # these steps now fail loudly instead of silently no-opping.
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Rebuild universe membership (a_growth, profile_b, broad_liquid)
         run: |
-          for STRATEGY in a_growth profile_b broad_liquid; do
-            curl -s -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_rebuild_universe_membership" \
-              -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-              -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-              -H "Content-Type: application/json" \
-              -d "{\"p_from\":\"${{ steps.date.outputs.value }}\",\"p_to\":\"${{ steps.date.outputs.value }}\"}"
-          done
+          psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 \
+            -c "select * from scr_rebuild_universe_membership('${{ steps.date.outputs.value }}'::date, '${{ steps.date.outputs.value }}'::date);"
       # scr_anchors_asof / scr_metric_ttm_asof / scr_adjusted_prices feed
       # every scoring script below but nothing wrote to them automatically
       # before this (confirmed by grepping the whole repo and every DB
@@ -149,24 +171,16 @@ jobs:
       # lookup instead of an exact as_of_date match.
       - name: Materialize scr_anchors_asof / scr_metric_ttm_asof
         run: |
-          curl -s --max-time 300 -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_materialize_asof" \
-            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Content-Type: application/json" \
-            -d "{\"p_as_of_date\":\"${{ steps.date.outputs.value }}\"}"
+          psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 \
+            -c "select * from scr_materialize_asof('${{ steps.date.outputs.value }}'::date);"
       # Full rebuild of scr_adjusted_prices from scr_prices_daily (raw) +
       # scr_corporate_actions (split/dividend backward-adjustment) --
-      # touches the whole price history, not just this month, so this is
-      # the slow step here; --max-time is a generous safety net, not an
-      # expected normal duration.
+      # touches the whole 13.4M-row price history, not just this month, so
+      # this is by far the slowest step here.
       - name: Materialize scr_adjusted_prices
         run: |
-          curl -s --max-time 2700 -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_materialize_adjusted_prices" \
-            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
-            -H "Content-Type: application/json" -d '{}'
-      - name: Install psql
-        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+          psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 \
+            -c "select * from scr_materialize_adjusted_prices();"
       - name: Score a_v1_hist (feeds a_v1_hist_ff12)
         run: psql "${{ secrets.SUPABASE_DB_URL }}" -v start_date="'${{ steps.date.outputs.value }}'" -v end_date="'${{ steps.date.outputs.value }}'" -f scripts/scr_scoring/a_v1_hist_materialized.sql
       - name: Score a_v1_hist_ff12
