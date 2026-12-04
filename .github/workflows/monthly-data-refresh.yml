@@ -139,6 +139,32 @@ jobs:
               -H "Content-Type: application/json" \
               -d "{\"p_from\":\"${{ steps.date.outputs.value }}\",\"p_to\":\"${{ steps.date.outputs.value }}\"}"
           done
+      # scr_anchors_asof / scr_metric_ttm_asof / scr_adjusted_prices feed
+      # every scoring script below but nothing wrote to them automatically
+      # before this (confirmed by grepping the whole repo and every DB
+      # function body for a writer and finding none) -- they sat at Oct 31
+      # / Nov 6 while this workflow scored Nov 30, silently producing scores
+      # with sign1/sign2/sign6 (growth/profitability/valuation) completely
+      # empty, only sign3 (momentum) partially surviving via a <=-date
+      # lookup instead of an exact as_of_date match.
+      - name: Materialize scr_anchors_asof / scr_metric_ttm_asof
+        run: |
+          curl -s --max-time 300 -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_materialize_asof" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" \
+            -d "{\"p_as_of_date\":\"${{ steps.date.outputs.value }}\"}"
+      # Full rebuild of scr_adjusted_prices from scr_prices_daily (raw) +
+      # scr_corporate_actions (split/dividend backward-adjustment) --
+      # touches the whole price history, not just this month, so this is
+      # the slow step here; --max-time is a generous safety net, not an
+      # expected normal duration.
+      - name: Materialize scr_adjusted_prices
+        run: |
+          curl -s --max-time 2700 -X POST "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}/rest/v1/rpc/scr_materialize_adjusted_prices" \
+            -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" \
+            -H "Content-Type: application/json" -d '{}'
       - name: Install psql
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Score a_v1_hist (feeds a_v1_hist_ff12)
