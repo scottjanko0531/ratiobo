@@ -2424,6 +2424,12 @@ async function logForecast(
   if (error) console.error(`[forecast_log] upsert ${series} h${horizonN}:`, error);
 }
 
+// Set per-request from ?backfillActuals=1 — see the call site in
+// updateCurrentRegimeHistory. Off by default so the sequential-UPDATE
+// walk below stays out of the automatic hot path, matching this file's
+// existing convention for self-triggered backfills.
+let BACKFILL_ACTUALS = false;
+
 // Fills actual_value for pending forecasts once the real print for
 // target_date has landed — an EXACT date match against the raw FRED
 // series, never estimated or interpolated (same "skip, don't guess"
@@ -3110,7 +3116,17 @@ async function updateCurrentRegimeHistory(processedRows: ProcessedRow[]): Promis
       );
     }
 
-    await backfillForecastActuals();
+    // Opt-in only. This walks pending rows one sequential UPDATE at a
+    // time, and it is NOT what the `now` bug above was blocking in any
+    // way users notice -- the six logForecast upserts just above are.
+    // Re-enabling it by default pushed this already-heavy function over
+    // the edge worker's compute limit (HTTP 546 on every invocation,
+    // where the pre-fix 06:00 run returned 200), so it now runs only when
+    // explicitly asked for:
+    //   POST /functions/v1/fetch-macro-data?backfillActuals=1
+    // Drain the 154-row backlog that accumulated during the Oct 29 - Dec 5
+    // outage with a few of those calls, spaced out.
+    if (BACKFILL_ACTUALS) await backfillForecastActuals();
   } catch (e) { console.error("[regime_history] current update:", e); }
 }
 
@@ -3886,6 +3902,7 @@ async function computeIndicatorGapsHistoricalSeries(ind: Indicator): Promise<{ d
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (!apiKey) return new Response(JSON.stringify({ error: "FRED_API_KEY not set" }), { status: 500, headers: { ...CORS, "Content-Type": "application/json" } });
+  BACKFILL_ACTUALS = new URL(req.url).searchParams.get("backfillActuals") === "1";
   const backfillName = new URL(req.url).searchParams.get("backfillIndicator");
   if (backfillName) {
     const ind = INDICATORS.find((i) => i.name === backfillName && INDICATOR_GAPS_PHASE1_NAMES.includes(i.name));
