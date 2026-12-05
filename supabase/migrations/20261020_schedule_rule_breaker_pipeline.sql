@@ -1,3 +1,10 @@
+-- RETIRED (2026-11-20): this daily pipeline no longer runs. The Rule
+-- Breaker UI is the claude.ai artifact, and nothing reads rb_scores,
+-- rb_fundamentals or rb_weekly_bars. The jobs below were removed from
+-- cron.job around 2026-11-20 (recorded by
+-- 20261205_unschedule_rule_breaker_daily_pipeline.sql). The edge functions
+-- stay deployed and the tables' data stays as a historical record.
+--
 -- Rule Breaker Screener, Phase 3 -- daily pipeline schedule. rb-refresh
 -- runs in 4 slices (~40 symbols each of the ~155 active rb_companies)
 -- a couple minutes apart, same reason bond-lens-ingest splits into
