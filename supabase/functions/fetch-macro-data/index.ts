@@ -2431,11 +2431,22 @@ async function logForecast(
 // touches rows where actual_value is still null.
 async function backfillForecastActuals(): Promise<void> {
   try {
+    // Capped per run. Each pending row costs its own sequential UPDATE
+    // round-trip, and this function had a 154-row backlog built up while
+    // the `now` ReferenceError above kept it from running at all (Oct 29
+    // -> Dec 5). Fixing that bug made this reachable again, and draining
+    // the whole backlog in one invocation pushed the worker over its
+    // compute limit (HTTP 546, reproduced three times). The backlog drains
+    // over consecutive daily runs instead; steady-state is 6 new rows/day,
+    // comfortably under the cap.
+    const BACKFILL_MAX_PER_RUN = 40;
     const { data: pending } = await supabase
       .from("macro_forecast_log")
       .select("id, series, target_date")
       .is("actual_value", null)
-      .lte("target_date", new Date().toISOString().slice(0, 10));
+      .lte("target_date", new Date().toISOString().slice(0, 10))
+      .order("target_date", { ascending: true })
+      .limit(BACKFILL_MAX_PER_RUN);
     if (!pending || pending.length === 0) return;
 
     const seriesFredId: Record<string, string> = { gdp: "GDPC1", cpi: "CPIAUCSL" };
@@ -2928,6 +2939,15 @@ async function backfillForwardSignals(): Promise<void> {
 
 async function updateCurrentRegimeHistory(processedRows: ProcessedRow[]): Promise<void> {
   try {
+    // Wall-clock reference for the 3-period-forecast block below (issueDate
+    // and cpiPeriodDate). Previously used there as a bare `now` that was
+    // never declared in this scope -- every other `const now` in this file
+    // belongs to a different function -- so the whole function threw
+    // "ReferenceError: now is not defined" at that point, silently caught
+    // by the surrounding try/catch, leaving macro_regime_history's current
+    // row never updated. Must be a Date (not an ISO string): the uses below
+    // call .toISOString()/.getUTCFullYear()/.getUTCMonth() on it.
+    const now = new Date();
     const gdpRow  = processedRows.find(r => r.name === "Real GDP Growth");
     const cpiRow  = processedRows.find(r => r.name === "CPI (YoY)");
     const breRow  = processedRows.find(r => r.name === "10Y Breakeven Inflation");

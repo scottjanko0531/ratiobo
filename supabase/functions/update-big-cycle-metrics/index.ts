@@ -257,7 +257,18 @@ async function computeNyFedStudentLoanUpdate(): Promise<Update | null> {
           "Accept": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,*/*",
         },
       });
-      if (res.ok) {
+      // A not-yet-published quarter 302-redirects to an HTML error page.
+      // Deno's fetch follows redirects, so res.ok is TRUE and the body is
+      // HTML -- XLSX.read then falls back to its HTML-table parser and
+      // throws "no table" (the error Scott reported). Harmless in effect
+      // (the loop steps back a quarter and the real report parses fine --
+      // 26:Q3 resolved correctly), but it logged a scary error every run.
+      // Gate on the content type so an unpublished quarter is a quiet skip.
+      const ctype = res.headers.get("content-type") ?? "";
+      const isSpreadsheet = ctype.includes("spreadsheetml") || ctype.includes("application/vnd.ms-excel") || ctype.includes("octet-stream");
+      if (res.ok && !isSpreadsheet) {
+        console.log(`[big-cycle] nyfed ${y}Q${q} not published yet (content-type: ${ctype || "none"}), trying previous quarter`);
+      } else if (res.ok) {
         const buf = await res.arrayBuffer();
         const wb = XLSX.read(new Uint8Array(buf), { type: "array" });
         const ws = wb.Sheets["Page 12 Data"];
