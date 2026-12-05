@@ -28,9 +28,15 @@ name: Monthly data refresh — prices, fundamentals, corporate actions, universe
 #                                   scripts via psql -- these already use
 #                                   :start_date/:end_date psql variables,
 #                                   so they run unmodified.
+#
+# DISABLED 2026-12-05: schedule trigger removed. Nothing in use reads
+# scr_scores, scr_universe_membership or the *_asof tables, so the monthly
+# run isn't needed. workflow_dispatch is kept so it can still be run by
+# hand. Existing data in those tables is left in place. The Phase 2 pg_cron
+# jobs (scr-fundamentals-monthly, scr-prices-monthly,
+# rb-build-candidate-universe-monthly) and bond-lens-acm-refresh.yml are
+# unaffected.
 on:
-  schedule:
-    - cron: "0 12 1 * *"
   workflow_dispatch:
     inputs:
       as_of_date:
