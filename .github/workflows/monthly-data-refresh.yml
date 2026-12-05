@@ -36,6 +36,11 @@ on:
       as_of_date:
         description: "Month-end date to score (YYYY-MM-DD). Defaults to today if omitted."
         required: false
+      skip_data_load:
+        description: "Skip the Alpaca/SEC loaders and re-run only universe + materialization + scoring. Use when the raw data is already current (the SEC fundamentals pull alone is ~2.5-3h because CI has no cached progress file)."
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   refresh:
@@ -87,12 +92,16 @@ jobs:
           ROW_ID=$(echo "$RESP" | node -e "let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{try{console.log(JSON.parse(d)[0]?.id ?? '')}catch{console.log('')}})")
           echo "row_id=$ROW_ID" >> "$GITHUB_OUTPUT"
       - name: Refresh company list from live scr_securities
+        if: inputs.skip_data_load != true
         run: node scripts/backfill/refresh_companies_list.mjs
       - name: Update prices (Alpaca)
+        if: inputs.skip_data_load != true
         run: node scripts/backfill/load_prices.mjs
       - name: Update corporate actions (Alpaca)
+        if: inputs.skip_data_load != true
         run: node scripts/backfill/load_corporate_actions.mjs
       - name: Update fundamentals (SEC companyconcept, incremental)
+        if: inputs.skip_data_load != true
         run: node scripts/backfill/load_fundamentals.mjs
       # Closes out this run's rb_job_runs row now, not at the very end --
       # scr_scoring_preflight() blocks on ANY row still status='running'
