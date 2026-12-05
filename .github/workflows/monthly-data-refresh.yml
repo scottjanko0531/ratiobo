@@ -152,15 +152,24 @@ jobs:
       # scr_materialize_adjusted_prices rebuilds all 13.4M price rows and
       # is far slower still.
       #
-      # psql connects as the role in SUPABASE_DB_URL (`postgres`), which
-      # has NO statement_timeout, and a failing psql exits non-zero, so
-      # these steps now fail loudly instead of silently no-opping.
+      # psql connects as the role in SUPABASE_DB_URL (`postgres`), which has
+      # no ROLE-level statement_timeout, and a failing psql exits non-zero,
+      # so these steps fail loudly instead of silently no-opping.
+      #
+      # There is still a DATABASE-wide `statement_timeout = 120000` (2 min,
+      # source=configuration file) that applies to every connection,
+      # including psql -- run #11 hit it, dying at exactly 2m01s inside
+      # scr_materialize_adjusted_prices' first CTE. statement_timeout is a
+      # USERSET GUC, so each heavy step below disables it for its own
+      # session only (`set statement_timeout = 0`). These are monthly batch
+      # jobs whose work is inherently minutes-long -- the 2 min default is
+      # a sensible guard for interactive/API queries, not for these.
       - name: Install psql
         run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Rebuild universe membership (a_growth, profile_b, broad_liquid)
         run: |
           psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 \
-            -c "select * from scr_rebuild_universe_membership('${{ steps.date.outputs.value }}'::date, '${{ steps.date.outputs.value }}'::date);"
+            -c "set statement_timeout = 0; select * from scr_rebuild_universe_membership('${{ steps.date.outputs.value }}'::date, '${{ steps.date.outputs.value }}'::date);"
       # scr_anchors_asof / scr_metric_ttm_asof / scr_adjusted_prices feed
       # every scoring script below but nothing wrote to them automatically
       # before this (confirmed by grepping the whole repo and every DB
@@ -172,15 +181,18 @@ jobs:
       - name: Materialize scr_anchors_asof / scr_metric_ttm_asof
         run: |
           psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 \
-            -c "select * from scr_materialize_asof('${{ steps.date.outputs.value }}'::date);"
+            -c "set statement_timeout = 0; select * from scr_materialize_asof('${{ steps.date.outputs.value }}'::date);"
       # Full rebuild of scr_adjusted_prices from scr_prices_daily (raw) +
       # scr_corporate_actions (split/dividend backward-adjustment) --
       # touches the whole 13.4M-row price history, not just this month, so
-      # this is by far the slowest step here.
+      # this is by far the slowest step here. Measured components: the
+      # per-action prior-close lookup is ~1.8ms x 53k distinct actions
+      # (~96s, cold random I/O on a correct index scan -- not a bad plan,
+      # just genuinely a lot of work), then a 13.4M-row insert on top.
       - name: Materialize scr_adjusted_prices
         run: |
           psql "${{ secrets.SUPABASE_DB_URL }}" -v ON_ERROR_STOP=1 \
-            -c "select * from scr_materialize_adjusted_prices();"
+            -c "set statement_timeout = 0; select * from scr_materialize_adjusted_prices();"
       - name: Score a_v1_hist (feeds a_v1_hist_ff12)
         run: psql "${{ secrets.SUPABASE_DB_URL }}" -v start_date="'${{ steps.date.outputs.value }}'" -v end_date="'${{ steps.date.outputs.value }}'" -f scripts/scr_scoring/a_v1_hist_materialized.sql
       - name: Score a_v1_hist_ff12
