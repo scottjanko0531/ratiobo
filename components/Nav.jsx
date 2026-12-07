@@ -117,6 +117,14 @@ export default function Nav() {
           <Link href="/profile" className={sidebarLinkClass("/profile")}>
             Profile
           </Link>
+          <a
+            href="https://arcamea.ratiobo.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`block ${sidebarLinkClass("")}`}
+          >
+            Arca Mea
+          </a>
           <NotificationBell variant="desktop" />
           <button
             onClick={signOut}
