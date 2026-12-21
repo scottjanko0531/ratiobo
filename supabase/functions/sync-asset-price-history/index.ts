@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { basisDrifted, type DailyRow, fetchYahooDaily } from "../_shared/yahooDaily.ts";
 
 // VAMS-equivalent Bottom-Up overlay spec: daily incremental companion to
 // backfill-asset-price-history (which always re-pulls FULL history via
@@ -13,76 +14,68 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 // this whole overlay actually needs price history for), not a hardcoded
 // list — adding a new symbol to that config table is enough to pull it in
 // here too, no redeploy needed.
+//
+// Dividend-adjusted basis (2026-12-21): `close` is Yahoo's adjclose, which
+// Yahoo rebases across the WHOLE history on every ex-dividend date. The 5d
+// upsert alone used to re-adjust only the last few rows, leaving a false
+// one-day drop at the seam (VTIP -1.74% on 9/25, PDBC -25.5% on 12/03) that
+// tripped the vol/trend rules. Now, per symbol, the sync re-pulls FULL
+// history (same period1=0 fetch as the backfill) whenever either:
+//   - Yahoo reports a dividend ex-date we haven't stored yet, or
+//   - Yahoo's adjclose for a date we already store no longer matches it
+//     (the series was rebased -- this also catches a dividend Yahoo posts
+//     days late, after its ex-date has left the 5d window).
+// Dividend events are upserted into asset_dividend_events either way, which
+// is also where compute-asset-resize-signals reads known ex-dates from.
+//
+// ?full=1 forces the full re-pull for every requested symbol (manual repair).
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
-// Ratiobo's own holdings.symbol convention (e.g. "BTC") doesn't always match
-// Yahoo's chart-endpoint ticker convention (e.g. "BTC-USD" for spot crypto —
-// bare "BTC" silently resolves to an unrelated ~$35 equity on Yahoo, caught
-// by hand when it landed in asset_price_history at a price nowhere near
-// Bitcoin's). Rows are still stored under the ORIGINAL holdings symbol so
-// asset_resize_rule_config/downstream joins stay keyed the way the rest of
-// the app already keys holdings.
-const YAHOO_SYMBOL_OVERRIDES: Record<string, string> = {
-  BTC: "BTC-USD",
-  ETH: "ETH-USD",
-};
+type Supabase = ReturnType<typeof createClient>;
 
-const YAHOO_HEADERS = {
-  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-  "Accept": "application/json, */*",
-  "Accept-Language": "en-US,en;q=0.9",
-  "Referer": "https://finance.yahoo.com/",
-  "Origin": "https://finance.yahoo.com",
-};
-
-type DailyRow = { symbol: string; date: string; close: number; source: string };
-
-async function fetchYahooRecent(symbol: string): Promise<{ rows: DailyRow[]; error?: string }> {
-  const yahooSymbol = YAHOO_SYMBOL_OVERRIDES[symbol] ?? symbol;
-  const qs = `interval=1d&range=5d`;
-  let json: Record<string, unknown> | null = null;
-  let lastErr = "";
-  for (const host of ["query1", "query2"]) {
-    try {
-      const res = await fetch(
-        `https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}?${qs}`,
-        { headers: YAHOO_HEADERS },
-      );
-      if (!res.ok) { lastErr = `${host} HTTP ${res.status}`; continue; }
-      json = await res.json() as Record<string, unknown>;
-      break;
-    } catch (e) {
-      lastErr = `${host} fetch error — ${e instanceof Error ? e.message : String(e)}`;
-    }
+async function upsertPrices(supabase: Supabase, rows: DailyRow[]): Promise<string | null> {
+  // fetched_at is set explicitly: its column default only fires on insert,
+  // so without it a rewritten (re-adjusted) row keeps its original timestamp.
+  const fetchedAt = new Date().toISOString();
+  const stamped = rows.map((r) => ({ ...r, fetched_at: fetchedAt }));
+  const chunkSize = 1000;
+  for (let i = 0; i < stamped.length; i += chunkSize) {
+    const { error } = await supabase
+      .from("asset_price_history")
+      .upsert(stamped.slice(i, i + chunkSize), { onConflict: "symbol,date" });
+    if (error) return error.message;
   }
-  if (!json) return { rows: [], error: `${symbol}: ${lastErr}` };
+  return null;
+}
 
-  const result = ((json.chart as Record<string, unknown>)?.result) as Record<string, unknown>[] | null;
-  if (!Array.isArray(result) || !result[0]) {
-    const errMsg = ((json.chart as Record<string, unknown>)?.error as Record<string, string>)?.description ?? "no result";
-    return { rows: [], error: `${symbol}: ${errMsg}` };
-  }
-  const r0 = result[0];
-  const timestamps = r0.timestamp as number[] | undefined;
-  const indicators = r0.indicators as Record<string, unknown> | undefined;
-  const quote = (indicators?.quote as Record<string, unknown>[] | undefined)?.[0];
-  const rawClose = quote?.close as (number | null)[] | undefined;
-  const adjcloseArr = (indicators?.adjclose as Record<string, unknown>[] | undefined)?.[0];
-  const adjClose = adjcloseArr?.adjclose as (number | null)[] | undefined;
-  if (!timestamps || !rawClose) return { rows: [], error: `${symbol}: no timestamp/close arrays in response` };
-
-  const rows: DailyRow[] = [];
-  for (let i = 0; i < timestamps.length; i++) {
-    const c = (adjClose?.[i] ?? rawClose[i]) ?? null;
-    if (c == null || c <= 0) continue;
-    const date = new Date(timestamps[i] * 1000).toISOString().slice(0, 10);
-    rows.push({ symbol, date, close: Math.round(c * 10000) / 10000, source: "yahoo_finance" });
-  }
-  return { rows };
+// Stored closes for the dates in `fresh`, EXCLUDING the latest stored date:
+// that row can be a partial bar (crypto trades through the 05:20 UTC sync),
+// so it legitimately changes day to day and must not read as a rebase.
+async function storedClosesForCompare(supabase: Supabase, symbol: string, fresh: DailyRow[]): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  if (fresh.length === 0) return map;
+  const { data, error } = await supabase
+    .from("asset_price_history")
+    .select("date, close")
+    .eq("symbol", symbol)
+    .gte("date", fresh[0].date)
+    .order("date", { ascending: true });
+  if (error) throw new Error(error.message);
+  const rows = (data ?? []) as { date: string; close: number }[];
+  const { data: last, error: lastErr } = await supabase
+    .from("asset_price_history")
+    .select("date")
+    .eq("symbol", symbol)
+    .order("date", { ascending: false })
+    .limit(1);
+  if (lastErr) throw new Error(lastErr.message);
+  const latest = (last?.[0] as { date: string } | undefined)?.date;
+  for (const r of rows) if (r.date !== latest) map.set(r.date, Number(r.close));
+  return map;
 }
 
 Deno.serve(async (req: Request) => {
@@ -90,6 +83,7 @@ Deno.serve(async (req: Request) => {
   try {
     const url = new URL(req.url);
     const symbolsParam = url.searchParams.get("symbols");
+    const forceFull = url.searchParams.get("full") === "1";
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
@@ -109,17 +103,54 @@ Deno.serve(async (req: Request) => {
     const results = report.results as Record<string, unknown>;
 
     for (const symbol of symbols) {
-      const { rows, error } = await fetchYahooRecent(symbol);
-      if (error || rows.length === 0) {
-        results[symbol] = { ok: false, error: error ?? "no rows parsed" };
-        continue;
+      try {
+        let fetched = await fetchYahooDaily(symbol, forceFull ? "full" : "recent");
+        if (fetched.error || fetched.rows.length === 0) {
+          results[symbol] = { ok: false, error: fetched.error ?? "no rows parsed" };
+          continue;
+        }
+
+        let reason: string | null = forceFull ? "forced" : null;
+        if (!reason) {
+          const { data: known, error: kErr } = await supabase
+            .from("asset_dividend_events")
+            .select("ex_date")
+            .eq("symbol", symbol)
+            .eq("source", "yahoo_finance");
+          if (kErr) throw new Error(kErr.message);
+          const knownDates = new Set((known ?? []).map((r: Record<string, unknown>) => r.ex_date as string));
+          const newDiv = fetched.dividends.find((d) => !knownDates.has(d.ex_date));
+          if (newDiv) reason = `new dividend ex ${newDiv.ex_date} (${newDiv.amount})`;
+          else if (basisDrifted(fetched.rows, await storedClosesForCompare(supabase, symbol, fetched.rows))) {
+            reason = "adjclose basis changed";
+          }
+          if (reason) {
+            fetched = await fetchYahooDaily(symbol, "full");
+            if (fetched.error || fetched.rows.length === 0) {
+              results[symbol] = { ok: false, error: `full re-pull (${reason}) failed: ${fetched.error ?? "no rows"}` };
+              continue;
+            }
+          }
+        }
+
+        const upErr = await upsertPrices(supabase, fetched.rows);
+        if (upErr) { results[symbol] = { ok: false, error: upErr }; continue; }
+        if (fetched.dividends.length > 0) {
+          const { error: dErr } = await supabase
+            .from("asset_dividend_events")
+            .upsert(fetched.dividends, { onConflict: "symbol,ex_date" });
+          if (dErr) { results[symbol] = { ok: false, error: `dividends: ${dErr.message}` }; continue; }
+        }
+        results[symbol] = {
+          ok: true,
+          rowCount: fetched.rows.length,
+          latestDate: fetched.rows[fetched.rows.length - 1].date,
+          fullRepull: reason,
+          dividends: fetched.dividends.length,
+        };
+      } catch (e) {
+        results[symbol] = { ok: false, error: String(e) };
       }
-      const { error: upErr } = await supabase
-        .from("asset_price_history")
-        .upsert(rows, { onConflict: "symbol,date" });
-      results[symbol] = upErr
-        ? { ok: false, error: upErr.message }
-        : { ok: true, rowCount: rows.length, latestDate: rows[rows.length - 1].date };
     }
 
     return new Response(JSON.stringify(report, null, 2), {

@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { dailyReturnsSkippingExDates, volRegimeLatest } from "../_shared/resizeRules.ts";
 
 // VAMS-equivalent Bottom-Up overlay spec: daily production computation of
 // each held symbol's resize state, per its calibrated rule in
@@ -19,6 +20,17 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //
 // Writes one row per symbol into asset_resize_signals for today's date,
 // upserting (idempotent — safe to re-run same-day).
+//
+// vol_regime ignores the one-day return on every known ex-dividend date in
+// asset_dividend_events (2026-12-21) -- see dailyReturnsSkippingExDates in
+// _shared/resizeRules.ts for why. trend_ma / trailing_drawdown are unchanged.
+//
+// Replay mode: ?replay_from=YYYY-MM-DD&symbols=VTIP rewrites the signal row
+// for every calendar day from replay_from through today, each computed from
+// only the prices dated BEFORE that day -- the same information the 05:25
+// UTC cron had (it runs after the 05:20 sync of the prior US close). Use it
+// after a price-history repair to restate the signal history. symbols is
+// required in replay mode so a typo can't restate every symbol at once.
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -48,19 +60,44 @@ async function fetchPrices(supabase: ReturnType<typeof createClient>, symbol: st
   return rows;
 }
 
+async function fetchExDates(supabase: ReturnType<typeof createClient>, symbol: string): Promise<Set<string>> {
+  const { data, error } = await supabase
+    .from("asset_dividend_events")
+    .select("ex_date")
+    .eq("symbol", symbol);
+  if (error) throw new Error(error.message);
+  return new Set((data ?? []).map((r: Record<string, unknown>) => r.ex_date as string));
+}
+
+function computeState(
+  cfg: RuleConfig,
+  rows: PriceRow[],
+  exDates: Set<string>,
+): { reduced: boolean; indicatorValue: number | null } | { error: string } {
+  const closes = rows.map((r) => r.close);
+  const p = cfg.params;
+  if (cfg.rule_type === "trend_ma") {
+    return trendMaLatest(closes, Number(p.N), Number(p.bandPct ?? 0));
+  } else if (cfg.rule_type === "trailing_drawdown") {
+    return trailingDrawdownLatest(closes, Number(p.dCut), Number(p.dRestore));
+  } else if (cfg.rule_type === "vol_regime") {
+    const dailyReturns = dailyReturnsSkippingExDates(rows.map((r) => r.date), closes, exDates);
+    return volRegimeLatest(dailyReturns, Number(p.V), Number(p.triggerMult), Number(p.restoreMult), Number(p.warmup));
+  }
+  return { error: `unknown rule_type ${cfg.rule_type}` };
+}
+
+function addDays(d: string, n: number): string {
+  const t = new Date(d + "T00:00:00Z");
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+
 function sma(prices: number[], t: number, N: number): number | null {
   if (t - N + 1 < 0) return null;
   let s = 0;
   for (let i = t - N + 1; i <= t; i++) s += prices[i];
   return s / N;
-}
-
-function stdev(arr: number[]): number {
-  const n = arr.length;
-  if (n < 2) return NaN;
-  const mean = arr.reduce((a, b) => a + b, 0) / n;
-  const variance = arr.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1);
-  return Math.sqrt(variance);
 }
 
 // Each returns { reduced, indicatorValue } for the LAST day only (index n-1)
@@ -73,7 +110,8 @@ function stdev(arr: number[]): number {
 // whipsaw on VWO -- its 100-day MA sat essentially flat for a week while
 // price ticked back and forth across it by <0.1%, flipping "reduced" (and
 // therefore the live portfolio's target allocation) twice in 48 hours with
-// zero real move. Unlike trailingDrawdownLatest/volRegimeLatest below, this
+// zero real move. Unlike trailingDrawdownLatest below (and volRegimeLatest,
+// now in _shared/resizeRules.ts), this
 // now needs the full walk-forward loop (not just today's instantaneous
 // check) to know whether "reduced" was already true going into today.
 function trendMaLatest(closes: number[], N: number, bandPct: number): { reduced: boolean; indicatorValue: number | null } {
@@ -103,27 +141,6 @@ function trailingDrawdownLatest(closes: number[], dCut: number, dRestore: number
   return { reduced, indicatorValue: Math.round(dd * 10000) / 100 }; // pp
 }
 
-function volRegimeLatest(dailyReturns: number[], V: number, triggerMult: number, restoreMult: number, warmup: number): { reduced: boolean; indicatorValue: number | null } {
-  const n = dailyReturns.length;
-  const rollingVol: (number | null)[] = new Array(n).fill(null);
-  for (let t = V; t < n; t++) rollingVol[t] = stdev(dailyReturns.slice(t - V + 1, t + 1));
-  let reduced = false;
-  let sumVol = 0, countVol = 0;
-  let lastRatio: number | null = null;
-  for (let t = 0; t < n; t++) {
-    const v = rollingVol[t];
-    if (v == null) continue;
-    if (countVol >= warmup) {
-      const baseline = sumVol / countVol;
-      lastRatio = baseline > 0 ? v / baseline : null;
-      if (!reduced && v > baseline * triggerMult) reduced = true;
-      else if (reduced && v < baseline * restoreMult) reduced = false;
-    }
-    sumVol += v; countVol++;
-  }
-  return { reduced, indicatorValue: lastRatio != null ? Math.round(lastRatio * 1000) / 1000 : null };
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   try {
@@ -131,6 +148,13 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
+
+    const url = new URL(req.url);
+    const replayFrom = url.searchParams.get("replay_from");
+    const symbolsParam = url.searchParams.get("symbols");
+    const onlySymbols = symbolsParam ? new Set(symbolsParam.split(",").map((s) => s.trim().toUpperCase())) : null;
+    if (replayFrom && !onlySymbols) throw new Error("replay_from requires symbols=");
+    if (replayFrom && !/^\d{4}-\d{2}-\d{2}$/.test(replayFrom)) throw new Error("replay_from must be YYYY-MM-DD");
 
     const { data: configs, error: cfgErr } = await supabase
       .from("asset_resize_rule_config")
@@ -141,29 +165,45 @@ Deno.serve(async (req: Request) => {
     const results: Record<string, unknown> = {};
 
     for (const cfg of (configs ?? []) as RuleConfig[]) {
+      if (onlySymbols && !onlySymbols.has(cfg.symbol)) continue;
       const rows = await fetchPrices(supabase, cfg.symbol);
+      const exDates = await fetchExDates(supabase, cfg.symbol);
+      const exposureWhenReduced = Number(cfg.params.exposureWhenReduced ?? 0);
+
+      if (replayFrom) {
+        const out: Record<string, unknown>[] = [];
+        let failed: string | null = null;
+        for (let d = replayFrom; d <= today; d = addDays(d, 1)) {
+          const asOf = rows.filter((r) => r.date < d);
+          if (asOf.length < 30) continue;
+          const st = computeState(cfg, asOf, exDates);
+          if ("error" in st) { failed = st.error; break; }
+          out.push({
+            symbol: cfg.symbol, date: d, rule_type: cfg.rule_type,
+            reduced: st.reduced, exposure_multiplier: st.reduced ? exposureWhenReduced : 1,
+            indicator_value: st.indicatorValue,
+          });
+        }
+        if (failed) { results[cfg.symbol] = { ok: false, error: failed }; continue; }
+        const { error: upErr } = await supabase.from("asset_resize_signals").upsert(out, { onConflict: "symbol,date" });
+        results[cfg.symbol] = upErr
+          ? { ok: false, error: upErr.message }
+          : {
+            ok: true, replayed: out.length, from: replayFrom, to: today,
+            reducedDays: out.filter((r) => r.reduced).length,
+            maxIndicator: Math.max(...out.map((r) => Number(r.indicator_value ?? -Infinity))),
+            latest: out[out.length - 1],
+          };
+        continue;
+      }
+
       if (rows.length < 30) {
         results[cfg.symbol] = { ok: false, error: `not enough price history (${rows.length} rows)` };
         continue;
       }
-      const closes = rows.map((r) => r.close);
-      const p = cfg.params;
-      const exposureWhenReduced = Number(p.exposureWhenReduced ?? 0);
-
-      let reduced: boolean;
-      let indicatorValue: number | null;
-      if (cfg.rule_type === "trend_ma") {
-        ({ reduced, indicatorValue } = trendMaLatest(closes, Number(p.N), Number(p.bandPct ?? 0)));
-      } else if (cfg.rule_type === "trailing_drawdown") {
-        ({ reduced, indicatorValue } = trailingDrawdownLatest(closes, Number(p.dCut), Number(p.dRestore)));
-      } else if (cfg.rule_type === "vol_regime") {
-        const dailyReturns: number[] = [NaN];
-        for (let i = 1; i < closes.length; i++) dailyReturns.push(closes[i] / closes[i - 1] - 1);
-        ({ reduced, indicatorValue } = volRegimeLatest(dailyReturns, Number(p.V), Number(p.triggerMult), Number(p.restoreMult), Number(p.warmup)));
-      } else {
-        results[cfg.symbol] = { ok: false, error: `unknown rule_type ${cfg.rule_type}` };
-        continue;
-      }
+      const st = computeState(cfg, rows, exDates);
+      if ("error" in st) { results[cfg.symbol] = { ok: false, error: st.error }; continue; }
+      const { reduced, indicatorValue } = st;
 
       const exposureMultiplier = reduced ? exposureWhenReduced : 1;
       const { error: upErr } = await supabase.from("asset_resize_signals").upsert({

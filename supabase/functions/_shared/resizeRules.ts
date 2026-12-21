@@ -70,3 +70,69 @@ export function volRuleStates(dailyReturns: number[], V: number, triggerMult: nu
   }
   return states;
 }
+
+// ---------------------------------------------------------------------------
+// Production vol_regime (compute-asset-resize-signals), 2026-12-21.
+//
+// Daily simple returns from a close series, with the return ON each known
+// ex-dividend date set to NaN (ignored) rather than measured. A distribution
+// knocks the raw price down by the payout on its ex-date; if that day's
+// close isn't dividend-adjusted yet (Yahoo can lag days behind posting the
+// event -- VTIP's 2026-12-17 ex-date, ~$0.72, still had no Yahoo event on
+// 12/21) the drop reads as a one-day vol spike that isn't market risk. For
+// a fund as calm as VTIP (~0.1% daily moves) a single -1.6% day in a 60-day
+// window is enough on its own to double rolling vol and trip triggerMult=2.
+// Skipping one day of ~60 costs essentially nothing when the series IS
+// properly adjusted, so this is applied unconditionally on known ex-dates.
+// Index 0 is always NaN (no prior close), as before.
+export function dailyReturnsSkippingExDates(
+  dates: string[],
+  closes: number[],
+  exDates: Set<string>,
+): number[] {
+  const out: number[] = [NaN];
+  for (let i = 1; i < closes.length; i++) {
+    out.push(exDates.has(dates[i]) ? NaN : closes[i] / closes[i - 1] - 1);
+  }
+  return out;
+}
+
+// Sample stdev over the finite values only (NaN = skipped day).
+export function stdevFinite(arr: number[]): number {
+  return stdev(arr.filter((x) => Number.isFinite(x)));
+}
+
+// Same walk-forward rule as volRuleStates (and the original
+// compute-asset-resize-signals volRegimeLatest it was ported from), returning
+// only the final state plus the last vol/baseline ratio for display. The one
+// difference: each V-day window's stdev ignores NaN (skipped ex-date) days.
+// With no NaNs in the series this is numerically identical to the original.
+export function volRegimeLatest(
+  dailyReturns: number[],
+  V: number,
+  triggerMult: number,
+  restoreMult: number,
+  warmup: number,
+): { reduced: boolean; indicatorValue: number | null } {
+  const n = dailyReturns.length;
+  const rollingVol: (number | null)[] = new Array(n).fill(null);
+  for (let t = V; t < n; t++) {
+    const v = stdevFinite(dailyReturns.slice(t - V + 1, t + 1));
+    rollingVol[t] = Number.isFinite(v) ? v : null;
+  }
+  let reduced = false;
+  let sumVol = 0, countVol = 0;
+  let lastRatio: number | null = null;
+  for (let t = 0; t < n; t++) {
+    const v = rollingVol[t];
+    if (v == null) continue;
+    if (countVol >= warmup) {
+      const baseline = sumVol / countVol;
+      lastRatio = baseline > 0 ? v / baseline : null;
+      if (!reduced && v > baseline * triggerMult) reduced = true;
+      else if (reduced && v < baseline * restoreMult) reduced = false;
+    }
+    sumVol += v; countVol++;
+  }
+  return { reduced, indicatorValue: lastRatio != null ? Math.round(lastRatio * 1000) / 1000 : null };
+}
