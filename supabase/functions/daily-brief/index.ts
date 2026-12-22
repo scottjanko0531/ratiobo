@@ -65,12 +65,35 @@ async function getRegime(sb: ReturnType<typeof createClient>) {
 }
 
 // ── Portfolio day-over-day ─────────────────────────────────────────────────
+// The brief goes to one recipient (TO_EMAIL), so it must only total that
+// recipient's holdings. Service-role queries bypass RLS: without a user
+// filter every user's snapshots would be summed into this one email.
+async function resolveBriefUserId(sb: ReturnType<typeof createClient>): Promise<string | null> {
+  const fromEnv = Deno.env.get("BRIEF_USER_ID");
+  if (fromEnv) return fromEnv;
+  const want = TO_EMAIL.toLowerCase();
+  for (let page = 1; page <= 20; page++) {
+    const { data, error } = await sb.auth.admin.listUsers({ page, perPage: 200 });
+    if (error || !data) return null;
+    const hit = data.users.find((u) => (u.email ?? "").toLowerCase() === want);
+    if (hit) return hit.id;
+    if (data.users.length < 200) return null;
+  }
+  return null;
+}
+
 async function getPortfolio(sb: ReturnType<typeof createClient>) {
+  const userId = await resolveBriefUserId(sb);
+  if (!userId) {
+    console.warn("daily-brief: no user matches the brief recipient; skipping portfolio section");
+    return null;
+  }
   // Must use two separate queries to get distinct dates — a single .limit(2)
   // returns 2 rows that share today's date (one per holding).
   const { data: todayData } = await sb
     .from("portfolio_snapshots")
     .select("snapshot_date")
+    .eq("user_id", userId)
     .order("snapshot_date", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -80,6 +103,7 @@ async function getPortfolio(sb: ReturnType<typeof createClient>) {
   const { data: yestData } = await sb
     .from("portfolio_snapshots")
     .select("snapshot_date")
+    .eq("user_id", userId)
     .lt("snapshot_date", todayDate)
     .order("snapshot_date", { ascending: false })
     .limit(1)
@@ -88,9 +112,9 @@ async function getPortfolio(sb: ReturnType<typeof createClient>) {
   const yesterdayDate = yestData.snapshot_date;
 
   const [{ data: todayRows }, { data: yestRows }, { data: holdings }] = await Promise.all([
-    sb.from("portfolio_snapshots").select("holding_id,market_value,net_gain").eq("snapshot_date", todayDate),
-    sb.from("portfolio_snapshots").select("holding_id,market_value").eq("snapshot_date", yesterdayDate),
-    sb.from("holdings").select("id,symbol,name,asset_type"),
+    sb.from("portfolio_snapshots").select("holding_id,market_value,net_gain").eq("user_id", userId).eq("snapshot_date", todayDate),
+    sb.from("portfolio_snapshots").select("holding_id,market_value").eq("user_id", userId).eq("snapshot_date", yesterdayDate),
+    sb.from("holdings").select("id,symbol,name,asset_type").eq("user_id", userId),
   ]);
 
   if (!todayRows || !yestRows || !holdings) return null;
