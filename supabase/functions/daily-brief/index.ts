@@ -4,8 +4,10 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 const RESEND_KEY = Deno.env.get("RESEND_API_KEY")!;
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const TO_EMAIL = Deno.env.get("BRIEF_TO_EMAIL") ?? "scott@janko.group";
-const FROM_EMAIL = "brief@janko.group";
+// Recipient and sender come from project secrets only — never hardcode
+// addresses in source.
+const TO_EMAIL = Deno.env.get("BRIEF_TO_EMAIL") ?? "";
+const FROM_EMAIL = Deno.env.get("BRIEF_FROM_EMAIL") ?? "";
 const ANTHROPIC_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 
 const CORS = {
@@ -604,6 +606,9 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
 
   try {
+    if (!TO_EMAIL || !FROM_EMAIL) {
+      throw new Error("BRIEF_TO_EMAIL and BRIEF_FROM_EMAIL secrets must be set");
+    }
     const sb = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
     const date = new Date().toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 
